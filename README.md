@@ -201,10 +201,15 @@ shot; the artist's single-bar layer is intentionally unused.
 
 ![battery in game](ingame-battery.png)
 
+![fully charged](full-energy-bar.png)
+
+*Fully charged: five bars lit, so the next trigger pull fires the explosive bolt.*
+
 Art lives in `mod/sprites/BATT[A-E]0.png` — sprite `BATT`, frames A–E. It is
-drawn as a **weapon psprite overlay** on layer 10 with `PSPF_ADDBOB` cleared, so
-it does not inherit the walking bob. Consequence: the bar is visible while the
-pistol is selected, and disappears when you holster it.
+drawn as a **weapon psprite overlay** on layer 10 with `PSPF_ADDBOB` and
+`PSPF_ADDWEAPON` cleared, so it neither bobs with the walk nor slides when the
+pistol is raised or lowered. Consequence: the bar is visible while the pistol is
+selected, and disappears when you holster it.
 
 The generator is `tools/battery/make-battery.lua`, run through Aseprite's batch
 mode; `tools/battery/battery.aseprite` keeps both layers (shell + fill) for
