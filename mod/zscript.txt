@@ -1,0 +1,159 @@
+// ============================================================================
+//  Plasma Pistol  --  v0.2
+//
+//  What it does
+//    1. The pistol now fires plasma bolts instead of bullets.
+//    2. Those bolts travel at double the plasma rifle's projectile speed
+//       (PlasmaBall Speed 25 -> 50).
+//    3. Every 5th shot is a Heavy Plasma bolt: rocket-style splash damage,
+//       recoloured to fire-orange, with a rocket explosion sound.
+//
+//  Firing rate is untouched: the Fire state keeps the pistol's own timings.
+//  Ammo stays on Clip. To make it consume cells, change Weapon.AmmoType to
+//  "Cell" below and give "Cell" instead of "Clip" in PlasmaPlayer.
+//
+//  ---------------------------------------------------------------------------
+//  WHY THERE IS A CUSTOM PLAYER CLASS
+//
+//  On UZDoom 5.0.3, `replaces Pistol` does NOT change the player's starting
+//  weapon: Player.StartItem is resolved before mod classes are registered, so
+//  the player still spawns holding the vanilla pistol. Verified in-game —
+//  replacing Zombieman works (map things are resolved later), replacing the
+//  starting weapon or the player class does not.
+//
+//  So the starting weapon is named from a player class selected through
+//  MAPINFO (mapinfo.txt in this pk3), whose Default block is parsed after this
+//  file's classes exist. `replaces Pistol` is kept so pistol pickups placed in
+//  maps still hand out the new weapon.
+//
+//  Declaring Player.StartItem/WeaponSlot in the subclass REPLACES the parent's
+//  lists rather than adding to them, so the full standard set is repeated below.
+//  ---------------------------------------------------------------------------
+//
+//  Checked against uzdoom.pk3 5.0.3:
+//    class Pistol : DoomWeapon      (AmmoType "Clip", AmmoUse 1, PISG Fire states)
+//    class PlasmaBall : Actor       (Speed 25, Damage 5, RenderStyle "Add")
+//    class DoomPlayer : PlayerPawn  (StartItem "Pistol"/"Fist"/"Clip" 50, WeaponSlots)
+//    A_FireProjectile(class<Actor>, double angle = 0, bool useammo = true, ...)
+//    A_Explode(int damage = -1, double distance = -1.0, int flags = XF_HURTSOURCE, ...)
+//    A_JumpIfNoAmmo(label), A_JumpIfInventory(...), A_GunFlash(...)
+// ============================================================================
+
+version "5.0.0"
+
+// ---------------------------------------------------------------------------
+// Shot counter. One item per fired bolt; the 5th bolt consumes 4.
+// Invisible, never picked up, resets with the player.
+// ---------------------------------------------------------------------------
+class PlasmaPistolCharge : Inventory
+{
+	Default
+	{
+		Inventory.MaxAmount 8;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// The ordinary bolt: vanilla plasma ball, double speed.
+// ---------------------------------------------------------------------------
+class FastPlasmaBall : PlasmaBall
+{
+	Default
+	{
+		Speed 50;	// vanilla PlasmaBall is 25
+		// Vanilla decals are attached by CLASS NAME in decaldef.txt
+		// ("generator PlasmaBall PlasmaScorch"), so a subclass of PlasmaBall
+		// inherits the look but not the scorch mark. The Decal property sets the
+		// same generator per actor, which is what leaves marks on the walls.
+		Decal "PlasmaScorch";
+	}
+}
+
+// ---------------------------------------------------------------------------
+// The every-5th-shot bolt: splash damage + fire-coloured sprite.
+//
+// The colour is a palette translation, not new art. Doom's plasma sprite uses
+// palette indices 192-207 (blue ramp, brightest to darkest) plus 240-247 for
+// the dark rim. This remaps 192-207 onto 208-223 (white -> orange -> brown) and
+// the rim onto 232-239, preserving ramp direction and brightness order.
+// Delete the Translation line to get the splash with the original blue ball.
+// ---------------------------------------------------------------------------
+class HeavyPlasmaBall : FastPlasmaBall
+{
+	Default
+	{
+		Damage 20;			// direct hit; the splash below is the real payload
+		DeathSound "weapons/rocklx";
+		Decal "Scorch";		// same mark the rocket launcher leaves
+		Translation "192:207=208:223, 240:247=232:239";
+	}
+	States
+	{
+	Death:
+		PLSE A 0 Bright A_Explode(64, 112);
+		PLSE ABCDE 4 Bright;
+		Stop;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// The weapon. `replaces Pistol` covers pistol pickups; the player class below
+// covers the starting weapon.
+// ---------------------------------------------------------------------------
+class PlasmaPistol : Pistol replaces Pistol
+{
+	Default
+	{
+		Weapon.AmmoType "Clip";
+		Weapon.AmmoUse 1;
+	}
+	States
+	{
+	Fire:
+		PISG A 0 A_JumpIfNoAmmo("NoAmmo");		// dry fire must not advance the counter
+		PISG A 4;
+		PISG B 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "HeavyShot");
+		PISG B 0 A_GunFlash;
+		PISG B 6 A_FireProjectile("FastPlasmaBall");
+		PISG B 0 A_GiveInventory("PlasmaPistolCharge", 1);
+		PISG C 4;
+		PISG B 5 A_ReFire;
+		Goto Ready;
+	HeavyShot:
+		PISG B 0 A_GunFlash;
+		PISG B 6 A_FireProjectile("HeavyPlasmaBall");
+		PISG B 0 A_TakeInventory("PlasmaPistolCharge", 4);
+		PISG C 8;							// a little extra recovery on the big shot
+		PISG B 5 A_ReFire;
+		Goto Ready;
+	NoAmmo:
+		PISG C 4;
+		PISG B 5 A_ReFire;
+		Goto Ready;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Selected by mapinfo.txt. StartItem/WeaponSlot here REPLACE the parent's, so
+// the standard list is repeated in full, with the pistol swapped for ours.
+// ---------------------------------------------------------------------------
+class PlasmaPlayer : DoomPlayer
+{
+	Default
+	{
+		// Order matters: the first weapon in this list is the one the player
+		// starts holding, so the pistol comes before the fist (as in vanilla
+		// DoomPlayer, where "Pistol" precedes "Fist").
+		Player.StartItem "PlasmaPistol";
+		Player.StartItem "Fist";
+		Player.StartItem "Clip", 50;
+
+		Player.WeaponSlot 1, "Fist", "Chainsaw";
+		Player.WeaponSlot 2, "PlasmaPistol";
+		Player.WeaponSlot 3, "Shotgun", "SuperShotgun";
+		Player.WeaponSlot 4, "Chaingun";
+		Player.WeaponSlot 5, "RocketLauncher";
+		Player.WeaponSlot 6, "PlasmaRifle";
+		Player.WeaponSlot 7, "BFG9000";
+	}
+}

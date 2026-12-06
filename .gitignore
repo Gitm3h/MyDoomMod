@@ -1,0 +1,11 @@
+# Build output: the PK3 is attached to GitHub Releases, not committed.
+dist/
+
+# UZDoom's own logs and the test harness output
+*.log
+*.out.txt
+uzdoom*.txt
+
+# Python bytecode from tools/
+__pycache__/
+*.pyc

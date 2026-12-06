@@ -1,0 +1,162 @@
+# Plasma Pistol — UZDoom mod
+
+The Doom pistol fires plasma, and every fifth bolt is a heavy one that splashes
+like a rocket and glows fire-orange instead of blue.
+
+```
+mod/zscript.txt     actors, weapon, player class
+mod/mapinfo.txt     selects the player class (see "Why there is a player class")
+build.ps1           zips mod/ into dist/PlasmaPistol.pk3
+run.ps1             launches UZDoom with the PK3 loaded
+test.ps1            loads the PK3 and reports ZScript errors
+tools/              dev-only helpers (not shipped)
+```
+
+## What it changes
+
+| | Vanilla | This mod |
+|---|---|---|
+| Pistol projectile | hitscan bullet | `FastPlasmaBall` (plasma bolt) |
+| Bolt speed | plasma rifle 25 | **50** (double) |
+| Fire rate | pistol cycle | unchanged (same state timings) |
+| Ammo | Clip | **Clip** (bullets feed the plasma pistol) |
+| Every 5th bolt | — | `HeavyPlasmaBall`: 20 direct + `A_Explode(64, 112)`, rocket explosion sound, fire-coloured |
+| Impact marks | none | `PlasmaScorch` for bolts, rocket-style `Scorch` for the heavy one |
+
+## Why the bolts left no marks
+
+Vanilla decals are attached **by class name** in `decaldef.txt`:
+
+```
+generator PlasmaBall   PlasmaScorch
+generator Rocket       Scorch
+```
+
+`FastPlasmaBall` and `HeavyPlasmaBall` inherit PlasmaBall's look but their names
+match no generator, so the engine never gave them a decal generator — the bolts
+flew, exploded, and left nothing. The `Decal` property sets that same generator
+per actor, which is the safe fix (writing your own `decaldef.txt` would replace
+the game's entire decal table, since only one DECALDEF lump is read).
+
+## Why there is a player class
+
+The obvious approach — `class PlasmaPistol : Pistol replaces Pistol` — does
+**not** change the starting weapon on UZDoom 5.0.3. That was the first version
+of this mod, and in-game nothing changed: the player still spawned holding the
+vanilla pistol.
+
+Diagnosed in-engine, three replacement probes at once:
+
+| Probe | Result |
+|---|---|
+| `Zombieman replaces Zombieman` (scale 3) | **worked** — map things are resolved at level load |
+| `Pistol replaces Pistol` (different ready sprite) | **no effect** on the spawned player |
+| `DoomPlayer replaces DoomPlayer` (health 200) | **no effect** — player still 100 HP |
+
+So `replaces` works, but `Player.StartItem` is resolved before mod classes are
+registered: the player class's item list is frozen to the vanilla classes.
+Naming the weapon from a replacement player class doesn't help either, because
+the *player class itself* is not replaced.
+
+What does work: select a player class explicitly from MAPINFO
+
+```
+GameInfo { PlayerClasses = "PlasmaPlayer" }
+```
+
+because that class's own `Default` block is parsed after this pk3's classes
+exist. Two more behaviours of that block, both confirmed in-game:
+
+- `Player.StartItem` / `Player.WeaponSlot` in a subclass **replace** the
+  parent's lists rather than adding to them — so the full standard set is
+  repeated in `PlasmaPlayer`.
+- The **first** weapon in the start list is the one the player holds, so the
+  pistol precedes the fist, exactly as in vanilla `DoomPlayer`.
+
+`replaces Pistol` is kept anyway, so pistol pickups placed in maps still hand
+out the new weapon.
+
+![](ingame-colours.png)
+
+*Both bolts parked in front of the camera by a throwaway harness — same frame,
+same renderer: vanilla blue on the left, the heavy bolt's translation on the
+right.*
+
+## The colour trick
+
+No new art. Doom's plasma sprite is drawn from palette indices 192–207 (a blue
+ramp, light to dark) plus 240–247 for its dark rim. One line remaps those onto
+the palette's fire ramp, preserving brightness order:
+
+```zscript
+Translation "192:207=208:223, 240:247=232:239";
+```
+
+`preview.png` shows the original and three candidate remaps rendered from the
+real `PLSS`/`PLSE` lumps in Doom2.wad with additive blending simulated.
+
+## Play it
+
+Requires UZDoom 5.x and a commercial Doom/Doom II IWAD. The scripts default to
+the author's paths; override them if yours differ:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1              # Doom2.wad, map01, skill 3
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 -UzExe 'D:\Games\uzdoom.exe' -Iwad 'D:\Wads\Doom2.wad'
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 -Warp 5 -NoSound
+powershell -NoProfile -ExecutionPolicy Bypass -File .\test.ps1             # load-only check
+```
+
+`-ExecutionPolicy Bypass` is only needed on machines that block unsigned
+scripts; on a normal setup `.\run.ps1` works directly.
+
+Or drag `dist\PlasmaPistol.pk3` onto `uzdoom.exe`, or add it to a ZDL profile.
+
+Because this mod sets `PlayerClasses`, it will fight with any other mod that
+does the same, and it overrides the vanilla pistol rather than augmenting it.
+Don't stack it on Brutal Doom / D4T / Corruption Cards yet.
+
+## Knobs
+
+| Want | Change |
+|---|---|
+| Different speed | `FastPlasmaBall` → `Speed` (vanilla is 25) |
+| Stronger/weaker blast | `A_Explode(64, 112)` → damage, radius (rocket is `A_Explode()` = 128, 128) |
+| Different heavy colour | the `Translation` string; see `tools/preview.py` |
+| Heavy every Nth shot | the `4` in `A_JumpIfInventory(..., 4, ...)` and `A_TakeInventory(..., 4)` → N-1 |
+| Use cells instead of bullets | `Weapon.AmmoType "Cell"` **and** `Player.StartItem "Cell", 50` |
+| No splash, just colour | remove the `Death:` override in `HeavyPlasmaBall` |
+
+Note: a pistol whose ammo type the player has none of is skipped at spawn and
+you start with the fist — that is why ammo type changes need both lines.
+
+## Verified
+
+Working in UZDoom 5.0.3, confirmed in play:
+
+- Pistol fires plasma, at the pistol's own rate; bolts are visibly faster than
+  the plasma rifle's.
+- The 5th shot is the heavy bolt: splash damage, rocket crack, orange flare.
+- Both bolt types leave impact marks (plasma scorch / rocket scorch).
+
+Checked mechanically before playtesting:
+
+- The PK3 loads with no `Script error` and MAP01 starts (`.\test.ps1`).
+- The player spawns holding this mod's pistol (verified by giving a test build
+  150 starting bullets instead of 50 — the HUD showed 150).
+- The heavy bolt renders fire-orange in-game (`ingame-colours.png`), and
+  spawning it produces no runtime errors, so `A_Explode` is valid.
+- Every API used exists in `uzdoom.pk3` with the signature used here
+  (`A_FireProjectile`, `A_Explode`, `A_JumpIfNoAmmo`, `A_JumpIfInventory`,
+  `A_GunFlash`, and the `Pistol`/`PlasmaBall`/`DoomPlayer` definitions).
+
+Not verified: how it *feels*. Balance numbers are one-line edits away.
+
+## Known quirks
+
+- The fifth-shot counter persists across weapon switches, so "fifth" counts
+  fired bolts, not trigger pulls in a row. It resets on death.
+- Dry-firing is intercepted with `A_JumpIfNoAmmo`, so clicking on an empty clip
+  does not advance the counter.
+- The heavy shot adds 8 tics of recovery (`PISG C 8`), so it fires a touch
+  slower than the four before it. Set it to `PISG C 4` for a constant rate.
