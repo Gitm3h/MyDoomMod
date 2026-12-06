@@ -166,3 +166,18 @@ Not verified: how it *feels*. Balance numbers are one-line edits away.
 This mod ships no id Software assets: it contains only ZScript and a MAPINFO
 lump, and it requires the player to own a commercial copy of Doom or Doom II.
 The Doom engine source is GPL-2.0; this mod's own code is MIT (see LICENSE).
+
+## Releasing
+
+`dist/` is gitignored — the PK3 is a build artifact and lives only as a release
+asset. Pushing a `v*` tag makes GitHub build it from `mod/` and attach it
+(`.github/workflows/release.yml`):
+
+```powershell
+git tag v0.1
+git push origin v0.1
+```
+
+In GitHub Desktop: History → right-click the top commit → **Create Tag…** →
+`v0.1`, then **Push origin** (which pushes tags too). The workflow asserts the
+PK3 has `zscript.txt` at its root before attaching it.

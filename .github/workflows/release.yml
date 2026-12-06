@@ -1,0 +1,47 @@
+name: release
+
+# Pushing a v* tag builds the PK3 with the project's own build.ps1 and attaches
+# it to a release. Nothing is committed back: the PK3 is a build artifact, so it
+# lives only as a release asset.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Same script used locally, so CI and a local build produce the same zip.
+      # (Compress-Archive cannot write .pk3 - it only accepts .zip.)
+      - name: Build PK3
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Verify PK3 layout
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $pk3 = 'dist/PlasmaPistol.pk3'
+          if (-not (Test-Path $pk3)) { throw "build.ps1 did not produce $pk3" }
+          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $pk3))
+          try {
+            $names = $zip.Entries | ForEach-Object { $_.FullName }
+            $names | ForEach-Object { Write-Host "  $_" }
+            # A PK3 must have the zscript at its root, not inside a folder.
+            if ($names -notcontains 'zscript.txt') { throw 'zscript.txt is not at the PK3 root' }
+            if ($names -notcontains 'mapinfo.txt') { throw 'mapinfo.txt is missing from the PK3' }
+          }
+          finally { $zip.Dispose() }
+          Write-Host "artifact: $((Get-Item $pk3).Length) bytes"
+
+      - name: Attach PK3 to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/PlasmaPistol.pk3
+          generate_release_notes: true
