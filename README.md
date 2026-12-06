@@ -14,6 +14,8 @@ build.ps1           zips mod/ into dist/PlasmaPistol.pk3
 run.ps1             launches UZDoom with the PK3 loaded
 test.ps1            loads the PK3 and reports ZScript errors
 tools/              dev-only helpers (not shipped)
+graphics/           art sources (.aseprite) and generated sheets
+screenshots/        in-game captures used by this README
 ```
 
 ## What it changes
@@ -80,7 +82,7 @@ exist. Two more behaviours of that block, both confirmed in-game:
 `replaces Pistol` is kept anyway, so pistol pickups placed in maps still hand
 out the new weapon.
 
-![](ingame-colours.png)
+![](screenshots/ingame-colours.png)
 
 *Both bolts parked in front of the camera by a throwaway harness — same frame,
 same renderer: vanilla blue on the left, the heavy bolt's translation on the
@@ -96,7 +98,7 @@ the palette's fire ramp, preserving brightness order:
 Translation "192:207=208:223, 240:247=232:239";
 ```
 
-`preview.png` shows the original and three candidate remaps rendered from the
+`graphics/preview.png` shows the original and three candidate remaps rendered from the
 real `PLSS`/`PLSE` lumps in Doom2.wad with additive blending simulated.
 
 ## Play it
@@ -154,7 +156,7 @@ Checked mechanically before playtesting:
 - The PK3 loads with no `Script error` and MAP01 starts (`.\test.ps1`).
 - The player spawns holding this mod's pistol (verified by giving a test build
   150 starting bullets instead of 50 — the HUD showed 150).
-- The heavy bolt renders fire-orange in-game (`ingame-colours.png`), and
+- The heavy bolt renders fire-orange in-game (`screenshots/ingame-colours.png`), and
   spawning it produces no runtime errors, so `A_Explode` is valid.
 - Every API used exists in `uzdoom.pk3` with the signature used here
   (`A_FireProjectile`, `A_Explode`, `A_JumpIfNoAmmo`, `A_JumpIfInventory`,
@@ -197,11 +199,11 @@ The HUD shows a battery that fills as the next explosive bolt charges:
 The gauge jumps from empty to two bars on the first shot, then lights one bar per
 shot; the artist's single-bar layer is intentionally unused.
 
-![battery frames](battery-layers.png)
+![battery frames](graphics/battery-layers.png)
 
-![battery in game](ingame-battery.png)
+![battery in game](screenshots/ingame-battery.png)
 
-![fully charged](full-energy-bar.png)
+![fully charged](screenshots/full-energy-bar.png)
 
 *Fully charged: five bars lit, so the next trigger pull fires the explosive bolt.*
 
@@ -211,14 +213,18 @@ drawn as a **weapon psprite overlay** on layer 10 with `PSPF_ADDBOB` and
 pistol is raised or lowered. Consequence: the bar is visible while the pistol is
 selected, and disappears when you holster it.
 
-The generator is `tools/battery/make-battery.lua`, run through Aseprite's batch
-mode; `tools/battery/battery.aseprite` keeps both layers (shell + fill) for
-hand editing:
+The art source is `graphics/battery.aseprite` — one Aseprite layer per charge
+step. `tools/battery/export-user.lua` writes each layer out as a PNG through
+Aseprite's batch mode, and the five frames in `mod/sprites/` are the charge
+levels cropped from those exports:
 
 ```powershell
 & 'C:\Program Files (x86)\Steam\steamapps\common\Aseprite\Aseprite.exe' `
-    -b --script tools/battery/make-battery.lua
+    -b --script tools/battery/export-user.lua
 ```
+
+(`tools/battery/make-battery.lua` is an older placeholder generator; it writes
+its own `.aseprite` under `tools/` and is not part of the shipped art.)
 
 Position is one line in `UpdateBatteryBar`: `A_OverlayOffset(10, 312, 166)`,
 which puts the gauge just above the status bar's ammo counters. The layer is

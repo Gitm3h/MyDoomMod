@@ -1,7 +1,7 @@
 -- Reads the user's battery.aseprite and reports its structure, then exports one
 -- PNG per frame so the design can be looked at.
 
-local SRC = "C:/Users/M3h/Desktop/MyDoomMod/battery.aseprite"
+local SRC = "C:/Users/M3h/Desktop/MyDoomMod/graphics/battery.aseprite"
 local OUT = "C:/Users/M3h/Desktop/MyDoomMod/tools/battery/user-frames/"
 
 local spr = app.open(SRC)

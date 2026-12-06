@@ -89,6 +89,6 @@ for r, frame in enumerate(FRAMES):
         sheet.paste(render(frame, mapping), (x, y))
         d.rectangle([x - 1, y - 1, x + CELL, y + CELL], outline=(60, 60, 70))
 
-out_path = os.path.join(ROOT, "preview.png")
+out_path = os.path.join(ROOT, "graphics", "preview.png")
 sheet.save(out_path)
 print("wrote", out_path, sheet.size)

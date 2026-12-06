@@ -1,7 +1,7 @@
 -- Exports each layer of the user's battery.aseprite on its own, plus the full
 -- composite, so the role of every layer can be identified.
 
-local SRC = "C:/Users/M3h/Desktop/MyDoomMod/battery.aseprite"
+local SRC = "C:/Users/M3h/Desktop/MyDoomMod/graphics/battery.aseprite"
 local OUT = "C:/Users/M3h/Desktop/MyDoomMod/tools/battery/user-frames/"
 
 local spr = app.open(SRC)
