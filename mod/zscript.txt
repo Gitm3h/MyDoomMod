@@ -117,8 +117,11 @@ class PlasmaPistol : Pistol replaces Pistol
 	{
 		A_Overlay(10, "BatteryGauge");
 		A_OverlayOffset(10, 304, 114);
-		// Do not inherit the weapon walk bob: this layer is a HUD gauge.
+		// Do not inherit the weapon walk bob, nor its raise/lower movement: this
+		// layer is a HUD gauge. It stays put while the pistol is drawn or
+		// lowered and is gone once the pistol is no longer the selected weapon.
 		A_OverlayFlags(10, PSPF_ADDBOB, false);
+		A_OverlayFlags(10, PSPF_ADDWEAPON, false);
 	}
 	// The shot counter lives in the player's inventory and inventory survives a
 	// level change, so the 5th shot would follow the player into the next map
@@ -144,6 +147,13 @@ class PlasmaPistol : Pistol replaces Pistol
 
 	States
 	{
+	Select:
+		PISG A 0 UpdateBatteryBar();		// gauge appears as the pistol comes up
+		PISG A 1 A_Raise;
+		Loop;
+	Deselect:
+		PISG A 1 A_Lower;
+		Loop;
 	Ready:
 		PISG A 0 ClearChargeOnNewLevel();
 		PISG A 0 UpdateBatteryBar();
