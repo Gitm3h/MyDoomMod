@@ -109,20 +109,13 @@ class PlasmaPistol : Pistol replaces Pistol
 		Weapon.AmmoGive 40;		// a map-placed pistol hands out cells, like the plasma rifle
 	}
 
-	// Battery gauge, drawn as a psprite layer above the weapon. Offsets are in
-	// psprite units, not pixels: measured in-game, screen_x = 178 + 3.19*wx and
-	// screen_y = 139 + 3.82*wy on a 1360x768 window.
+	// Battery gauge, drawn as a psprite layer. The layer runs its own one-tic
+	// loop (see the BatteryGauge state) that re-reads the charge every tic, so
+	// it keeps up while the trigger is held - the weapon stays in Fire/A_ReFire
+	// then and never returns to the Ready state that sets this up.
 	action void UpdateBatteryBar()
 	{
-		int c = CountInv("PlasmaPistolCharge");
-		if (c > 4) { c = 4; }
-
-		if (c == 4)      { A_Overlay(10, "Battery4"); }
-		else if (c == 3) { A_Overlay(10, "Battery3"); }
-		else if (c == 2) { A_Overlay(10, "Battery2"); }
-		else if (c == 1) { A_Overlay(10, "Battery1"); }
-		else             { A_Overlay(10, "Battery0"); }
-
+		A_Overlay(10, "BatteryGauge");
 		A_OverlayOffset(10, 304, 114);
 		// Do not inherit the weapon walk bob: this layer is a HUD gauge.
 		A_OverlayFlags(10, PSPF_ADDBOB, false);
@@ -163,6 +156,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG B 0 A_GunFlash;
 		PISG B 6 A_FireProjectile("FastPlasmaBall");
 		PISG B 0 A_GiveInventory("PlasmaPistolCharge", 1);
+		PISG B 0 UpdateBatteryBar();		// holding fire never returns to Ready
 		PISG C 4;
 		PISG B 5 A_ReFire;
 		Goto Ready;
@@ -170,6 +164,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG B 0 A_GunFlash;
 		PISG B 6 A_FireProjectile("HeavyPlasmaBall");
 		PISG B 0 A_TakeInventory("PlasmaPistolCharge", 4);
+		PISG B 0 UpdateBatteryBar();
 		PISG C 8;							// a little extra recovery on the big shot
 		PISG B 5 A_ReFire;
 		Goto Ready;
@@ -186,21 +181,29 @@ class PlasmaPistol : Pistol replaces Pistol
 	//   E = charge 4, five bars (next shot is the explosive one)
 	// The single-bar layer is deliberately skipped: the gauge jumps from empty
 	// to two bars on the first shot, then lights one bar per shot.
-	Battery0:
+	//
+	// Each branch holds its frame for one tic and then returns to the check, so
+	// the layer re-reads the counter by itself instead of relying on the weapon
+	// telling it when to change.
+	BatteryGauge:
+		BATT A 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "GaugeE");
+		BATT A 0 A_JumpIfInventory("PlasmaPistolCharge", 3, "GaugeD");
+		BATT A 0 A_JumpIfInventory("PlasmaPistolCharge", 2, "GaugeC");
+		BATT A 0 A_JumpIfInventory("PlasmaPistolCharge", 1, "GaugeB");
 		BATT A 1;
-		Loop;
-	Battery1:
+		Goto BatteryGauge;
+	GaugeB:
 		BATT B 1;
-		Loop;
-	Battery2:
+		Goto BatteryGauge;
+	GaugeC:
 		BATT C 1;
-		Loop;
-	Battery3:
+		Goto BatteryGauge;
+	GaugeD:
 		BATT D 1;
-		Loop;
-	Battery4:
+		Goto BatteryGauge;
+	GaugeE:
 		BATT E 1;
-		Loop;
+		Goto BatteryGauge;
 	}
 }
 
