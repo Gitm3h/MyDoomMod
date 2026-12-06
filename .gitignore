@@ -9,3 +9,6 @@ uzdoom*.txt
 # Python bytecode from tools/
 __pycache__/
 *.pyc
+
+# intermediate per-layer exports (regenerate with tools/battery/export-user.lua)
+tools/battery/user-frames/
