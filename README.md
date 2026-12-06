@@ -215,7 +215,7 @@ hand editing:
     -b --script tools/battery/make-battery.lua
 ```
 
-Position is one line in `UpdateBatteryBar`: `A_OverlayOffset(10, 304, 168)`,
+Position is one line in `UpdateBatteryBar`: `A_OverlayOffset(10, 312, 166)`,
 which puts the gauge just above the status bar's ammo counters. The layer is
 drawn with `PSPF_ADDBOB` and `PSPF_ADDWEAPON` cleared, so it neither bobs with
 the walk nor slides when the pistol is raised or lowered. Psprite offsets are
