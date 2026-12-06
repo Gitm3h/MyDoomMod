@@ -116,7 +116,7 @@ class PlasmaPistol : Pistol replaces Pistol
 	action void UpdateBatteryBar()
 	{
 		A_Overlay(10, "BatteryGauge");
-		A_OverlayOffset(10, 304, 114);
+		A_OverlayOffset(10, 304, 168);
 		// Do not inherit the weapon walk bob, nor its raise/lower movement: this
 		// layer is a HUD gauge. It stays put while the pistol is drawn or
 		// lowered and is gone once the pistol is no longer the selected weapon.

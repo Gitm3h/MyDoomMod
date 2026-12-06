@@ -215,9 +215,13 @@ hand editing:
     -b --script tools/battery/make-battery.lua
 ```
 
-Position is one line in `UpdateBatteryBar`: `A_OverlayOffset(10, 290, 112)`.
-Psprite offsets are not screen pixels — measured in-game on a 1360×768 window,
-`screen_x ≈ 178 + 3.19·wx` and `screen_y ≈ 139 + 3.82·wy`, origin top-left.
+Position is one line in `UpdateBatteryBar`: `A_OverlayOffset(10, 304, 168)`,
+which puts the gauge just above the status bar's ammo counters. The layer is
+drawn with `PSPF_ADDBOB` and `PSPF_ADDWEAPON` cleared, so it neither bobs with
+the walk nor slides when the pistol is raised or lowered. Psprite offsets are
+not screen pixels: on a 1360×768 window one unit is roughly 3.2 px across and
+3.8 px down from the top-left of the screen, after the weapon offset was
+removed.
 
 ## Releasing
 
