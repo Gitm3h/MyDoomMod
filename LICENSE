@@ -19,7 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-This project contains no id Software assets. It is a UZDoom ZScript mod and
-requires the user to own a commercial copy of Doom or Doom II. The Doom engine
-source is GPL-2.0; this mod's own code is licensed MIT as stated above.

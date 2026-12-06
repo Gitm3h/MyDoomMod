@@ -160,3 +160,9 @@ Not verified: how it *feels*. Balance numbers are one-line edits away.
   does not advance the counter.
 - The heavy shot adds 8 tics of recovery (`PISG C 8`), so it fires a touch
   slower than the four before it. Set it to `PISG C 4` for a constant rate.
+
+## Legal
+
+This mod ships no id Software assets: it contains only ZScript and a MAPINFO
+lump, and it requires the player to own a commercial copy of Doom or Doom II.
+The Doom engine source is GPL-2.0; this mod's own code is MIT (see LICENSE).
