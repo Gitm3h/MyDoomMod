@@ -124,6 +124,8 @@ class PlasmaPistol : Pistol replaces Pistol
 		else             { A_Overlay(10, "Battery0"); }
 
 		A_OverlayOffset(10, 304, 114);
+		// Do not inherit the weapon walk bob: this layer is a HUD gauge.
+		A_OverlayFlags(10, PSPF_ADDBOB, false);
 	}
 	// The shot counter lives in the player's inventory and inventory survives a
 	// level change, so the 5th shot would follow the player into the next map
