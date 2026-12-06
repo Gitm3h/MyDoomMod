@@ -182,6 +182,35 @@ This mod ships no id Software assets: it contains only ZScript and a MAPINFO
 lump, and it requires the player to own a commercial copy of Doom or Doom II.
 The Doom engine source is GPL-2.0; this mod's own code is MIT (see LICENSE).
 
+## Battery bar
+
+The HUD shows a battery that fills as the next explosive bolt charges: one
+segment per shot, four segments plus a hot outline when the next shot is the
+heavy one.
+
+![battery frames](battery-preview.png)
+
+![battery in game](ingame-battery.png)
+
+Art lives in `mod/sprites/BATT[A-E]0.png` — sprite `BATT`, frames A–E, i.e.
+charge 0–4. It is drawn as a **weapon psprite overlay** on layer 10 rather than
+as a status bar element, because this build has no `HudElement` API and the
+status bar would need a full SBARINFO rewrite. Consequence: the bar is visible
+while the pistol is selected, and disappears when you holster it.
+
+The generator is `tools/battery/make-battery.lua`, run through Aseprite's batch
+mode; `tools/battery/battery.aseprite` keeps both layers (shell + fill) for
+hand editing:
+
+```powershell
+& 'C:\Program Files (x86)\Steam\steamapps\common\Aseprite\Aseprite.exe' `
+    -b --script tools/battery/make-battery.lua
+```
+
+Position is one line in `UpdateBatteryBar`: `A_OverlayOffset(10, 290, 112)`.
+Psprite offsets are not screen pixels — measured in-game on a 1360×768 window,
+`screen_x ≈ 178 + 3.19·wx` and `screen_y ≈ 139 + 3.82·wy`, origin top-left.
+
 ## Releasing
 
 `dist/` is gitignored — the PK3 is a build artifact and lives only as a release

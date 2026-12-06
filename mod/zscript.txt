@@ -1,4 +1,4 @@
-// ============================================================================
+﻿// ============================================================================
 //  Plasma Pistol  --  v0.2
 //
 //  What it does
@@ -17,7 +17,7 @@
 //
 //  On UZDoom 5.0.3, `replaces Pistol` does NOT change the player's starting
 //  weapon: Player.StartItem is resolved before mod classes are registered, so
-//  the player still spawns holding the vanilla pistol. Verified in-game —
+//  the player still spawns holding the vanilla pistol. Verified in-game â€”
 //  replacing Zombieman works (map things are resolved later), replacing the
 //  starting weapon or the player class does not.
 //
@@ -109,6 +109,28 @@ class PlasmaPistol : Pistol replaces Pistol
 		Weapon.AmmoGive 40;		// a map-placed pistol hands out cells, like the plasma rifle
 	}
 
+	// Battery bar, drawn as a psprite above the weapon so it works in every HUD
+	// mode (this build has no HudElement API). Layer 10 keeps it clear of the
+	// weapon and muzzle flash layers. Offsets are in 320x200 units from screen
+	// centre; y counts upward from the bottom.
+	//
+	// Re-issued every tic rather than only on change: an action function cannot
+	// read a weapon field here ("self pointer used in ambiguous context"), and
+	// the frames are static so restarting the overlay state costs nothing.
+	action void UpdateBatteryBar()
+	{
+		int c = CountInv("PlasmaPistolCharge");
+		if (c > 4) { c = 4; }
+
+		if (c == 4)      { A_Overlay(10, "Battery4"); }
+		else if (c == 3) { A_Overlay(10, "Battery3"); }
+		else if (c == 2) { A_Overlay(10, "Battery2"); }
+		else if (c == 1) { A_Overlay(10, "Battery1"); }
+		else             { A_Overlay(10, "Battery0"); }
+
+		A_OverlayOffset(10, 290, 112);
+	}
+
 	// The shot counter lives in the player's inventory and inventory survives a
 	// level change, so the 5th shot would follow the player into the next map
 	// (and could set off a rocket-strength blast in a corridor they just walked
@@ -135,6 +157,7 @@ class PlasmaPistol : Pistol replaces Pistol
 	{
 	Ready:
 		PISG A 0 ClearChargeOnNewLevel();
+		PISG A 0 UpdateBatteryBar();
 		PISG A 1 A_WeaponReady;
 		Loop;
 	Fire:
@@ -158,6 +181,23 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG C 4;
 		PISG B 5 A_ReFire;
 		Goto Ready;
+
+	// Psprite states for the battery overlay: frame A..E is charge 0..4.
+	Battery0:
+		BATT A 1;
+		Loop;
+	Battery1:
+		BATT B 1;
+		Loop;
+	Battery2:
+		BATT C 1;
+		Loop;
+	Battery3:
+		BATT D 1;
+		Loop;
+	Battery4:
+		BATT E 1;
+		Loop;
 	}
 }
 
@@ -189,3 +229,7 @@ class PlasmaPlayer : DoomPlayer
 		Player.WeaponSlot 7, "BFG9000";
 	}
 }
+
+
+
+
