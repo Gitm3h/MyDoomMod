@@ -104,11 +104,39 @@ class PlasmaPistol : Pistol replaces Pistol
 {
 	Default
 	{
-		Weapon.AmmoType "Clip";
+		Weapon.AmmoType "Cell";
 		Weapon.AmmoUse 1;
+		Weapon.AmmoGive 40;		// a map-placed pistol hands out cells, like the plasma rifle
 	}
+
+	// The shot counter lives in the player's inventory and inventory survives a
+	// level change, so the 5th shot would follow the player into the next map
+	// (and could set off a rocket-strength blast in a corridor they just walked
+	// into). Clearing it here keeps the rule per level.
+	//
+	// The last map name is kept on PlasmaPlayer, not in a global: a field on the
+	// pawn is recreated with the pawn if it respawns per level, and compared if
+	// it does not - either way the first pistol frame in a new map clears it.
+	action void ClearChargeOnNewLevel()
+	{
+		if (player == null || player.mo == null) { return; }
+
+		PlasmaPlayer pp = PlasmaPlayer(player.mo);
+		if (pp == null) { return; }		// someone else's player class; leave it alone
+
+		if (pp.seenMap != level.MapName)
+		{
+			pp.seenMap = level.MapName;
+			A_TakeInventory("PlasmaPistolCharge", 100);
+		}
+	}
+
 	States
 	{
+	Ready:
+		PISG A 0 ClearChargeOnNewLevel();
+		PISG A 1 A_WeaponReady;
+		Loop;
 	Fire:
 		PISG A 0 A_JumpIfNoAmmo("NoAmmo");		// dry fire must not advance the counter
 		PISG A 4;
@@ -139,6 +167,10 @@ class PlasmaPistol : Pistol replaces Pistol
 // ---------------------------------------------------------------------------
 class PlasmaPlayer : DoomPlayer
 {
+	// Last map the pistol has seen, so PlasmaPistol.ClearChargeOnNewLevel can
+	// tell when the player has entered a new level.
+	String seenMap;
+
 	Default
 	{
 		// Order matters: the first weapon in this list is the one the player
@@ -146,7 +178,7 @@ class PlasmaPlayer : DoomPlayer
 		// DoomPlayer, where "Pistol" precedes "Fist").
 		Player.StartItem "PlasmaPistol";
 		Player.StartItem "Fist";
-		Player.StartItem "Clip", 50;
+		Player.StartItem "Cell", 50;
 
 		Player.WeaponSlot 1, "Fist", "Chainsaw";
 		Player.WeaponSlot 2, "PlasmaPistol";

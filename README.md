@@ -23,7 +23,7 @@ tools/              dev-only helpers (not shipped)
 | Pistol projectile | hitscan bullet | `FastPlasmaBall` (plasma bolt) |
 | Bolt speed | plasma rifle 25 | **50** (double) |
 | Fire rate | pistol cycle | unchanged (same state timings) |
-| Ammo | Clip | **Clip** (bullets feed the plasma pistol) |
+| Ammo | Clip | **Cell** (the pistol draws on the plasma rifle's ammo) |
 | Every 5th bolt | — | `HeavyPlasmaBall`: 20 direct + `A_Explode(64, 112)`, rocket explosion sound, fire-coloured |
 | Impact marks | none | `PlasmaScorch` for bolts, rocket-style `Scorch` for the heavy one |
 
@@ -128,11 +128,11 @@ Don't stack it on Brutal Doom / D4T / Corruption Cards yet.
 | Stronger/weaker blast | `A_Explode(64, 112)` → damage, radius (rocket is `A_Explode()` = 128, 128) |
 | Different heavy colour | the `Translation` string; see `tools/preview.py` |
 | Heavy every Nth shot | the `4` in `A_JumpIfInventory(..., 4, ...)` and `A_TakeInventory(..., 4)` → N-1 |
-| Use cells instead of bullets | `Weapon.AmmoType "Cell"` **and** `Player.StartItem "Cell", 50` |
+| Use bullets instead of cells | `Weapon.AmmoType "Clip"` **and** `Player.StartItem "Clip", 50` |
 | No splash, just colour | remove the `Death:` override in `HeavyPlasmaBall` |
 
 Note: a pistol whose ammo type the player has none of is skipped at spawn and
-you start with the fist — that is why ammo type changes need both lines.
+you start with the fist — that is why an ammo change needs both lines.
 
 ## Verified
 
@@ -145,6 +145,12 @@ Working in UZDoom 5.0.3, confirmed in play:
 
 Checked mechanically before playtesting:
 
+- Ammo is cells: the HUD shows the cell icon, and one shot costs exactly one
+  cell (fired a shot through a harness and watched the count go 50 → 49).
+- The per-level reset works: a harness player class planted four charges plus a
+  matching map name (counter held — the ammo display read 14 = 10 + 4), then a
+  stale map name (counter cleared — read 10), which is exactly the state a level
+  change produces.
 - The PK3 loads with no `Script error` and MAP01 starts (`.\test.ps1`).
 - The player spawns holding this mod's pistol (verified by giving a test build
   150 starting bullets instead of 50 — the HUD showed 150).
@@ -159,9 +165,14 @@ Not verified: how it *feels*. Balance numbers are one-line edits away.
 ## Known quirks
 
 - The fifth-shot counter persists across weapon switches, so "fifth" counts
-  fired bolts, not trigger pulls in a row. It resets on death.
-- Dry-firing is intercepted with `A_JumpIfNoAmmo`, so clicking on an empty clip
-  does not advance the counter.
+  fired bolts, not trigger pulls in a row. It clears on death and on level
+  change.
+- Dry-firing is intercepted with `A_JumpIfNoAmmo`, so clicking on an empty cell
+  pool does not advance the counter.
+- Entering a new level clears the counter. Inventory survives a level change, so
+  without this the blast would follow the player into a map they have not seen
+  yet — the reset lives in the pistol's `Ready` state, comparing the player's
+  `seenMap` against `level.MapName`.
 - The heavy shot adds 8 tics of recovery (`PISG C 8`), so it fires a touch
   slower than the four before it. Set it to `PISG C 4` for a constant rate.
 
