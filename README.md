@@ -3,6 +3,10 @@
 The Doom pistol fires plasma, and every fifth bolt is a heavy one that splashes
 like a rocket and glows fire-orange instead of blue.
 
+**[Download PlasmaPistol.pk3](https://github.com/Gitm3h/MyDoomMod/releases/latest)** —
+a ready-to-load PK3, no build step: drag it onto `uzdoom.exe`, add it in ZDL, or
+pass it with `-file`. Requires UZDoom 5.x and a commercial Doom/Doom II IWAD.
+
 ```
 mod/zscript.txt     actors, weapon, player class
 mod/mapinfo.txt     selects the player class (see "Why there is a player class")
