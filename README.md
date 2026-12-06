@@ -184,19 +184,27 @@ The Doom engine source is GPL-2.0; this mod's own code is MIT (see LICENSE).
 
 ## Battery bar
 
-The HUD shows a battery that fills as the next explosive bolt charges: one
-segment per shot, four segments plus a hot outline when the next shot is the
-heavy one.
+The HUD shows a battery that fills as the next explosive bolt charges:
 
-![battery frames](battery-preview.png)
+| Charge | Frame | Bars |
+|---|---|---|
+| 0 (no shot fired yet) | A | empty |
+| 1 | B | 2 |
+| 2 | C | 3 |
+| 3 | D | 4 |
+| 4 (next shot is explosive) | E | 5 |
+
+The gauge jumps from empty to two bars on the first shot, then lights one bar per
+shot; the artist's single-bar layer is intentionally unused.
+
+![battery frames](battery-layers.png)
 
 ![battery in game](ingame-battery.png)
 
-Art lives in `mod/sprites/BATT[A-E]0.png` — sprite `BATT`, frames A–E, i.e.
-charge 0–4. It is drawn as a **weapon psprite overlay** on layer 10 rather than
-as a status bar element, because this build has no `HudElement` API and the
-status bar would need a full SBARINFO rewrite. Consequence: the bar is visible
-while the pistol is selected, and disappears when you holster it.
+Art lives in `mod/sprites/BATT[A-E]0.png` — sprite `BATT`, frames A–E. It is
+drawn as a **weapon psprite overlay** on layer 10 with `PSPF_ADDBOB` cleared, so
+it does not inherit the walking bob. Consequence: the bar is visible while the
+pistol is selected, and disappears when you holster it.
 
 The generator is `tools/battery/make-battery.lua`, run through Aseprite's batch
 mode; `tools/battery/battery.aseprite` keeps both layers (shell + fill) for

@@ -178,8 +178,14 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG B 5 A_ReFire;
 		Goto Ready;
 
-	// Psprite states for the gauge: frame A..E is charge 0..4, where frame A
-	// already shows one bar and E is the full-charge art with its lit border.
+	// Psprite states for the gauge. Frame letters map to the artist's layers:
+	//   A = charge 0, empty battery (no shot fired)
+	//   B = charge 1, two bars
+	//   C = charge 2, three bars
+	//   D = charge 3, four bars
+	//   E = charge 4, five bars (next shot is the explosive one)
+	// The single-bar layer is deliberately skipped: the gauge jumps from empty
+	// to two bars on the first shot, then lights one bar per shot.
 	Battery0:
 		BATT A 1;
 		Loop;
