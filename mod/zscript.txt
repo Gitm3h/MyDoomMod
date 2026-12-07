@@ -90,8 +90,48 @@ class HeavyPlasmaBall : FastPlasmaBall
 	States
 	{
 	Death:
-		PLSE A 0 Bright A_Explode(64, 112);
-		PLSE ABCDE 4 Bright;
+		// The blast itself lands on the first frame; the frames after it are the
+		// visual: the sprite expands while its alpha walks down to nothing, so it
+		// blooms out instead of just vanishing. Scaling and alpha both apply to
+		// whatever it hit - wall, monster or player - because this is the
+		// projectile's own death sequence. The additive style is switched on only
+		// here so the bolt in flight still looks like a normal plasma ball.
+		PLSE A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); A_Explode(64, 112); }
+		PLSE A 4 Bright { A_SetScale(0.7);  alpha = 0.85; }
+		PLSE B 4 Bright { A_SetScale(1.2);  alpha = 0.65; }
+		PLSE C 4 Bright { A_SetScale(1.9);  alpha = 0.40; }
+		PLSE D 4 Bright { A_SetScale(2.7);  alpha = 0.18; }
+		PLSE E 4 Bright { A_SetScale(3.4);  alpha = 0.05; }
+		Stop;
+	}
+}
+
+
+// ---------------------------------------------------------------------------
+// Visual only: the shield burst. Same expanding, fading frames as the heavy
+// bolt's own blast, but no A_Explode - the shield decides who gets hurt, so the
+// player holding it can be skipped.
+// ---------------------------------------------------------------------------
+class PlasmaBloom : Actor
+{
+	Default
+	{
+		+NOINTERACTION
+		+NOGRAVITY
+		RenderStyle "Add";
+		// Same palette translation as HeavyPlasmaBall, so a burst on the shield
+		// is the same fire-orange as one that hits a wall or a monster. Without
+		// it this actor draws the vanilla blue plasma explosion.
+		Translation "192:207=208:223, 240:247=232:239";
+	}
+	States
+	{
+	Spawn:
+		PLSE A 4 Bright { A_SetScale(0.7); alpha = 0.85; }
+		PLSE B 4 Bright { A_SetScale(1.2); alpha = 0.65; }
+		PLSE C 4 Bright { A_SetScale(1.9); alpha = 0.40; }
+		PLSE D 4 Bright { A_SetScale(2.7); alpha = 0.18; }
+		PLSE E 4 Bright { A_SetScale(3.4); alpha = 0.05; }
 		Stop;
 	}
 }
@@ -299,12 +339,63 @@ class PlasmaPistol : Pistol replaces Pistol
 				continue;				// window open: let it fly, do not absorb
 			}
 
-			// Explosive bolts are never absorbed, so they yield no charge.
-			if (!(bolt is "HeavyPlasmaBall"))
+			if (bolt is "HeavyPlasmaBall")
+			{
+				// Never absorbed, so no charge - but it does not simply vanish:
+				// it detonates against the shield and shoves us back.
+				ShieldBurst(bolt, me);
+			}
+			else
 			{
 				A_GiveInventory("Cell", 1);	// one cell per absorbed bolt
 			}
 			bolt.Destroy();
+		}
+	}
+
+	// A heavy bolt that hits the shield detonates: the player takes no damage but
+	// is shoved, and anything else inside the blast radius is hurt normally.
+	action void ShieldBurst(Actor bolt, Actor me)
+	{
+		Vector3 blastPos = bolt.pos;
+
+		// Damage is applied after collecting, never inside the iterator: killing
+		// an actor mid-iteration is what crashed the earlier scan.
+		Actor victims[16];
+		int count = 0;
+		ThinkerIterator it = ThinkerIterator.Create("Actor");
+		Actor victim;
+		while ((victim = Actor(it.Next())) && count < 16)
+		{
+			if (victim == null || victim == me) { continue; }
+			if (!victim.bShootable || victim.health <= 0) { continue; }
+			Vector3 d = victim.pos - blastPos;
+			if ((d dot d) > 112 * 112) { continue; }
+			victims[count] = victim;
+			count++;
+		}
+
+		for (int i = 0; i < count; i++)
+		{
+			Actor v = victims[i];
+			if (v == null) { continue; }
+			Vector3 d = v.pos - blastPos;
+			int dmg = int(64.0 * (1.0 - (d dot d) / (112.0 * 112.0)));
+			if (dmg > 0)
+			{
+				v.DamageMobj(bolt, me, dmg, 'PlasmaSplash', 0, 0);
+			}
+		}
+
+		// Visual blast, then the shove: away from the impact, plus a little lift.
+		Spawn("PlasmaBloom", blastPos, ALLOW_REPLACE);
+
+		Vector3 push = me.pos - blastPos;
+		push.z = 0;
+		if ((push dot push) > 1)
+		{
+			me.vel += push.unit() * 9;
+			me.vel.z += 2;
 		}
 	}
 
