@@ -10,12 +10,14 @@ pass it with `-file`. Requires UZDoom 5.x and a commercial Doom/Doom II IWAD.
 ```
 mod/zscript.txt     actors, weapon, player class
 mod/mapinfo.txt     selects the player class (see "Why there is a player class")
+mod/keyconf.txt     adds the shield control under Options -> Customize Controls
 build.ps1           zips mod/ into dist/PlasmaPistol.pk3
 run.ps1             launches UZDoom with the PK3 loaded
 test.ps1            loads the PK3 and reports ZScript errors
 tools/              dev-only helpers (not shipped)
 graphics/           art sources (.aseprite) and generated sheets
 screenshots/        in-game captures used by this README
+docs/               research notes and design write-ups
 ```
 
 ## What it changes
@@ -233,6 +235,47 @@ the walk nor slides when the pistol is raised or lowered. Psprite offsets are
 not screen pixels: on a 1360×768 window one unit is roughly 3.2 px across and
 3.8 px down from the top-left of the screen, after the weapon offset was
 removed.
+
+## Zombiemen carry the same gun
+
+The pistol zombies are replaced by PlasmaZombie : Zombieman, which fires
+FastPlasmaBall instead of hitscan and applies the player's every-fifth-shot
+rule: four ordinary bolts, then one explosive HeavyPlasmaBall.
+
+The counter is the same PlasmaPistolCharge inventory item the player uses,
+driven entirely from state functions - reading an actor field inside an action
+function trips ZScript's "self pointer used in ambiguous context".
+
+They drop **one small cell charge (5 cells)**. That is done by repeating the
+death frames and calling a replacement for A_NoBlocking, because a subclass
+cannot remove an inherited DropItem and A_NoBlocking is what spawns the
+vanilla clip.
+
+## Secondary fire: the shield
+
+Hold the secondary fire button (right mouse by default) to raise a shield that
+absorbs incoming plasma bolts; tap it just before impact to deflect one.
+
+- **Hold** - any incoming bolt within 128 units is destroyed. An ordinary bolt
+  becomes **1 cell**; an explosive bolt is destroyed but gives nothing.
+- **Tap** - for ~0.2 s after the button goes down the shield refuses to absorb,
+  and if a bolt comes within 72 units it is sent back the way it came (same
+  speed, now owned by the player, so it can hurt monsters).
+- The shield only works while the pistol is out and in its ready/hold state.
+
+The bind is added by mod/keyconf.txt with ddkeysection + ddmenukey, so it
+appears in *Options -> Customize Controls -> Plasma Pistol*. defaultbind seeds
+the right mouse button but never overrides a choice the player already made.
+
+Three engine findings that shape the implementation, all verified in this build:
+
+1. A_ReFire inside the alt-fire loop **freezes the engine** once the button is
+   genuinely held (~700 tics in). The hold loop instead tests the button with
+   GetPlayerInput(MODINPUT_BUTTONS, -1) & BT_ALTATTACK.
+2. BlockThingsIterator from a weapon state did not return the bolts; the scan
+   uses ThinkerIterator plus an explicit squared-distance test.
+3. A bolt travels 50 units per tic, so it can cross a small radius between two
+   scans - hence 128 units for absorption.
 
 ## Releasing
 

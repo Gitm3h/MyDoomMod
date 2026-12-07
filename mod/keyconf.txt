@@ -1,0 +1,10 @@
+// Secondary fire (the shield) needs a real binding, and the only reliable way
+// to offer one from a mod is a keysection plus a menukey: that puts it in
+// Options -> Customize Controls under its own heading, so it can be bound or
+// rebound like any stock control.
+//
+// defaultbind only acts when the key is unbound and the command has no binding
+// yet, so a player's own choice is never overwritten.
+addkeysection "Plasma Pistol" PlasmaPistolKeys
+addmenukey "Shield (secondary fire)" +altattack
+defaultbind "MOUSE2" "+altattack"
