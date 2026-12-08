@@ -1,10 +1,18 @@
-// Secondary fire (the shield) needs a real binding, and the only reliable way
-// to offer one from a mod is a keysection plus a menukey: that puts it in
-// Options -> Customize Controls under its own heading, so it can be bound or
-// rebound like any stock control.
-//
-// defaultbind only acts when the key is unbound and the command has no binding
-// yet, so a player's own choice is never overwritten.
+// The shield's hold key. Pressing it also raises a parry window, so a quick
+// right-mouse *tap* (press and release, possibly inside a single game tic) is a
+// viable way to deflect, while holding still absorbs.
+alias +plp_shield "set plp_shield 1; set plp_parry 1"
+alias -plp_shield "set plp_shield 0"
+
+// A dedicated parry action, bindable on its own. It only opens the deflect
+// window and does not raise the shield, so it can be used while already holding.
+alias plp_parry_now "set plp_parry 1"
+
+// plp_shield is polled by the weapon (see cvarinfo.txt); it is a variable rather
+// than the weapon's alt-fire because alt-fire raises a weapon-fire noise alert
+// that wakes monsters across the level.
 addkeysection "Plasma Pistol" PlasmaPistolKeys
-addmenukey "Shield (secondary fire)" +altattack
-defaultbind "MOUSE2" "+altattack"
+addmenukey "Shield (hold)" "+plp_shield"
+addmenukey "Parry (deflect)" "plp_parry_now"
+defaultbind "MOUSE2" "+plp_shield"
+defaultbind "V" "plp_parry_now"

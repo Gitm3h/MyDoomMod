@@ -54,6 +54,70 @@ class PlasmaPistolCharge : Inventory
 }
 
 // ---------------------------------------------------------------------------
+// The shield's damage block. This item sits in the player's inventory and
+// overrides Inventory::ModifyDamage, which the engine calls before damage is
+// applied - so it sees the real attacker and can stop a lethal blow, which the
+// earlier approaches (undoing the health drop, or toggling god mode) could not.
+//
+//   passive  - true when the owner is the one being damaged
+//   inflictor- the projectile or explosion responsible
+//   source   - whoever fired it
+// ---------------------------------------------------------------------------
+class ShieldGuard : Inventory
+{
+	Default
+	{
+		Inventory.MaxAmount 1;
+	}
+
+	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive,
+		Actor inflictor, Actor source, int flags, double angle)
+	{
+		if (!passive || damage <= 0) { return; }
+
+		Actor p = Owner;
+		if (p == null) { return; }
+
+		// Read the input directly rather than the cached flag: the flag is only
+		// refreshed from the weapon's idle state, so it goes stale while firing or
+		// switching weapons and could block damage with the shield visibly down.
+		if (p.player == null) { return; }
+		if (CVar.GetCVar("plp_shield", p.player).GetInt() == 0) { return; }	// shield down
+
+		// Where the damage came from. Prefer whoever fired it, fall back to the
+		// projectile or explosion itself.
+		Actor att = (source != null) ? source : inflictor;
+		if (att == null || att == p) { return; }		// nothing to judge by
+
+		Vector3 toAtt = att.pos - p.pos;
+		double facingX = cos(p.angle);
+		double facingY = sin(p.angle);
+
+		// A projectile that has actually reached us sits on top of us, so its
+		// position says nothing about where it came from - the vector is zero and
+		// a zero vector reads as "not in front", which let hits through. Judge a
+		// touching projectile by the direction it was travelling instead.
+		Vector3 dir = toAtt;
+		double d2 = toAtt dot toAtt;
+		if (d2 < 64.0 * 64.0 && (att.vel dot att.vel) > 1.0)
+		{
+			dir = -att.vel;		// it was flying this way: it came from over there
+		}
+
+		if ((dir.x * facingX + dir.y * facingY) <= 0) { return; }	// from behind: it lands
+
+		newdamage = 0;									// blocked
+
+		// A blocked melee hit gets a visible reaction at the point of contact.
+		if (damageType == 'Melee' || damageType == 'Melee2')
+		{
+			Vector3 hitAt = p.pos + (facingX * 32, facingY * 32, p.height * 0.5);
+			Spawn("PlasmaBloom", hitAt, ALLOW_REPLACE);
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
 // The ordinary bolt: vanilla plasma ball, double speed.
 // ---------------------------------------------------------------------------
 class FastPlasmaBall : PlasmaBall
@@ -89,6 +153,20 @@ class FastPlasmaBall : PlasmaBall
 		PLSS A 6 Bright;
 		PLSS B 6 Bright;
 		Loop;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// The parry cue. A bolt becomes this the instant it is close enough to knock
+// aside, so "red and big" means "tap now". A separate class rather than a
+// runtime colour change: Actor.Translation is a TranslationID, not a string,
+// and swapping the actor is simpler than building one at runtime.
+// ---------------------------------------------------------------------------
+class RedPlasmaBall : FastPlasmaBall
+{
+	Default
+	{
+		Translation "192:207=176:191";
 	}
 }
 
@@ -298,7 +376,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
 		if (pp == null) { return; }
 		pp.shieldHeld = true;
-		pp.shieldTapUntil = level.time + 7;		// ~0.20 s deflect window
+		pp.shieldTapUntil = level.time + 12;		// ~0.34 s deflect window
 	}
 
 	action void LowerShield()
@@ -311,102 +389,112 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (player != null) { player.cheats &= ~CF_GODMODE; }
 	}
 
+	// Consumes a parry key press. This runs before the shield's own early-out so
+	// the press registers whether the shield is up, down, or was tapped too
+	// quickly for the held key to ever read as down.
+	action void ParryRequest()
+	{
+		if (player == null) { return; }
+		CVar pc = CVar.GetCVar("plp_parry", player);
+		if (pc == null || pc.GetInt() == 0) { return; }
+		pc.SetInt(0);
+		PlasmaPlayer pp = PlasmaPlayer(player.mo);
+		if (pp != null) { pp.shieldTapUntil = level.time + 12; }
+	}
+
+	// Marks bolts that are within parry reach: they turn red and swell, which is
+	// the player's signal to tap. Runs every tic, shield up or down, so the cue is
+	// visible before the parry is attempted.
+	action void ShieldCue()
+	{
+		if (player == null || player.mo == null) { return; }
+		Actor me = player.mo;
+
+		Actor ready[8];
+		int n = 0;
+		Actor b;
+		ThinkerIterator it = ThinkerIterator.Create("Actor");
+		while (n < 8 && (b = Actor(it.Next())))
+		{
+			if (!(b is "FastPlasmaBall")) { continue; }	// bolts only - never imps' fireballs
+			if (b is "RedPlasmaBall") { continue; }		// already marked
+			Vector3 toMe = me.pos - b.pos;
+			if ((toMe dot toMe) > 300 * 300) { continue; }	// nowhere near yet
+			if ((toMe dot b.vel) <= 0) { continue; }		// moving away: our own shot
+
+			// Marked as soon as it is closing on the player, not at the last
+			// moment: the parry range is about two tics wide, so a cue that only
+			// appeared there was never seen - only the red explosion was.
+
+			ready[n] = b;
+			n++;
+		}
+
+		for (int i = 0; i < n; i++)
+		{
+			Actor old = ready[i];
+			if (old == null) { continue; }
+			Vector3 at = old.pos;
+			Vector3 vel = old.vel;
+			Actor tgt = old.target;
+			old.Destroy();
+
+			Actor r = Spawn("RedPlasmaBall", at, ALLOW_REPLACE);
+			if (r != null)
+			{
+				r.vel = vel;
+				r.target = tgt;
+				r.scaleX = 1.9;		// biggest at the same moment as red
+				r.scaleY = 1.9;
+			}
+		}
+	}
+
 	action void ShieldTick()
 	{
+		ParryRequest();
+
 		if (player == null || player.mo == null) { return; }
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
 		if (pp == null) { return; }
-		if (!pp.shieldHeld) { return; }
+
+		// Protection from an absorbed or parried bolt's own detonation is timed,
+		// not cleared blindly: a parry sets it for a couple of tics so the bolt
+		// cannot sneak its impact in on a later frame of the same tic.
+		if (level.time > pp.godUntil) { player.cheats &= ~CF_GODMODE; }
+
+		// Runs while the shield is held OR while a tap window is still open: a
+		// tap is press-and-release, so requiring the button to stay down would
+		// end the scan before the bolt ever arrived.
+		// The held flag is derived from the input every tic rather than being set
+		// on raise and cleared on release: a fast press-and-release could leave the
+		// flag stuck on with no state change to clear it, which read in game as
+		// the shield silently staying up and eating hits from the front.
+		if (player != null)
+		{
+			pp.shieldHeld = (CVar.GetCVar("plp_shield", player).GetInt() != 0);
+		}
+
+		if (!pp.shieldHeld && level.time > pp.shieldTapUntil) { return; }
 
 		Actor me = player.mo;
 
 		// Walking speed while the shield is up. Writing the movement command has
 		// no effect (it is copied), so the actor speed is halved instead, which is
 		// what turns an always-run sprint into a walk.
-		me.speed = 0.5;
-		// Melee defence. A monster can only swing from close range, so instead of
-		// undoing the damage afterwards (which loses to a killing blow and has to
-		// guess the attacker), the shield is raised against anything that is
-		// already within swinging distance in front of us. That is decided before
-		// the blow lands, so it cannot be too late.
-		bool meleeThreat = false;
-		{
-			double faceX = cos(me.angle);
-			double faceY = sin(me.angle);
-			ThinkerIterator nearIt = ThinkerIterator.Create("Actor");
-			Actor near;
-			while (near = Actor(nearIt.Next()))
-			{
-				if (!near.bIsMonster || near.health <= 0) { continue; }
-				Vector3 toNear = near.pos - me.pos;
-				if ((toNear dot toNear) > 72 * 72) { continue; }
-				if ((toNear.x * faceX + toNear.y * faceY) <= 0) { continue; }
-				meleeThreat = true;
-				break;
-			}
-		}
-		if (player != null)
-		{
-			if (meleeThreat) { player.cheats |= CF_GODMODE; }
-			else { player.cheats &= ~CF_GODMODE; }
-		}
-
-		// The shield is held in front, so damage is judged by where it came
-		// from. A per-hit direction hook does not exist in this build
-		// (ModifyDamage is absent, and overriding DamageMobj hangs loading), so
-		// the shield watches for the health drop and undoes the hit when the
-		// nearest monster is in front of us. A hit from behind is left to land.
-		//
-		// This runs a tic after the hit, so a blow that is itself fatal still
-		// kills - the one gap in the approach.
-		if (pp.shieldLastHealth > 0 && pp.health < pp.shieldLastHealth)
-		{
-			Actor attacker = null;
-			double bestD = 2048.0 * 2048.0;
-			ThinkerIterator mt = ThinkerIterator.Create("Actor");
-			Actor m;
-			while (m = Actor(mt.Next()))
-			{
-				if (!m.bIsMonster || m.health <= 0) { continue; }
-				Vector3 d = m.pos - me.pos;
-				double dd = d dot d;
-				if (dd < bestD) { bestD = dd; attacker = m; }
-			}
-
-			bool frontal = false;
-			if (attacker != null)
-			{
-				double facingX = cos(me.angle);
-				double facingY = sin(me.angle);
-				Vector3 toAtt = attacker.pos - me.pos;
-				frontal = ((toAtt.x * facingX + toAtt.y * facingY) > 0);
-			}
-
-			if (frontal)
-			{
-				pp.health = pp.shieldLastHealth;		// blocked
-
-				Vector3 push = me.pos - attacker.pos;
-				push.z = 0;
-				if ((push dot push) > 1)
-				{
-					me.vel += push.unit() * 7;
-					me.vel.z += 1;
-				}
-				// Silent quake: the default quake sound alerts every monster in
-				// earshot, which is what made raising the shield wake the room.
-				A_Quake(4, 6, 0, 0, "");
-			}
-		}
-		pp.shieldLastHealth = pp.health;
+		if (pp.shieldHeld) { me.speed = 0.5; }	// slow only while actually held
 
 		ShieldBlastTick(me, pp);
-		bool canDeflect = level.time <= pp.shieldTapUntil;
+		// A tap is spent for the whole tic, not just for this call: the weapon's
+		// zero-duration frames can run this function twice within one game tic,
+		// and the second run would otherwise see the window as still open and
+		// send a second bolt back from the same tap.
+		bool canDeflect = (level.time <= pp.shieldTapUntil) && (pp.parryDoneTic != level.time);
 
 		// Absorbing is a close-range thing: the shield is held, not projected.
 		// Deflecting reaches a little further, because it is a parry.
 		double absorbR = 48.0;
-		double deflectR = 72.0;
+		double deflectR = 80.0;	// parry: caught about 110 units out, before the absorb line
 
 		// Bolts move 50 units per tic, so a plain distance test both reached too
 		// far and missed point-blank shots that crossed the radius between scans.
@@ -415,11 +503,10 @@ class PlasmaPistol : Pistol replaces Pistol
 		// the radius becomes how wide the shield is rather than how far it reaches.
 		Actor caught[8];
 		int found = 0;
-		ThinkerIterator ti = ThinkerIterator.Create("Actor");
+		ThinkerIterator ti = ThinkerIterator.Create("FastPlasmaBall");
 		Actor b;
 		while (found < 8 && (b = Actor(ti.Next())))
 		{
-			if (!b.bMissile) { continue; }		// only projectiles
 			Vector3 toMe = me.pos - b.pos;
 			if ((toMe dot b.vel) <= 0) { continue; }	// moving away: our own shot
 			// Physical shield: only bolts arriving at the front face count.
@@ -452,7 +539,18 @@ class PlasmaPistol : Pistol replaces Pistol
 			if (canDeflect && (bolt is "FastPlasmaBall"))
 			{
 				DeflectBolt(bolt, me);
-				canDeflect = false;		// one deflect per tap
+				canDeflect = false;
+				pp.parryDoneTic = level.time;
+				// A parry lands, so the bolt's own impact cannot hurt us even if the
+				// engine resolves it separately from the one we intercepted.
+				if (player != null)
+				{
+					player.cheats |= CF_GODMODE;
+					pp.godUntil = level.time + 2;
+				}
+				// One parry per tap: without closing the window, every tic of it
+				// could parry another bolt, so a single tap sent several back.
+				pp.shieldTapUntil = level.time - 1;
 			}
 			else if (bolt is "HeavyPlasmaBall")
 			{
@@ -464,12 +562,6 @@ class PlasmaPistol : Pistol replaces Pistol
 			else if (bolt is "FastPlasmaBall")
 			{
 				A_GiveInventory("Cell", 1);	// one cell per absorbed bolt
-				StopProjectile(bolt, me);
-			}
-			else
-			{
-				// Any other hostile projectile - an imp fireball, say - is stopped
-				// by the shield, burst and all, but yields nothing.
 				StopProjectile(bolt, me);
 			}
 		}
@@ -587,18 +679,22 @@ class PlasmaPistol : Pistol replaces Pistol
 	Ready:
 		PISG A 0 ClearChargeOnNewLevel();
 		PISG A 0 UpdateBatteryBar();
+		PISG A 0 ShieldCue();		// red-and-big cue for parryable bolts
+		PISG A 0 ShieldTick();		// keeps a tap window alive after release
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() != 0, "ShieldOn");
 		PISG A 1 A_WeaponReady;
 		Loop;
 	// Shield, stage 1: the state machine only. AltFire records that the button
 	// is down and starts the deflect window; AltHold loops while it is held;
 	// the lines after A_ReFire run on release.
-	AltFire:
+	// The shield is driven by the plp_shield setting (see cvarinfo.txt and
+	// keyconf.txt) instead of the alt-fire state: alt-fire makes the engine raise
+	// a weapon-fire noise alert, which woke monsters across the map.
+	ShieldOn:
 		PISG A 0 RaiseShield();
-	AltHold:
-		PISG A 0 ShieldTick();
-		// A_ReFire is avoided here: with the button actually held it froze the
-		// engine. GetPlayerInput reads the button directly instead.
-		PISG A 1 A_JumpIf((GetPlayerInput(MODINPUT_BUTTONS, -1) & BT_ALTATTACK) == 0, "ShieldOff");
+	ShieldHold:
+		PISG A 0 { ShieldCue(); ShieldTick(); }
+		PISG A 1 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() == 0, "ShieldOff");
 		Loop;
 	ShieldOff:
 		PISG A 0 LowerShield();
@@ -678,6 +774,8 @@ class PlasmaPlayer : DoomPlayer
 	bool shieldHeld;
 	int shieldTapUntil;
 	bool shieldBlastWasDown;
+	int parryDoneTic;
+	int godUntil;
 	int shieldLastHealth;
 
 	Default
@@ -685,6 +783,7 @@ class PlasmaPlayer : DoomPlayer
 		// Order matters: the first weapon in this list is the one the player
 		// starts holding, so the pistol comes before the fist (as in vanilla
 		// DoomPlayer, where "Pistol" precedes "Fist").
+		Player.StartItem "ShieldGuard";	// damage gate for the shield
 		Player.StartItem "PlasmaPistol";
 		Player.StartItem "Fist";
 		Player.StartItem "Cell", 50;

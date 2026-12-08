@@ -1,0 +1,8 @@
+// Two settings drive the shield, both set by bound keys in keyconf.txt.
+//
+// plp_shield - 1 while the shield is held (absorb, melee block, movement penalty)
+// plp_parry  - set to 1 by the parry key press and consumed by the weapon, which
+//              turns it into the deflect window. A flag rather than a held key so
+//              a tap shorter than one game tic still registers.
+user int plp_shield = 0;
+user int plp_parry = 0;

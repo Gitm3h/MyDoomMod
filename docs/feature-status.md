@@ -1,103 +1,149 @@
 # Feature status
 
-Living document. Update whenever a feature is added or its behaviour changes.
+Living record of what works, what does not, and what the engine refuses to do.
+Update this whenever a feature lands or an issue is found or fixed.
 
-Last updated: after the directional-shield attempt.
+Last updated after the shield rework (damage gate, parry, colour cue).
 
 ---
 
 ## Implemented and confirmed working
 
 ### Plasma pistol
-- Replaces the pistol. Fires `FastPlasmaBall`, a `PlasmaBall` at **double vanilla speed** (50 instead of 25).
-- Uses **cells** as ammo (1 per shot), shared with the plasma rifle.
-- **Every fifth shot is explosive**: four ordinary bolts, then a `HeavyPlasmaBall` — orange-translated, 20 direct damage plus `A_Explode(64, 112)`, rocket sound, scorch decal.
-- The counter is `PlasmaPistolCharge` (max 8); the heavy shot consumes 4. Resets on level change.
-- Impacts leave plasma scorch decals.
-
-### Battery gauge
-- Drawn as a psprite overlay, layer 10, at `A_OverlayOffset(10, 312, 166)`.
-- Five frames: empty, then 2/3/4/5 bars; the single-bar layer is deliberately unused.
-- Re-reads the charge every tic, so it keeps up while the trigger is held.
-- Bob and weapon-offset flags cleared so it stays put when walking or switching weapons.
+- Starting weapon. Primary fire launches `FastPlasmaBall`, **double the vanilla
+  speed** (50 units/tic instead of 25).
+- Every **5th shot** is a `HeavyPlasmaBall`: 20 direct damage, splash 64 within
+  112 units, orange-translated sprite, rocket-style decal.
+- Battery gauge drawn as a psprite overlay (`BATT[A-E]0`), fixed to the screen
+  (no bob, no weapon offset), showing 0–4 charge. Shown and hidden with the
+  weapon.
+- Charge resets on level change.
 
 ### Zombiemen
-- `PlasmaZombie : Zombieman replaces Zombieman`.
-- Fires `FastPlasmaBall` instead of hitscan, with the **same fifth-shot explosive rule**.
-- Drops a **5-cell charge** (`SmallCell`) instead of a clip, by repeating the death frames and replacing `A_NoBlocking`.
+- Carry the same gun: plasma bolts instead of hitscan pistol shots, and the same
+  every-fifth-shot explosive bolt.
+- Drop a **SmallCell** (5 charge) on death, not the vanilla clip.
+- Death frames repeated in our class so `A_NoBlocking` cannot leak the inherited
+  clip drop.
 
-### Shield (secondary fire, right mouse by default)
-- Bound via `mod/keyconf.txt` (`addkeysection` + `addmenukey` + `defaultbind`), so it appears under *Options → Customize Controls → Plasma Pistol*.
-- **Hold** — absorbs incoming bolts. The test is a **swept closest-approach** over the next tic, not a plain radius: a bolt must pass within **48 units** to be absorbed. Absorbing gives **1 cell**.
-- **Tap** (within **7 tics** of pressing) — the shield refuses to absorb and instead **deflects** one bolt within **72 units**: it is destroyed and a new bolt is spawned travelling the reverse of its incoming path, owned by the player.
-- **Explosive bolts** are never absorbed and give no cell. Hitting the shield they **detonate**: a burst visual, no damage to the player, a shove backwards, and normal splash damage (64 within 112 units) to everyone else.
-- **Movement**: while raised, the player moves at **walking speed** even with always-run on (actor `Speed` halved to 0.5, restored on release).
-- **Facing**: absorption only counts projectiles arriving at the front face (dot product against the player's angle).
-- **Melee**: decided *before* the swing, not after. If any live monster is within **72 units in the front arc**, protection is applied for that tic; otherwise it is cleared. A killing blow therefore cannot slip through, and a monster behind the player still hurts.
-- **Any hostile projectile**: the scan looks at every missile (Missile), not just the plasma bolt classes. Plasma bolts are absorbed for a cell; explosive bolts burst; **everything else — imp fireballs and any future projectile — is stopped**, with no cell.
-- **Impact feedback**: a stopped projectile is allowed to **die in place**, so its own impact animation and sound play exactly as against a wall. Invulnerability is raised for that one tic so the blast cannot hurt the player, while anything else caught in it is still hurt. Deflected bolts burst against the shield before the returned bolt launches.
-- **Shield blast**: with the gauge **full**, primary fire while raised detonates a bolt **56 units in front** of the player — short range, no self-damage, shove backwards, normal splash to enemies. Costs the 4 charge.
+### Shield (hold: right mouse by default; parry: **V** or a quick right-click)
+- **Input**: driven by `user int plp_shield` in `cvarinfo.txt`, set by the alias
+  `+plp_shield` in `keyconf.txt`. Not the weapon's alt-fire — alt-fire makes the
+  engine raise a weapon-fire noise alert, which woke monsters across the map.
+  `plp_parry` is a one-shot flag set by the parry key (and by every shield
+  press), consumed by the weapon to open the parry window; a flag rather than a
+  held key so a click shorter than one game tic still registers.
+- **Movement**: walking speed while the shield is actually held (actor `Speed`
+  halved to 0.5, restored on release). Only while held — an earlier version kept
+  the penalty during the post-release parry window and left the player crawling.
+- **Damage gate**: a `ShieldGuard` inventory item overrides
+  `Inventory::ModifyDamage`. It reads the live input (not a cached flag), finds
+  the real attacker from `source`/`inflictor`, and zeroes the damage when that
+  attacker is in front. Because it runs before damage resolves, a lethal frontal
+  blow cannot kill. Blocked melee spawns a burst at the point of contact.
+  A projectile that has already reached the player is judged by **the direction
+  it was travelling** (`-att.vel`), not by its position: at contact its position
+  equals the player's, the vector is zero, and a zero vector used to read as
+  "not in front" and let the hit through.
+- **Projectile scan**: swept closest-approach test over the next tic, front face
+  only. Absorb range 48 units; a plasma bolt gives **1 cell**. `HeavyPlasmaBall`
+  is never absorbed — it detonates against the shield (shove, no self-damage,
+  splash to everyone else).
+- **Deflect**: parry range `deflectR = 80` (caught roughly 130 units out), window
+  **12 tics**. One parry per tap — enforced per *tic* (`parryDoneTic`), because
+  the weapon's zero-duration frames can run the shield tick twice in one tic.
+  A successful parry also grants two tics of protection (`godUntil`) so the
+  intercepted bolt cannot land its impact separately.
+- **Colour cue**: `ShieldCue` runs every tic, shield up or down. Any plasma bolt
+  closing within **300 units** is swapped for `RedPlasmaBall` (blue ramp
+  192–207 → red ramp 176–191) and scaled to 1.9, so "red and big" means "incoming".
+  Only plasma bolt classes are touched — an earlier version matched every missile
+  and was silently converting imp fireballs into red plasma bolts.
+- **Shield blast**: with the gauge full, primary fire while raised detonates a
+  bolt 56 units in front. Short range, no self-damage, shove backwards, splash to
+  enemies, costs the 4 charge.
 
 ### Explosion visuals
-- Both the heavy bolt's impact and the shield burst **expand while fading**: scale 0.7 → 3.4, alpha 0.85 → 0.05 over ~16 tics.
-- Additive render style is applied only at the burst, so bolts in flight look normal.
-- `PlasmaBloom` carries the same orange translation, so shield bursts match other heavy impacts.
+- Heavy bolt impact and shield burst expand while fading: scale 0.7 → 3.4, alpha
+  0.85 → 0.05 over ~16 tics.
+- Additive render style switched on only at the burst, so bolts in flight look
+  normal. `PlasmaBloom` carries the same orange translation.
 
 ---
 
 ## Known issues / not working
 
-Reported by the player, in their words, as of the directional-shield build. Not yet
-fixed.
-
-| # | Issue | Notes |
-|---|---|---|
-| 1 | **Player takes melee damage with the shield raised** | The direction test only undoes damage when the *nearest* monster is in the player's front arc. With more than one enemy, or one at an angle, the hit lands. The engine exposes no attacker or damage direction (`DamageSource` / `DamageAngle` are unknown identifiers), so this is inferred, not known. |
-| 2 | **Player takes damage from imp fireballs with the shield raised** | Same root cause as #1 — the damage gate is a heuristic, not a per-hit test. Fireballs are also not intercepted the way plasma bolts are: the scan only matches `FastPlasmaBall`, so imp projectiles are never absorbed or deflected. |
-| 3 | **Raising the shield alerts enemies** | The quake that fires when a frontal hit is blocked was switched to a silent sound, but something still wakes monsters. Candidates to check: whether an empty sound name in `A_Quake` falls back to the default audible `world/quake`, the shield blast's `weapons/rocklx`, and the heavy bolt's `rocklx` death sound. |
-| 4 | **Bolts are deflected from too far away** | The deflect range is **72 units**. Wanted: as close to the player as possible, so it reads as knocking the bolt aside with the shield rather than reaching out for it. Likely a range of ~40 or less, with the tap window adjusted to match. |
-
-### Older, still-open items
-
-| Issue | Notes |
+| Issue | Status |
 |---|---|
-| Point-blank bolts are not absorbed | They give no cell. A bolt fired from inside the shield is created after that tic's scan and reaches the player during its own first move. The spawn-time check did not work: a monster's projectile does not carry the player as `target` as assumed. |
-| Deflection aims straight back, not at the shooter | A projectile records no shooter. True aiming needs the zombieman to stamp a shooter pointer on its bolts. |
-| Point-blank shield blast has no line-of-sight check | It will detonate through a thin wall edge. |
-| Fatal frontal blows still kill | The shield undoes damage a tic after it lands, so a blow that kills resolves first. |
-| Demo recorded on the previous build | `dist\demo-session.lmp` only contains one damage event (a frontal shotgun blast, correctly blocked). It does not demonstrate issues 1–4, so a new recording is needed if these are to be diagnosed from playback. |
+| Point-blank bolts give no cell | A bolt fired from inside the shield is created after that tic's scan and reaches the player during its own first move; it does no damage but pays nothing. The spawn-time check did not work: a monster's projectile does not carry the player as `target`. |
+| Deflection aims straight back | A projectile records no shooter, so the returned bolt reverses the incoming path rather than aiming at the shooter. |
+| Shield blast has no line-of-sight check | It can detonate through a thin wall edge. |
+| Parry grants two tics of full immunity | Short enough to be imperceptible, but it is a guarantee layered on top of the directional test rather than a clean directional result. |
+| Shield is blocked by the front-face test only | Bolts arriving at the side are neither absorbed nor deflected. |
 
 ---
 
 ## Engine constraints discovered (all verified the hard way)
 
-These shape every design decision. Check them before planning a new mechanic.
-
-1. **Virtual overrides hang actor loading.** Overriding `Tick` or `DamageMobj` on our `PlayerPawn`, and `PostBeginPlay` on a projectile, all freeze the engine at `LoadActors: Load actor definitions` with no error message.
-2. **`SpecialMissileHit` does not exist** as an overridable virtual in this build.
-3. **`ModifyDamage` does not exist** either ("Attempt to override non-existent virtual function").
-4. **`A_ReFire` in an alt-fire loop freezes the engine** once the button is genuinely held (~700 tics in). Use `GetPlayerInput(MODINPUT_BUTTONS, -1) & BT_ALTATTACK` instead.
-5. **`A_GiveInventory` crashes outside `Fire`/`AltHold`** — it works from `Fire` (charge counter) and `AltHold` (shield cells), but not from `Ready`, `Select` or `AltFire`.
-6. **Destroying or spawning actors inside an iterator** (`BlockThingsIterator` or `ThinkerIterator`) crashes the engine. Always collect first, then act.
-7. **`BlockThingsIterator` from a weapon state did not return projectiles**; `ThinkerIterator` plus an explicit distance test works.
-8. **Weapon state functions do not originate at the player** — `A_SpawnItemEx` from one spawns relative to the weapon.
-9. **`player.cmd.forwardmove` writes have no effect** (the struct is copied). Movement changes must go through the actor's `Speed`.
-10. Powerup-based damage reduction (`PowerProtection`) cannot be granted directly — it is internal and needs a `PowerupGiver`, and its percentage comes from `DamageFactor`.
+1. **Virtual overrides hang actor loading in some cases.** Overriding `Tick` or
+   `DamageMobj` on our `PlayerPawn`, and `PostBeginPlay` on a projectile, freeze
+   the engine at `LoadActors: Load actor definitions` with no error message. The
+   same functions exist and `ModifyDamage` overrides fine, so the hang is about
+   how they are declared or called, not about the functions being unavailable.
+2. **`SpecialMissileHit` exists**: `virtual int SpecialMissileHit(Actor victim)`.
+   The earlier "does not exist" note was a probe declared with `bool`.
+3. **`ModifyDamage` exists**: `virtual void ModifyDamage(int damage, Name
+   damageType, out int newdamage, bool passive, Actor inflictor, Actor source,
+   int flags, double angle)` in `zscript/actors/inventory/inventory.zs`.
+   `passive` means "this actor is taking damage". This is the only working way to
+   see the real attacker and to stop a lethal blow.
+4. **`A_ReFire` in an alt-fire loop freezes the engine** once the button is
+   genuinely held (~700 tics in). Poll `GetPlayerInput(MODINPUT_BUTTONS, -1)`.
+5. **`A_GiveInventory` crashes outside `Fire`/`AltHold`** — it works from `Fire`
+   and the shield's held state, not from `Ready`, `Select` or `AltFire`.
+6. **Weapon state functions do not originate at the player**: `Spawn` inside them
+   puts the actor at the weapon's origin.
+7. **Writing `player.cmd.forwardmove` has no effect** (the struct is copied);
+   halving `mo.speed` is what actually slows the player.
+8. **Zero-duration weapon frames can execute twice within one game tic** when a
+   `Loop` returns to them. Any per-tic action must be idempotent per *tic*.
+9. **`Actor.Translation` is a `TranslationID`, not a string**, so a projectile
+   cannot simply be recoloured at runtime; swapping in a variant class is the
+   practical route.
+10. **Bound keys can drive behaviour without the alt-fire penalty**: an alias
+    bound to a key can `set` a CVar (`user int` in `cvarinfo.txt`), which the
+    weapon polls. This avoids the engine's weapon-fire noise alert.
+11. **`user` CVars persist between sessions**, so a shield left held on quit
+    starts the next session held.
+12. **No damage-direction API for the shield's own state**: `DamageSource` and
+    `DamageAngle` are internal names, not ZScript identifiers. `ModifyDamage`'s
+    `source`/`inflictor`/`angle` parameters are the supported route.
+13. `BlockThingsIterator` from a weapon state returns nothing useful; use
+    `ThinkerIterator` plus explicit distance tests. Never `Destroy()` or `Spawn()`
+    inside a `ThinkerIterator` loop — collect first, then act.
 
 ---
 
 ## Pending requests
 
-Active, in the player's priority order:
-
-1. Shield must stop melee damage while raised (issue 1).
-2. Shield must stop imp fireball damage while raised (issue 2).
-3. Raising the shield must not alert enemies (issue 3).
-4. Deflection range cut down so bolts are knocked aside at close quarters (issue 4).
-
-Deferred:
-
-- Absorb point-blank bolts for a cell (currently they give nothing).
-- Deflection aimed at the shooter rather than straight back.
+- Absorb point-blank bolts for a cell.
+- Aim deflections at the shooter once bolts carry a shooter pointer.
 - Line-of-sight check on the shield blast.
-- Close the fatal-blow gap; attribute damage to the real attacker rather than the nearest monster.
+- Consider a side-arc absorption so bolts at the shield's edge count.
+
+---
+
+## Where everything lives
+
+| Path | Contents |
+|---|---|
+| `mod/zscript.txt` | The whole mod: actors, weapon, shield, HUD gauge. |
+| `mod/keyconf.txt`, `mod/cvarinfo.txt` | Shield and parry bindings, CVars. |
+| `mod/mapinfo.txt` | Player class. |
+| `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
+| `docs/feature-status.md` | This file. |
+| `docs/references.md` | Reference library and default-script extraction. |
+| `docs/uzdoom-research.md` | Engine research notes. |
+| `docs/shield-deconstruction.md` | Shield design notes. |
+| `build.ps1`, `test.ps1`, `run.ps1` | Build, headless load test, run. |
+| `dist/` | Build output (gitignored). |
