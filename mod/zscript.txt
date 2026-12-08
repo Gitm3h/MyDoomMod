@@ -294,67 +294,68 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (!pp.shieldHeld) { return; }
 
 		Actor me = player.mo;
+		bool canDeflect = level.time <= pp.shieldTapUntil;
 
-		// A thinker pass rather than BlockThingsIterator: the blockmap iterator
-		// proved unreliable from a weapon state, while a thinker scan has been
-		// verified to see every bolt on the map. The distance test is explicit.
+		// Absorbing is a close-range thing: the shield is held, not projected.
+		// Deflecting reaches a little further, because it is a parry.
+		double absorbR = 48.0;
+		double deflectR = 72.0;
+
+		// Bolts move 50 units per tic, so a plain distance test both reached too
+		// far and missed point-blank shots that crossed the radius between scans.
+		// Instead, each bolt is tested by the closest its path comes to us over
+		// the next tic: only bolts that are actually about to reach us count, and
+		// the radius becomes how wide the shield is rather than how far it reaches.
 		Actor caught[8];
 		int found = 0;
 		ThinkerIterator ti = ThinkerIterator.Create("FastPlasmaBall");
 		Actor b;
 		while (found < 8 && (b = Actor(ti.Next())))
 		{
-			Vector3 toBolt = b.pos - me.pos;
-			if ((toBolt dot toBolt) > 128 * 128) { continue; }	// outside the shield
-			// Only bolts coming towards us: our own shots leave the barrel
-			// inside this radius and must not be swallowed.
-			if ((toBolt dot b.vel) >= 0) { continue; }
+			Vector3 toMe = me.pos - b.pos;
+			if ((toMe dot b.vel) <= 0) { continue; }	// moving away: our own shot
+
+			double vv = b.vel dot b.vel;
+			double when = 1.0;
+			if (vv > 0) { when = (toMe dot b.vel) / vv; }
+			if (when < 0) { when = 0; }
+			else if (when > 1) { when = 1; }
+
+			Vector3 closest = toMe - b.vel * when;
+			double d2 = closest dot closest;
+
+			double limit = canDeflect ? deflectR : absorbR;
+			if (d2 > limit * limit) { continue; }
+
 			caught[found] = b;
 			found++;
 		}
 
-		// A tap deflects instead of absorbing. The window is set when the button
-		// goes down and only covers the moment just before impact.
-		bool canDeflect = level.time <= pp.shieldTapUntil;
-			for (int i = 0; i < found; i++)
+		for (int i = 0; i < found; i++)
 		{
 			Actor bolt = caught[i];
 			if (bolt == null) { continue; }
 
-			// Deflection is deliberately short-ranged: the bolt has to be almost
-			// on you. Absorption still works out at the full shield radius, but
-			// NOT while the tap window is open - otherwise the wide absorb radius
-			// eats the bolt before it can ever get close enough to deflect, and a
-			// slightly early tap silently becomes an absorb.
-			Vector3 nearCheck = bolt.pos - me.pos;
-			bool closeEnough = (nearCheck dot nearCheck) <= 72 * 72;
-
 			if (canDeflect)
 			{
-				if (closeEnough)
-				{
-					DeflectBolt(bolt, me);
-					canDeflect = false;		// one deflect per tap
-				}
-				continue;				// window open: let it fly, do not absorb
+				DeflectBolt(bolt, me);
+				canDeflect = false;		// one deflect per tap
 			}
-
-			if (bolt is "HeavyPlasmaBall")
+			else if (bolt is "HeavyPlasmaBall")
 			{
 				// Never absorbed, so no charge - but it does not simply vanish:
 				// it detonates against the shield and shoves us back.
 				ShieldBurst(bolt, me);
+				bolt.Destroy();
 			}
 			else
 			{
 				A_GiveInventory("Cell", 1);	// one cell per absorbed bolt
+				bolt.Destroy();
 			}
-			bolt.Destroy();
 		}
 	}
 
-	// A heavy bolt that hits the shield detonates: the player takes no damage but
-	// is shoved, and anything else inside the blast radius is hurt normally.
 	action void ShieldBurst(Actor bolt, Actor me)
 	{
 		Vector3 blastPos = bolt.pos;
