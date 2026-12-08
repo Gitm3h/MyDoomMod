@@ -67,6 +67,29 @@ class FastPlasmaBall : PlasmaBall
 		// same generator per actor, which is what leaves marks on the walls.
 		Decal "PlasmaScorch";
 	}
+	States
+	{
+	Spawn:
+		// A bolt fired from inside the shield is spawned after that tic's scan and
+		// reaches the player during its own first move, so no scan can catch it.
+		// It checks for itself on the first frame instead. (PostBeginPlay would be
+		// the natural place, but overriding it hangs actor loading in this build.)
+		TNT1 A 0
+		{
+			if (target != null && target.player != null)
+			{
+				PlasmaPlayer p = PlasmaPlayer(target);
+				if (p != null && p.shieldHeld)
+				{
+					Vector3 d = pos - target.pos;
+					if ((d dot d) < 64 * 64) { Destroy(); return; }
+				}
+			}
+		}
+		PLSS A 6 Bright;
+		PLSS B 6 Bright;
+		Loop;
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -284,6 +307,8 @@ class PlasmaPistol : Pistol replaces Pistol
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
 		if (pp == null) { return; }
 		pp.shieldHeld = false;
+		pp.speed = 1.0;		// back to normal movement
+		if (player != null) { player.cheats &= ~CF_GODMODE; }
 	}
 
 	action void ShieldTick()
@@ -294,6 +319,88 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (!pp.shieldHeld) { return; }
 
 		Actor me = player.mo;
+
+		// Walking speed while the shield is up. Writing the movement command has
+		// no effect (it is copied), so the actor speed is halved instead, which is
+		// what turns an always-run sprint into a walk.
+		me.speed = 0.5;
+		// Melee defence. A monster can only swing from close range, so instead of
+		// undoing the damage afterwards (which loses to a killing blow and has to
+		// guess the attacker), the shield is raised against anything that is
+		// already within swinging distance in front of us. That is decided before
+		// the blow lands, so it cannot be too late.
+		bool meleeThreat = false;
+		{
+			double faceX = cos(me.angle);
+			double faceY = sin(me.angle);
+			ThinkerIterator nearIt = ThinkerIterator.Create("Actor");
+			Actor near;
+			while (near = Actor(nearIt.Next()))
+			{
+				if (!near.bIsMonster || near.health <= 0) { continue; }
+				Vector3 toNear = near.pos - me.pos;
+				if ((toNear dot toNear) > 72 * 72) { continue; }
+				if ((toNear.x * faceX + toNear.y * faceY) <= 0) { continue; }
+				meleeThreat = true;
+				break;
+			}
+		}
+		if (player != null)
+		{
+			if (meleeThreat) { player.cheats |= CF_GODMODE; }
+			else { player.cheats &= ~CF_GODMODE; }
+		}
+
+		// The shield is held in front, so damage is judged by where it came
+		// from. A per-hit direction hook does not exist in this build
+		// (ModifyDamage is absent, and overriding DamageMobj hangs loading), so
+		// the shield watches for the health drop and undoes the hit when the
+		// nearest monster is in front of us. A hit from behind is left to land.
+		//
+		// This runs a tic after the hit, so a blow that is itself fatal still
+		// kills - the one gap in the approach.
+		if (pp.shieldLastHealth > 0 && pp.health < pp.shieldLastHealth)
+		{
+			Actor attacker = null;
+			double bestD = 2048.0 * 2048.0;
+			ThinkerIterator mt = ThinkerIterator.Create("Actor");
+			Actor m;
+			while (m = Actor(mt.Next()))
+			{
+				if (!m.bIsMonster || m.health <= 0) { continue; }
+				Vector3 d = m.pos - me.pos;
+				double dd = d dot d;
+				if (dd < bestD) { bestD = dd; attacker = m; }
+			}
+
+			bool frontal = false;
+			if (attacker != null)
+			{
+				double facingX = cos(me.angle);
+				double facingY = sin(me.angle);
+				Vector3 toAtt = attacker.pos - me.pos;
+				frontal = ((toAtt.x * facingX + toAtt.y * facingY) > 0);
+			}
+
+			if (frontal)
+			{
+				pp.health = pp.shieldLastHealth;		// blocked
+
+				Vector3 push = me.pos - attacker.pos;
+				push.z = 0;
+				if ((push dot push) > 1)
+				{
+					me.vel += push.unit() * 7;
+					me.vel.z += 1;
+				}
+				// Silent quake: the default quake sound alerts every monster in
+				// earshot, which is what made raising the shield wake the room.
+				A_Quake(4, 6, 0, 0, "");
+			}
+		}
+		pp.shieldLastHealth = pp.health;
+
+		ShieldBlastTick(me, pp);
 		bool canDeflect = level.time <= pp.shieldTapUntil;
 
 		// Absorbing is a close-range thing: the shield is held, not projected.
@@ -308,12 +415,18 @@ class PlasmaPistol : Pistol replaces Pistol
 		// the radius becomes how wide the shield is rather than how far it reaches.
 		Actor caught[8];
 		int found = 0;
-		ThinkerIterator ti = ThinkerIterator.Create("FastPlasmaBall");
+		ThinkerIterator ti = ThinkerIterator.Create("Actor");
 		Actor b;
 		while (found < 8 && (b = Actor(ti.Next())))
 		{
+			if (!b.bMissile) { continue; }		// only projectiles
 			Vector3 toMe = me.pos - b.pos;
 			if ((toMe dot b.vel) <= 0) { continue; }	// moving away: our own shot
+			// Physical shield: only bolts arriving at the front face count.
+			double faceX = cos(me.angle);
+			double faceY = sin(me.angle);
+			Vector3 fromMe = b.pos - me.pos;
+			if ((fromMe.x * faceX + fromMe.y * faceY) <= 0) { continue; }
 
 			double vv = b.vel dot b.vel;
 			double when = 1.0;
@@ -336,7 +449,7 @@ class PlasmaPistol : Pistol replaces Pistol
 			Actor bolt = caught[i];
 			if (bolt == null) { continue; }
 
-			if (canDeflect)
+			if (canDeflect && (bolt is "FastPlasmaBall"))
 			{
 				DeflectBolt(bolt, me);
 				canDeflect = false;		// one deflect per tap
@@ -348,18 +461,25 @@ class PlasmaPistol : Pistol replaces Pistol
 				ShieldBurst(bolt, me);
 				bolt.Destroy();
 			}
-			else
+			else if (bolt is "FastPlasmaBall")
 			{
 				A_GiveInventory("Cell", 1);	// one cell per absorbed bolt
-				bolt.Destroy();
+				StopProjectile(bolt, me);
+			}
+			else
+			{
+				// Any other hostile projectile - an imp fireball, say - is stopped
+				// by the shield, burst and all, but yields nothing.
+				StopProjectile(bolt, me);
 			}
 		}
 	}
 
-	action void ShieldBurst(Actor bolt, Actor me)
+	// Detonation shared by a heavy bolt hitting the shield and the shield's own
+	// blast: everything inside the radius is hurt except the shield holder, who
+	// is only shoved.
+	action void ShieldBurstAt(Vector3 blastPos, Actor me)
 	{
-		Vector3 blastPos = bolt.pos;
-
 		// Damage is applied after collecting, never inside the iterator: killing
 		// an actor mid-iteration is what crashed the earlier scan.
 		Actor victims[16];
@@ -384,11 +504,10 @@ class PlasmaPistol : Pistol replaces Pistol
 			int dmg = int(64.0 * (1.0 - (d dot d) / (112.0 * 112.0)));
 			if (dmg > 0)
 			{
-				v.DamageMobj(bolt, me, dmg, 'PlasmaSplash', 0, 0);
+				v.DamageMobj(me, me, dmg, 'PlasmaSplash', 0, 0);
 			}
 		}
 
-		// Visual blast, then the shove: away from the impact, plus a little lift.
 		Spawn("PlasmaBloom", blastPos, ALLOW_REPLACE);
 
 		Vector3 push = me.pos - blastPos;
@@ -400,15 +519,60 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 	}
 
+	action void ShieldBurst(Actor bolt, Actor me)
+	{
+		ShieldBurstAt(bolt.pos, me);
+	}
+
+	// The shield's own attack: with a full gauge, primary fire detonates a bolt
+	// just in front of the shield instead of launching it. Short range by
+	// construction, and it costs the charge the gauge was holding.
+	action void ShieldBlastTick(Actor me, PlasmaPlayer pp)
+	{
+		bool attackDown = (GetPlayerInput(MODINPUT_BUTTONS, -1) & BT_ATTACK) != 0;
+		if (!attackDown)
+		{
+			pp.shieldBlastWasDown = false;
+			return;
+		}
+		if (pp.shieldBlastWasDown) { return; }	// one blast per press
+
+		pp.shieldBlastWasDown = true;
+		if (pp.CountInv("PlasmaPistolCharge") < 4) { return; }	// gauge must be full
+
+		A_TakeInventory("PlasmaPistolCharge", 4);
+
+		double ax = cos(me.angle);
+		double ay = sin(me.angle);
+		Vector3 blastPos = me.pos + (ax * 56.0, ay * 56.0, me.height * 0.5);
+
+		ShieldBurstAt(blastPos, me);
+		A_StartSound("weapons/rocklx", CHAN_WEAPON);
+	}
+
+	// Stopping a projectile lets it die in place, so its own impact animation and
+	// sound play exactly as they would against a wall - the shield only removes
+	// the damage. Invulnerability is raised for the tic so that the blast cannot
+	// hurt the player, while anything else caught in it is hurt as normal.
+	action void StopProjectile(Actor bolt, Actor me)
+	{
+		if (player != null) { player.cheats |= CF_GODMODE; }
+		bolt.DamageMobj(me, me, 1000000, 'None', 0, 0);
+	}
+
 	action void DeflectBolt(Actor bolt, Actor me)
 	{
-		Actor back = Spawn("FastPlasmaBall", bolt.pos, ALLOW_REPLACE);
+		Vector3 at = bolt.pos;
+		Vector3 incoming = bolt.vel;
+
+		StopProjectile(bolt, me);	// its normal impact plays here
+
+		Actor back = Spawn("FastPlasmaBall", at, ALLOW_REPLACE);
 		if (back != null)
 		{
-			back.vel = -bolt.vel;
+			back.vel = -incoming;
 			back.target = me;
 		}
-		bolt.Destroy();
 	}
 
 	States
@@ -513,6 +677,8 @@ class PlasmaPlayer : DoomPlayer
 	bool shieldWasDown;
 	bool shieldHeld;
 	int shieldTapUntil;
+	bool shieldBlastWasDown;
+	int shieldLastHealth;
 
 	Default
 	{
