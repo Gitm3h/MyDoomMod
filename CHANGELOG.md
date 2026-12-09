@@ -1,6 +1,10 @@
 # Changelog
 
-## v0.3 - the shield explosion rush
+Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
+commit; the sections below describe the mod's features, and the working rush
+checkpoint carries its own tag.
+
+## Explosion rush (checkpoint tag `v0.3-rush`)
 
 Lunge with the shield up and the battery full, and let the explosive charge off
 on whatever you reach.
@@ -32,7 +36,7 @@ on whatever you reach.
   player, so the lunge is a checked teleport in 32-unit steps. See
   docs/feature-status.md.
 
-## v0.2 — the shield
+## The shield
 
 Secondary fire is now a shield rather than a second trigger. Held on the right
 mouse button, parried with V, both rebindable.
@@ -81,7 +85,7 @@ mouse button, parried with V, both rebindable.
   cell, deflections aim straight back rather than at the shooter, and bolts
   arriving at the shield's side are not caught.
 
-## v0.1 — the plasma pistol
+## The plasma pistol (first version)
 
 - The pistol fires `FastPlasmaBall` at double the plasma rifle's speed, drawing
   on cells.
