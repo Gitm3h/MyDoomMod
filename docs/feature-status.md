@@ -70,7 +70,9 @@ Last updated after the shield rework (damage gate, parry, colour cue).
   and was silently converting imp fireballs into red plasma bolts.
 - **Shield blast**: with the gauge full, primary fire while raised detonates a
   bolt 56 units in front. Short range, no self-damage, shove backwards, splash to
-  enemies, costs the 4 charge.
+  enemies, costs the 4 charge. Delivered by the **engine's fire event**, not by
+  polling: `ShieldHold` carries `A_WeaponReady`, and the `Fire` state diverts to
+  `ShieldBlastFire` when the shield is up. Nothing reads buttons any more.
 
 ### Shield explosion rush (built)
 
@@ -170,7 +172,14 @@ the backblast.
 12. **No damage-direction API for the shield's own state**: `DamageSource` and
     `DamageAngle` are internal names, not ZScript identifiers. `ModifyDamage`'s
     `source`/`inflictor`/`angle` parameters are the supported route.
-13. `BlockThingsIterator` from a weapon state returns nothing useful; use
+13. **`GetPlayerInput(MODINPUT_BUTTONS, -1)` is a bot interface.** For the local
+    player it returned a constant, `33554432` (bit 25), which contains neither
+    `BT_ATTACK` (bit 0) nor `BT_ALTATTACK` (bit 5), so polling for the fire
+    button can never work. The reliable route is to let the engine deliver the
+    press: put `A_WeaponReady` in the state and branch from the `Fire` state.
+14. **`player.cmd.buttons` returned the same constant**, so it is not a
+    substitute for a real fire event either.
+15. `BlockThingsIterator` from a weapon state returns nothing useful; use
     `ThinkerIterator` plus explicit distance tests. Never `Destroy()` or `Spawn()`
     inside a `ThinkerIterator` loop — collect first, then act.
 

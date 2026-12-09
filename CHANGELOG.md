@@ -25,6 +25,11 @@ on whatever you reach.
 
 **Fixed**
 
+- The shield blast stopped working when the shield moved off the alt-fire state:
+  it polled `GetPlayerInput` for the fire button, which is a bot interface and
+  returns a constant for the local player. It now runs from the engine's own fire
+  event - `A_WeaponReady` in the shield state, and the `Fire` state diverts to
+  the blast while the shield is up.
 - The rush request could linger in the config and fire on a later, unrelated
   press; it is now consumed on the press that makes it.
 - The charge was sometimes not spent (A_TakeInventory silently fails outside an

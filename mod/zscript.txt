@@ -437,7 +437,6 @@ class PlasmaPistol : Pistol replaces Pistol
 	// ---------------------------------------------------------------------
 	action void RushBegin(PlasmaPlayer pp, Actor me)
 	{
-		Console.Printf("RUSH START t=%d charge=%d", level.time, CountInv("PlasmaPistolCharge"));
 		pp.rushActive = true;
 		pp.rushStart = me.pos;
 		pp.rushLastPos = me.pos;
@@ -500,7 +499,6 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 		else
 		{
-			Console.Printf("RUSH end: wall d=%d", int(sqrt((me.pos - pp.rushStart) dot (me.pos - pp.rushStart))));
 			return false;
 		}
 
@@ -522,7 +520,6 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (found != null)
 		{
 			pp.rushHit = found;
-			Console.Printf("RUSH end: enemy d=%d", int(sqrt((me.pos - pp.rushStart) dot (me.pos - pp.rushStart))));
 			return false;
 		}
 
@@ -531,7 +528,6 @@ class PlasmaPistol : Pistol replaces Pistol
 		// Hard maximum: the lunge stops here regardless of speed.
 		if ((travelled dot travelled) >= 384 * 384)
 		{
-			Console.Printf("RUSH end: distance d=%d", int(sqrt(travelled dot travelled)));
 			return false;
 		}
 
@@ -541,13 +537,11 @@ class PlasmaPistol : Pistol replaces Pistol
 		pp.rushLastPos = me.pos;
 		if (level.time > pp.rushStartTic + 1 && (moved dot moved) < 9.0)
 		{
-			Console.Printf("RUSH end: wall d=%d", int(sqrt((me.pos - pp.rushStart) dot (me.pos - pp.rushStart))));
 			return false;
 		}
 
 		if (level.time > pp.rushUntil)
 		{
-			Console.Printf("RUSH end: time d=%d", int(sqrt((me.pos - pp.rushStart) dot (me.pos - pp.rushStart))));
 			return false;
 		}
 		return true;
@@ -585,6 +579,7 @@ class PlasmaPistol : Pistol replaces Pistol
 	{
 		if (player == null || player.mo == null) { return; }
 		Actor me = player.mo;
+
 
 		Actor ready[8];
 		int n = 0;
@@ -677,7 +672,6 @@ class PlasmaPistol : Pistol replaces Pistol
 				// presses and almost never land on the same frame, so requiring
 				// them to coincide is what made this "tap both and hope".
 				pp.rushRequestUntil = level.time + 40;
-				Console.Printf("RUSH key pressed (shield=%d)", (CVar.GetCVar("plp_shield", player).GetInt() != 0) ? 1 : 0);
 			}
 			pp.rushHeldPrev = now;
 
@@ -695,12 +689,12 @@ class PlasmaPistol : Pistol replaces Pistol
 
 		if (!pp.shieldHeld && level.time > pp.shieldTapUntil) { return; }
 
+
 		// Walking speed while the shield is up. Writing the movement command has
 		// no effect (it is copied), so the actor speed is halved instead, which is
 		// what turns an always-run sprint into a walk.
 		if (pp.shieldHeld) { me.speed = 0.5; }	// slow only while actually held
 
-		ShieldBlastTick(me, pp);
 		// A tap is spent for the whole tic, not just for this call: the weapon's
 		// zero-duration frames can run this function twice within one game tic,
 		// and the second run would otherwise see the window as still open and
@@ -841,21 +835,16 @@ class PlasmaPistol : Pistol replaces Pistol
 	// The shield's own attack: with a full gauge, primary fire detonates a bolt
 	// just in front of the shield instead of launching it. Short range by
 	// construction, and it costs the charge the gauge was holding.
-	action void ShieldBlastTick(Actor me, PlasmaPlayer pp)
+	// The stationary blast, fired by the engine's own fire event: while the shield
+	// is up, the Fire state jumps here instead of shooting. Nothing polls for a
+	// button any more, which is what broke when the shield left the alt-fire state.
+	action void ShieldBlastNow()
 	{
-		bool attackDown = (GetPlayerInput(MODINPUT_BUTTONS, -1) & BT_ATTACK) != 0;
-		if (!attackDown)
-		{
-			pp.shieldBlastWasDown = false;
-			return;
-		}
-		if (pp.shieldBlastWasDown) { return; }	// one blast per press
+		if (player == null || player.mo == null) { return; }
+		Actor me = player.mo;
+		if (CountInv("PlasmaPistolCharge") < 4) { return; }	// gauge must be full
 
-		pp.shieldBlastWasDown = true;
-		if (pp.CountInv("PlasmaPistolCharge") < 4) { return; }	// gauge must be full
-
-		Console.Printf("SHIELD BLAST t=%d", level.time);
-		ScriptUtil.TakeInventory(player.mo, 'PlasmaPistolCharge', 4);
+		ScriptUtil.TakeInventory(me, 'PlasmaPistolCharge', 4);
 
 		double ax = cos(me.angle);
 		double ay = sin(me.angle);
@@ -919,12 +908,20 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 0 { ShieldCue(); ShieldTick(); }
 	ShieldHoldLoop:
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() == 0, "ShieldOff");
-		PISG A 1 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() == 0, "ShieldOff");
+		// A_WeaponReady so the engine delivers the fire button to us instead of
+		// us polling for it: polling never saw it (GetPlayerInput is a bot
+		// interface and returned a constant), which is why the blast stopped
+		// working when the shield moved off the alt-fire state.
+		PISG A 1 A_WeaponReady;
 		Loop;
 	ShieldOff:
 		PISG A 0 LowerShield();
 		Goto Ready;
+	ShieldBlastFire:
+		PISG A 0 { ShieldBlastNow(); }
+		Goto ShieldHold;
 	Fire:
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() != 0, "ShieldBlastFire");
 		PISG A 0 A_JumpIfNoAmmo("NoAmmo");		// dry fire must not advance the counter
 		PISG A 4;
 		PISG B 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "HeavyShot");
