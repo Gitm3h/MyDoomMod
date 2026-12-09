@@ -8,16 +8,17 @@ a ready-to-load PK3, no build step: drag it onto `uzdoom.exe`, add it in ZDL, or
 pass it with `-file`. Requires UZDoom 5.x and a commercial Doom/Doom II IWAD.
 
 ```
-mod/zscript.txt     actors, weapon, player class
+mod/zscript.txt     actors, weapon, player class, the whole shield
 mod/mapinfo.txt     selects the player class (see "Why there is a player class")
-mod/keyconf.txt     adds the shield control under Options -> Customize Controls
+mod/keyconf.txt     shield and parry bindings, under Options -> Customize Controls
+mod/cvarinfo.txt    the two settings those bindings write
 build.ps1           zips mod/ into dist/PlasmaPistol.pk3
 run.ps1             launches UZDoom with the PK3 loaded
 test.ps1            loads the PK3 and reports ZScript errors
 tools/              dev-only helpers (not shipped)
 graphics/           art sources (.aseprite) and generated sheets
 screenshots/        in-game captures used by this README
-docs/               research notes and design write-ups
+docs/               feature status, engine notes, reference library
 ```
 
 ## What it changes
@@ -146,6 +147,10 @@ Working in UZDoom 5.0.3, confirmed in play:
   the plasma rifle's.
 - The 5th shot is the heavy bolt: splash damage, rocket crack, orange flare.
 - Both bolt types leave impact marks (plasma scorch / rocket scorch).
+- Shield: holds, absorbs bolts for cells, parries them back, bursts explosive
+  bolts, blocks melee and imp fireballs from the front while letting hits from
+  behind through, slows to a walk while raised, and does not wake monsters.
+- A parried bolt only comes back when the parry actually protected the player.
 
 Checked mechanically before playtesting:
 
@@ -253,29 +258,71 @@ vanilla clip.
 
 ## Secondary fire: the shield
 
-Hold the secondary fire button (right mouse by default) to raise a shield that
-absorbs incoming plasma bolts; tap it just before impact to deflect one.
+Held on the **right mouse button**, parried with **V**. Both are bindable under
+*Options → Customize Controls → Plasma Pistol*.
 
-- **Hold** - any incoming bolt within 128 units is destroyed. An ordinary bolt
-  becomes **1 cell**; an explosive bolt is destroyed but gives nothing.
-- **Tap** - for ~0.2 s after the button goes down the shield refuses to absorb,
-  and if a bolt comes within 72 units it is sent back the way it came (same
-  speed, now owned by the player, so it can hurt monsters).
-- The shield only works while the pistol is out and in its ready/hold state.
+- **Hold** — stops what comes at your front face:
+  - an ordinary plasma bolt is absorbed and pays **1 cell**;
+  - an explosive bolt is never absorbed — it detonates against the shield, shoving
+    you back with no damage to you and normal splash to everyone else;
+  - melee, hitscan and imp fireballs are stopped as well. Anything arriving from
+    **behind** still hurts.
+- **Walking speed** while the shield is raised, even with always-run on.
+- **Parry** — press the parry key (or tap right mouse) as a bolt arrives, and it
+  is sent back the way it came. Bolts closing within **300 units turn red and
+  swell**: that is the cue. The parry catches within roughly 130 units and the
+  window lasts **12 tics** after the press. One parry per tap.
+  A parry only returns a bolt if it actually protected you — if you take damage
+  anyway, the parry is silently discarded.
+- **Shield blast** — with the battery full, primary fire while the shield is up
+  detonates a bolt just in front of you. Short range, no self-damage, costs the
+  four charge.
 
-The bind is added by mod/keyconf.txt with ddkeysection + ddmenukey, so it
-appears in *Options -> Customize Controls -> Plasma Pistol*. defaultbind seeds
-the right mouse button but never overrides a choice the player already made.
+### One-time setup
 
-Three engine findings that shape the implementation, all verified in this build:
+The shield is driven by a key **alias** (`+plp_shield`) that sets
+`plp_shield` in `mod/cvarinfo.txt`; the weapon polls it. It is deliberately not
+the weapon's alt-fire: alt-fire makes the engine raise a weapon-fire noise alert,
+and that woke monsters across the level when the shield went up.
 
-1. A_ReFire inside the alt-fire loop **freezes the engine** once the button is
-   genuinely held (~700 tics in). The hold loop instead tests the button with
-   GetPlayerInput(MODINPUT_BUTTONS, -1) & BT_ALTATTACK.
-2. BlockThingsIterator from a weapon state did not return the bolts; the scan
-   uses ThinkerIterator plus an explicit squared-distance test.
-3. A bolt travels 50 units per tic, so it can cross a small radius between two
-   scans - hence 128 units for absorption.
+A `defaultbind` never overrides a binding the player already has, so if right
+mouse was previously bound to `+altattack` you must set it once:
+
+```text
+bind mouse2 +plp_shield
+```
+
+or *Customize Controls → Plasma Pistol → Shield (hold)*. Parry is bound to V by
+default; `Parry (deflect)` is listed next to it.
+
+### Why it is built this way
+
+Four things in this engine shape the implementation, all found the hard way:
+
+1. **Damage is intercepted with `Inventory::ModifyDamage`**, not by watching
+   health and not with god mode. That override receives the real `inflictor`,
+   `source` and `angle`, so the shield knows who hit you and stops a lethal blow
+   before it lands. A projectile that has already reached you is judged by the
+   direction it was travelling (`-vel`), because at contact its position equals
+   yours and a zero vector reads as "not in front".
+2. **Alt-fire is not an input mechanism here.** Firing the weapon raises a noise
+   alert; a bound alias that sets a CVar does not. The "held" state is polled from
+   the input every tic rather than latched, because a press-and-release can skip
+   the state change that would have cleared it — which read in game as the shield
+   silently staying up.
+3. **A parry must be idempotent per tic.** Zero-duration weapon frames can run
+   the shield tick twice inside one game tic, so "one parry per tap" is enforced
+   with a per-tic marker; relying on the window being closed by the first run
+   returned two bolts from one tap.
+4. **`Actor.Translation` is a `TranslationID`, not a string**, so a bolt cannot be
+   recoloured in flight. The cue swaps it for a `RedPlasmaBall` variant instead.
+   The swap happens outside the thinker iteration — mutating actors mid-loop is a
+   crash.
+
+`docs/feature-status.md` keeps the full list, including what still does not work;
+`docs/references.md` lists the references worth consulting and explains how to
+extract the 294 default `.zs` scripts that ship inside `uzdoom.pk3`, which is
+where the correct API signatures came from.
 
 ## Releasing
 

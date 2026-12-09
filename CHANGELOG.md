@@ -1,0 +1,57 @@
+# Changelog
+
+## v0.2 — the shield
+
+Secondary fire is now a shield rather than a second trigger. Held on the right
+mouse button, parried with V, both rebindable.
+
+**Added**
+
+- Shield hold: absorbs plasma bolts for 1 cell each; explosive bolts detonate
+  against it instead (shove, no self-damage, splash to others); blocks melee,
+  hitscan and imp fireballs arriving at the front face; walking speed while
+  raised.
+- Parry: sends a bolt back the way it came, with a red-and-swelling cue as it
+  comes into range. One parry per tap, and a parry is discarded if it fails to
+  protect the player.
+- Shield blast: with the battery full, primary fire while raised detonates a bolt
+  in front of you.
+- Damage gate (`ShieldGuard`), built on `Inventory::ModifyDamage`: sees the real
+  attacker, so protection is directional and a lethal frontal blow cannot kill.
+
+**Changed**
+
+- The shield is driven by a key alias setting a CVar instead of the weapon's
+  alt-fire. Alt-fire makes the engine raise a weapon-fire noise alert, which woke
+  monsters across the level whenever the shield went up.
+- Absorb and parry ranges reworked: swept closest-approach tests instead of a
+  plain radius, so bolts cannot jump the radius between scans.
+- Zombiemen drop a small cell charge instead of the vanilla clip.
+
+**Fixed**
+
+- Damage from behind was blocked; damage from the front sometimes was not (a
+  projectile at contact has no meaningful position, so it is now judged by the
+  direction it travelled).
+- The shield could latch "held" and silently eat hits after a quick tap.
+- A single tap could return several bolts, because zero-duration weapon frames
+  run the shield tick twice in one game tic.
+- The colour cue was converting imp fireballs into plasma bolts, because it
+  matched every missile rather than only the bolt classes.
+
+**Notes**
+
+- Right mouse must be bound once to `+plp_shield`; a default bind cannot override
+  an existing one. See the README.
+- Known gaps are listed in `docs/feature-status.md`: point-blank bolts pay no
+  cell, deflections aim straight back rather than at the shooter, and bolts
+  arriving at the shield's side are not caught.
+
+## v0.1 — the plasma pistol
+
+- The pistol fires `FastPlasmaBall` at double the plasma rifle's speed, drawing
+  on cells.
+- Every 5th bolt is a `HeavyPlasmaBall`: 20 direct damage, `A_Explode(64, 112)`,
+  fire-coloured, rocket decal.
+- Battery gauge psprite showing the charge toward the next explosive bolt.
+- Zombiemen carry the same gun with the same every-fifth-shot rule.
