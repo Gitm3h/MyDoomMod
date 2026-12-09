@@ -277,6 +277,12 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
 - **Shield blast** — with the battery full, primary fire while the shield is up
   detonates a bolt just in front of you. Short range, no self-damage, costs the
   four charge.
+- **Explosion rush** — its own key, pressed while the shield is up and the gauge
+  full: the player lunges up to **384 units** and the charge goes off on the
+  first enemy reached, on a wall, or at the end of the lunge. The enemy hit takes
+  a heavy direct hit, everything nearby takes the splash, and the shield takes
+  the backblast so the player takes none. The press is buffered for about a
+  second, so the shield and rush keys do not need to be pressed together.
 
 ### One-time setup
 

@@ -72,6 +72,33 @@ Last updated after the shield rework (damage gate, parry, colour cue).
   bolt 56 units in front. Short range, no self-damage, shove backwards, splash to
   enemies, costs the 4 charge.
 
+### Shield explosion rush (built)
+
+With the shield raised and the battery full, the player **lunges** and lets the
+explosive charge off. Bound to its own key, which the player assigns (the mod
+declares the action and sets no binds).
+
+- **Trigger**: the rush key, pressed while the shield is up and the gauge full.
+  The press is **buffered for 40 tics** (~1.3 s): the two keys are separate
+  presses and rarely land on the same tic, so the request waits and fires as
+  soon as the shield is up and the charge is there. Order does not matter.
+- **Movement**: the lunge moves the player in checked **32-unit steps**
+  (`CheckMove` then `SetOrigin`), 12 steps to a cap of **384 units**. Velocity
+  writes lose to movement input and `A_Warp` will not move a player at all; a
+  checked teleport is the only method here that actually goes where it says.
+- **Endings**, all three verified in the console log:
+  - nothing reached → full **384 units** travelled, then the charge goes off;
+  - enemy in reach (72 units, front arc) → stop and detonate on it;
+  - something solid → `CheckMove` refuses the step, which counts as reaching a
+    wall: stop and detonate.
+- **Impact**: the reached enemy takes a **100 damage direct hit**, everything
+  nearby takes the normal splash (64 within 112), and the player takes nothing —
+  the shield is held up to take the backblast. A 3× bloom, the rocket crack and
+  a shake play at the point of impact.
+- **Cost**: the full 4 charge, taken with `ScriptUtil.TakeInventory` (the action
+  function `A_TakeInventory` silently failed outside an action context, which
+  left the gauge full some of the time).
+
 ### Explosion visuals
 - Heavy bolt impact and shield burst expand while fading: scale 0.7 → 3.4, alpha
   0.85 → 0.05 over ~16 tics.
@@ -135,7 +162,8 @@ Last updated after the shield rework (damage gate, parry, colour cue).
 
 ## Pending requests
 
-- Absorb point-blank bolts for a cell.
+
+- Absorb point-blank bolts for a cell. *(done - see above)*
 - Aim deflections at the shooter once bolts carry a shooter pointer.
 - Line-of-sight check on the shield blast.
 - Consider a side-arc absorption so bolts at the shield's edge count.

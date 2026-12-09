@@ -4,15 +4,23 @@
 alias +plp_shield "set plp_shield 1; set plp_parry 1"
 alias -plp_shield "set plp_shield 0"
 
-// A dedicated parry action, bindable on its own. It only opens the deflect
-// window and does not raise the shield, so it can be used while already holding.
+// A dedicated parry action. It only opens the deflect window and does not raise
+// the shield, so it can be used while already holding.
 alias plp_parry_now "set plp_parry 1"
 
-// plp_shield is polled by the weapon (see cvarinfo.txt); it is a variable rather
-// than the weapon's alt-fire because alt-fire raises a weapon-fire noise alert
-// that wakes monsters across the level.
+// The rush: with the shield up and the battery full, lunge forward and let the
+// explosive charge off on whatever is reached. A held key rather than a one-shot
+// flag, so the weapon can react to the press itself.
+alias +plp_rush "set plp_rush 1"
+alias -plp_rush "set plp_rush 0"
+
+// These settings are polled by the weapon; see cvarinfo.txt. They are variables
+// rather than the weapon's alt-fire because alt-fire raises a weapon-fire noise
+// alert that wakes monsters across the level.
+//
+// No default binds on purpose: the actions are listed here and in the controls
+// menu, and the player assigns the keys.
 addkeysection "Plasma Pistol" PlasmaPistolKeys
 addmenukey "Shield (hold)" "+plp_shield"
 addmenukey "Parry (deflect)" "plp_parry_now"
-defaultbind "MOUSE2" "+plp_shield"
-defaultbind "V" "plp_parry_now"
+addmenukey "Shield rush (full charge)" "+plp_rush"

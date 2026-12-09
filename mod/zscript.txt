@@ -365,6 +365,14 @@ class PlasmaPistol : Pistol replaces Pistol
 		{
 			pp.seenMap = level.MapName;
 			A_TakeInventory("PlasmaPistolCharge", 100);
+			// One-shot flags are archived in the config, so a value left over
+			// from a previous session would otherwise sit there and act like a key
+			// press the moment its conditions happened to line up.
+			CVar rq = CVar.GetCVar("plp_rush", player);
+			if (rq != null) { rq.SetInt(0); }
+			CVar pq = CVar.GetCVar("plp_parry", player);
+			if (pq != null) { pq.SetInt(0); }
+			pp.rushHeldPrev = false;
 		}
 	}
 
@@ -412,6 +420,137 @@ class PlasmaPistol : Pistol replaces Pistol
 		pc.SetInt(0);
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
 		if (pp != null) { pp.shieldTapUntil = level.time + 12; }
+	}
+
+	// Shield explosion rush. With the shield raised and the battery full, the
+	// player lunges forward and lets the explosive charge off on the first thing
+	// reached - or at the end of the lunge if it reaches nothing.
+	//
+	// Driven from ShieldTick rather than its own weapon state: state functions
+	// cannot return a state conditionally without an anonymous function, and
+	// reading a weapon field from one trips "self pointer used in ambiguous
+	// context". A plain function called from the shield tick avoids both.
+	//
+	// The lunge is "three steps", approximated as a fixed distance travelled
+	// rather than real footsteps; that is the part to redo once the movement and
+	// graphics are in place.
+	// ---------------------------------------------------------------------
+	action void RushBegin(PlasmaPlayer pp, Actor me)
+	{
+		Console.Printf("RUSH START t=%d charge=%d", level.time, CountInv("PlasmaPistolCharge"));
+		pp.rushActive = true;
+		pp.rushStart = me.pos;
+		pp.rushLastPos = me.pos;
+		pp.rushStartTic = level.time;
+		pp.rushUntil = level.time + 20;		// hard cap on the lunge
+		pp.rushHit = null;
+		ScriptUtil.TakeInventory(player.mo, 'PlasmaPistolCharge', 4);
+	}
+
+	action void RushExplode(PlasmaPlayer pp, Actor me)
+	{
+		double fx = cos(me.angle);
+		double fy = sin(me.angle);
+		Vector3 at = me.pos + (fx * 32, fy * 32, 0);
+
+		// The gun goes off and the shield takes the backblast: the enemy reached
+		// takes a heavy direct hit, everything else takes the splash, and the
+		// player takes nothing.
+		Actor victim = pp.rushHit;
+		pp.rushHit = null;
+		pp.rushActive = false;
+
+		// The explosion is the brake. The lunge stops here, and for a few tics the
+		// player is pinned to this spot: without that, their own forward input
+		// resumes the moment the rush ends and carries them on to the next wall,
+		// which is what made the lunge look like it ignored its limit.
+		me.vel.x = 0;
+		me.vel.y = 0;
+		if (victim != null && victim.health > 0)
+		{
+			victim.DamageMobj(me, me, 100, 'PlasmaSplash', 0, 0);
+		}
+		ShieldBurstAt(at, me);
+
+		// The burst helper spawns a small bloom; a rush deserves a real one.
+		Actor big = Spawn("PlasmaBloom", at, ALLOW_REPLACE);
+		if (big != null)
+		{
+			big.scaleX = 3.0;
+			big.scaleY = 3.0;
+		}
+		A_StartSound("weapons/rocklx", CHAN_WEAPON);
+		A_Quake(6, 10, 0, 0);
+	}
+
+	// One tic of the lunge. Returns true while it should continue.
+	action bool RushStep(PlasmaPlayer pp, Actor me)
+	{
+		double fx = cos(me.angle);
+		double fy = sin(me.angle);
+
+		// Step the player forward a fixed distance, refusing to move into anything
+		// solid. Velocity writes lose to movement input and A_Warp would not move
+		// the player at all, which is why the "lunge" was really the player
+		// running; a checked teleport is the one that actually goes where it says.
+		Vector3 next = me.pos + (fx * 32.0, fy * 32.0, 0);
+		if (me.CheckMove((next.x, next.y)))
+		{
+			me.SetOrigin(next, true);
+		}
+		else
+		{
+			Console.Printf("RUSH end: wall d=%d", int(sqrt((me.pos - pp.rushStart) dot (me.pos - pp.rushStart))));
+			return false;
+		}
+
+		// Anything alive in front, close enough to be reached.
+		ThinkerIterator it = ThinkerIterator.Create("Actor");
+		Actor m;
+		double best = 72.0 * 72.0;
+		Actor found = null;
+		while (m = Actor(it.Next()))
+		{
+			if (!m.bIsMonster || m.health <= 0) { continue; }
+			Vector3 d = m.pos - me.pos;
+			double dd = d dot d;
+			if (dd >= best) { continue; }
+			if ((d.x * fx + d.y * fy) <= 0) { continue; }	// behind us: not reached
+			best = dd;
+			found = m;
+		}
+		if (found != null)
+		{
+			pp.rushHit = found;
+			Console.Printf("RUSH end: enemy d=%d", int(sqrt((me.pos - pp.rushStart) dot (me.pos - pp.rushStart))));
+			return false;
+		}
+
+		// Three steps, as a distance: about three map tiles.
+		Vector3 travelled = me.pos - pp.rushStart;
+		// Hard maximum: the lunge stops here regardless of speed.
+		if ((travelled dot travelled) >= 384 * 384)
+		{
+			Console.Printf("RUSH end: distance d=%d", int(sqrt(travelled dot travelled)));
+			return false;
+		}
+
+		// A wall counts as an enemy: if the last tic barely moved us, we are
+		// against something solid, so stop and let the charge off.
+		Vector3 moved = me.pos - pp.rushLastPos;
+		pp.rushLastPos = me.pos;
+		if (level.time > pp.rushStartTic + 1 && (moved dot moved) < 9.0)
+		{
+			Console.Printf("RUSH end: wall d=%d", int(sqrt((me.pos - pp.rushStart) dot (me.pos - pp.rushStart))));
+			return false;
+		}
+
+		if (level.time > pp.rushUntil)
+		{
+			Console.Printf("RUSH end: time d=%d", int(sqrt((me.pos - pp.rushStart) dot (me.pos - pp.rushStart))));
+			return false;
+		}
+		return true;
 	}
 
 	// Marks bolts that are within parry reach: they turn red and swell, which is
@@ -513,9 +652,48 @@ class PlasmaPistol : Pistol replaces Pistol
 			pp.shieldHeld = (CVar.GetCVar("plp_shield", player).GetInt() != 0);
 		}
 
-		if (!pp.shieldHeld && level.time > pp.shieldTapUntil) { return; }
-
 		Actor me = player.mo;
+
+		// The rush runs before the shield's own early-out: it must keep going even
+		// if the player lets go of the shield button mid-lunge, otherwise the lunge
+		// freezes with its state pending and can be started again later.
+		if (pp.rushActive)
+		{
+			if (!RushStep(pp, me)) { RushExplode(pp, me); }
+		}
+		if (player != null && !pp.rushActive)
+		{
+			// The rush key is read as a *held* key and only its rising edge counts,
+			// so holding it down cannot repeat and a value left in the config from a
+			// previous session cannot fire a rush by itself (a held value has no
+			// edge). The one-shot flag this replaced could be left set and would
+			// then fire on an unrelated key press.
+			CVar rc = CVar.GetCVar("plp_rush", player);
+			bool now = (rc != null && rc.GetInt() != 0);
+			if (now && !pp.rushHeldPrev)
+			{
+				// Remember the press for a moment instead of demanding that the
+				// shield already be up on this exact tic. The two keys are separate
+				// presses and almost never land on the same frame, so requiring
+				// them to coincide is what made this "tap both and hope".
+				pp.rushRequestUntil = level.time + 40;
+				Console.Printf("RUSH key pressed (shield=%d)", (CVar.GetCVar("plp_shield", player).GetInt() != 0) ? 1 : 0);
+			}
+			pp.rushHeldPrev = now;
+
+			// Honour a recent press as soon as the shield is up and the gauge full.
+			if (level.time <= pp.rushRequestUntil)
+			{
+				bool shieldUp = (CVar.GetCVar("plp_shield", player).GetInt() != 0);
+				if (shieldUp && CountInv("PlasmaPistolCharge") >= 4)
+				{
+					pp.rushRequestUntil = 0;
+					RushBegin(pp, me);
+				}
+			}
+		}
+
+		if (!pp.shieldHeld && level.time > pp.shieldTapUntil) { return; }
 
 		// Walking speed while the shield is up. Writing the movement command has
 		// no effect (it is copied), so the actor speed is halved instead, which is
@@ -676,7 +854,8 @@ class PlasmaPistol : Pistol replaces Pistol
 		pp.shieldBlastWasDown = true;
 		if (pp.CountInv("PlasmaPistolCharge") < 4) { return; }	// gauge must be full
 
-		A_TakeInventory("PlasmaPistolCharge", 4);
+		Console.Printf("SHIELD BLAST t=%d", level.time);
+		ScriptUtil.TakeInventory(player.mo, 'PlasmaPistolCharge', 4);
 
 		double ax = cos(me.angle);
 		double ay = sin(me.angle);
@@ -738,6 +917,8 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 0 RaiseShield();
 	ShieldHold:
 		PISG A 0 { ShieldCue(); ShieldTick(); }
+	ShieldHoldLoop:
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() == 0, "ShieldOff");
 		PISG A 1 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() == 0, "ShieldOff");
 		Loop;
 	ShieldOff:
@@ -820,6 +1001,15 @@ class PlasmaPlayer : DoomPlayer
 	bool shieldBlastWasDown;
 	int parryDoneTic;
 	int godUntil;
+	int rushUntil;
+	int rushDoneTic;
+	bool rushActive;
+	bool rushHeldPrev;
+	Actor rushHit;
+	Vector3 rushStart;
+	Vector3 rushLastPos;
+	int rushStartTic;
+	int rushRequestUntil;
 	int parryPendingTic;
 	int parryStartTic;
 	int lastHitTic;

@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.3 - the shield explosion rush
+
+Lunge with the shield up and the battery full, and let the explosive charge off
+on whatever you reach.
+
+**Added**
+
+- Shield explosion rush on its own key: 384 units of checked movement, ending on
+  an enemy (72-unit front arc), on something solid, or at the distance cap, with
+  the charge detonating there. The enemy reached takes a 100 damage direct hit,
+  everything nearby takes the splash, the player takes nothing.
+- The rush press is buffered for 40 tics, so pressing the rush key and raising
+  the shield no longer have to land on the same game tic.
+
+**Changed**
+
+- The mod no longer sets default key binds: it declares the actions and the
+  player assigns the keys.
+
+**Fixed**
+
+- The rush request could linger in the config and fire on a later, unrelated
+  press; it is now consumed on the press that makes it.
+- The charge was sometimes not spent (A_TakeInventory silently fails outside an
+  action context; ScriptUtil.TakeInventory does not).
+
+**Notes**
+
+- Movement: velocity writes lose to player input and A_Warp will not move a
+  player, so the lunge is a checked teleport in 32-unit steps. See
+  docs/feature-status.md.
+
 ## v0.2 — the shield
 
 Secondary fire is now a shield rather than a second trigger. Held on the right
