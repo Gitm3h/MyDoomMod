@@ -82,6 +82,9 @@ class ShieldGuard : Inventory
 		// refreshed from the weapon's idle state, so it goes stale while firing or
 		// switching weapons and could block damage with the shield visibly down.
 		if (p.player == null) { return; }
+		PlasmaPlayer hp = PlasmaPlayer(p);
+		if (hp != null) { hp.lastHitTic = level.time; }	// damage got through
+
 		if (CVar.GetCVar("plp_shield", p.player).GetInt() == 0) { return; }	// shield down
 
 		// Where the damage came from. Prefer whoever fired it, fall back to the
@@ -405,6 +408,31 @@ class PlasmaPistol : Pistol replaces Pistol
 	// Marks bolts that are within parry reach: they turn red and swell, which is
 	// the player's signal to tap. Runs every tic, shield up or down, so the cue is
 	// visible before the parry is attempted.
+	// A parry is not proven until the tic after the bolt was stopped: if the player
+	// still took damage from it, the return bolt is dropped rather than pretending
+	// the parry succeeded.
+	action void ParryResolve()
+	{
+		if (player == null || player.mo == null) { return; }
+		PlasmaPlayer pp = PlasmaPlayer(player.mo);
+		if (pp == null || pp.parryPendingTic == 0) { return; }
+		if (level.time < pp.parryPendingTic) { return; }
+
+		// Any damage at or after the parry tic means the parry did not protect the
+		// player, whatever the health snapshot says: damage in the same tic is
+		// already inside that snapshot by the time we look.
+		bool clean = (pp.health >= pp.parryHealth) && (pp.lastHitTic < pp.parryStartTic);
+		pp.parryPendingTic = 0;
+		if (!clean) { return; }		// it hurt us after all: no deflection
+
+		Actor back = Spawn("FastPlasmaBall", pp.parryFrom, ALLOW_REPLACE);
+		if (back != null)
+		{
+			back.vel = -pp.parryVel;
+			back.target = player.mo;
+		}
+	}
+
 	action void ShieldCue()
 	{
 		if (player == null || player.mo == null) { return; }
@@ -453,6 +481,7 @@ class PlasmaPistol : Pistol replaces Pistol
 	action void ShieldTick()
 	{
 		ParryRequest();
+		ParryResolve();
 
 		if (player == null || player.mo == null) { return; }
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
@@ -538,7 +567,13 @@ class PlasmaPistol : Pistol replaces Pistol
 
 			if (canDeflect && (bolt is "FastPlasmaBall"))
 			{
-				DeflectBolt(bolt, me);
+				// Hold the return bolt until we know this parry actually protected us.
+				pp.parryFrom = bolt.pos;
+				pp.parryVel = bolt.vel;
+				pp.parryHealth = pp.health;
+				pp.parryStartTic = level.time;
+				pp.parryPendingTic = level.time + 2;
+				StopProjectile(bolt, me);
 				canDeflect = false;
 				pp.parryDoneTic = level.time;
 				// A parry lands, so the bolt's own impact cannot hurt us even if the
@@ -776,6 +811,12 @@ class PlasmaPlayer : DoomPlayer
 	bool shieldBlastWasDown;
 	int parryDoneTic;
 	int godUntil;
+	int parryPendingTic;
+	int parryStartTic;
+	int lastHitTic;
+	int parryHealth;
+	Vector3 parryFrom;
+	Vector3 parryVel;
 	int shieldLastHealth;
 
 	Default
