@@ -95,17 +95,21 @@ declares the action and sets no binds).
   nearby takes the normal splash (64 within 112), and the player takes nothing —
   the shield is held up to take the backblast. A 3× bloom, the rocket crack and
   a shake play at the point of impact.
-- **Order of the press**: shield up *first*, then the rush key, is the reliable
-  sequence and the one the animation wants: the shield is already raised and
-  swinging through the steps, then the gun comes up and the shield turns to take
-  the backblast.
+- **Order of the press**: the rush key **first**, then the shield. That is the
+  order that works in play (verified by the player), and the 40-tic buffer is
+  what makes it possible: the press is remembered while the shield comes up.
+  The reverse - holding the shield and then pressing the rush key - is not
+  reliable, and is why the buffer exists rather than a same-tic check.
 
 #### Animation notes (for the later pass)
 
-The lunge is 12 teleport steps of 32 units, so one sprite frame per step lines up
-with the movement without any extra timing code. The three endings (distance,
-enemy, wall) all detonate at the same point in the sequence, so the same frames
-can serve all three: steps, then gun up, then the shield turns.
+Because the rush key is pressed first, the shield comes up *as* the lunge begins:
+the animation should show the shield rising into the movement rather than already
+being up and swinging. The lunge is 12 teleport steps of 32 units, so one sprite
+frame per step lines up with the movement without any extra timing code. The three
+endings (distance, enemy, wall) all detonate at the same point in the sequence, so
+the same frames serve all three: shield up, steps, gun up, shield turns to take
+the backblast.
 
 - **Cost**: the full 4 charge, taken with `ScriptUtil.TakeInventory` (the action
   function `A_TakeInventory` silently failed outside an action context, which
