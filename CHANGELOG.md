@@ -30,6 +30,8 @@ mouse button, parried with V, both rebindable.
 
 **Fixed**
 
+- Point-blank bolts paid no cell: they hit during their own first move, before
+  the shield's scan could see them. The damage gate now pays the cell.
 - Damage from behind was blocked; damage from the front sometimes was not (a
   projectile at contact has no meaningful position, so it is now judged by the
   direction it travelled).

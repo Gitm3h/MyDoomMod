@@ -45,6 +45,10 @@ Last updated after the shield rework (damage gate, parry, colour cue).
   it was travelling** (`-att.vel`), not by its position: at contact its position
   equals the player's, the vector is zero, and a zero vector used to read as
   "not in front" and let the hit through.
+- **Point-blank**: a bolt fired from touching range hits during its own first
+  move and is never seen by the scan, so the damage gate pays it: a blocked
+  point-blank bolt gives **1 cell** too (ScriptUtil.GiveInventory, usable
+  outside an action context). Explosive bolts pay nothing at any range.
 - **Projectile scan**: swept closest-approach test over the next tic, front face
   only. Absorb range 48 units; a plasma bolt gives **1 cell**. `HeavyPlasmaBall`
   is never absorbed — it detonates against the shield (shove, no self-damage,
@@ -80,7 +84,6 @@ Last updated after the shield rework (damage gate, parry, colour cue).
 
 | Issue | Status |
 |---|---|
-| Point-blank bolts give no cell | A bolt fired from inside the shield is created after that tic's scan and reaches the player during its own first move; it does no damage but pays nothing. The spawn-time check did not work: a monster's projectile does not carry the player as `target`. |
 | Deflection aims straight back | A projectile records no shooter, so the returned bolt reverses the incoming path rather than aiming at the shooter. |
 | Shield blast has no line-of-sight check | It can detonate through a thin wall edge. |
 | Parry grants two tics of full immunity | Short enough to be imperceptible, but it is a guarantee layered on top of the directional test rather than a clean directional result. |

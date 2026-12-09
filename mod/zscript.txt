@@ -111,6 +111,15 @@ class ShieldGuard : Inventory
 
 		newdamage = 0;									// blocked
 
+		// A bolt fired from point-blank range hits the player in its own first
+		// move, so it never survives long enough for the shield's scan to see it.
+		// It is still stopped here, so it pays its cell here: one cell per bolt,
+		// exactly as an absorbed one does. Explosive bolts never pay.
+		if (inflictor != null && (inflictor is "FastPlasmaBall") && !(inflictor is "HeavyPlasmaBall"))
+		{
+			ScriptUtil.GiveInventory(p, 'Cell', 1);
+		}
+
 		// A blocked melee hit gets a visible reaction at the point of contact.
 		if (damageType == 'Melee' || damageType == 'Melee2')
 		{
