@@ -52,8 +52,13 @@ Last updated after the shield rework (damage gate, parry, colour cue).
 - **Deflect**: parry range `deflectR = 80` (caught roughly 130 units out), window
   **12 tics**. One parry per tap — enforced per *tic* (`parryDoneTic`), because
   the weapon's zero-duration frames can run the shield tick twice in one tic.
-  A successful parry also grants two tics of protection (`godUntil`) so the
-  intercepted bolt cannot land its impact separately.
+  A parry also grants two tics of protection (`godUntil`).
+  The return bolt is **conditional**: the parry is held for two tics and only
+  launched if the player took no damage. "No damage" is judged from a hit log
+  (`lastHitTic`, written by the damage gate whenever damage is allowed through),
+  not from a health snapshot — damage in the same tic is already inside the
+  snapshot, which made every parry look clean. If anything hurt the player at or
+  after the parry tic, the parry is discarded and no bolt comes back.
 - **Colour cue**: `ShieldCue` runs every tic, shield up or down. Any plasma bolt
   closing within **300 units** is swapped for `RedPlasmaBall` (blue ramp
   192–207 → red ramp 176–191) and scaled to 1.9, so "red and big" means "incoming".
@@ -79,6 +84,7 @@ Last updated after the shield rework (damage gate, parry, colour cue).
 | Deflection aims straight back | A projectile records no shooter, so the returned bolt reverses the incoming path rather than aiming at the shooter. |
 | Shield blast has no line-of-sight check | It can detonate through a thin wall edge. |
 | Parry grants two tics of full immunity | Short enough to be imperceptible, but it is a guarantee layered on top of the directional test rather than a clean directional result. |
+| Parry cancellation is conservative | If a *different* enemy damages the player during the two-tic resolve window, the parry is cancelled and no bolt is returned, even though that parry itself was fine. |
 | Shield is blocked by the front-face test only | Bolts arriving at the side are neither absorbed nor deflected. |
 
 ---
