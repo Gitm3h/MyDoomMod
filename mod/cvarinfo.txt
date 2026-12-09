@@ -9,3 +9,5 @@ user int plp_parry = 0;
 // Held down while the rush key is down. The weapon only reacts to the change
 // from 0 to 1, so holding it cannot repeat and a stale value cannot fire.
 user int plp_rush = 0;
+// Diagnostics. Off in play; `set plp_debug 1` turns the debug lines on.
+user int plp_debug = 0;

@@ -195,6 +195,32 @@ the backblast.
 
 ---
 
+## Debugging
+
+Diagnostics are compiled in but silent. Nothing prints during normal play; turn
+them on when investigating:
+
+```
+set plp_debug 1
+```
+
+Lines are prefixed `DBG` and cover the things that took longest to diagnose:
+damage entering the gate and what blocked it, rush start and which ending fired
+(with distances), parry cancellation, deflection, the shield blast, and level
+resets.
+
+The value of this is procedural, not cosmetic: during the work on this mod almost
+every wrong turn came from theorising instead of measuring, and the two bugs that
+were actually solved (the rushed explosion's distance, the blast's trigger) were
+solved within two rounds of having numbers in the log. Diagnostics that had to be
+added and removed by hand cost a build cycle each time, which discouraged using
+them. Now they cost nothing.
+
+Two related findings worth remembering, both recorded above as constraints:
+`GetPlayerInput(MODINPUT_BUTTONS)` and `player.cmd.buttons` do not report the
+local player's buttons, so anything input-related has to come from the engine's
+own events.
+
 ## Where everything lives
 
 | Path | Contents |

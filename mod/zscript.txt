@@ -78,6 +78,12 @@ class ShieldGuard : Inventory
 		Actor p = Owner;
 		if (p == null) { return; }
 
+		if (p.player != null && CVar.GetCVar("plp_debug", p.player).GetInt() != 0)
+		{
+			if (inflictor != null) { Console.Printf("DBG hit dmg=%d inf=%s", damage, inflictor.GetClassName()); }
+			else { Console.Printf("DBG hit dmg=%d inf=none", damage); }
+		}
+
 		// Read the input directly rather than the cached flag: the flag is only
 		// refreshed from the weapon's idle state, so it goes stale while firing or
 		// switching weapons and could block damage with the shield visibly down.
@@ -110,6 +116,7 @@ class ShieldGuard : Inventory
 		if ((dir.x * facingX + dir.y * facingY) <= 0) { return; }	// from behind: it lands
 
 		newdamage = 0;									// blocked
+		if (Owner != null && Owner.player != null && CVar.GetCVar("plp_debug", Owner.player).GetInt() != 0) { Console.Printf("DBG blocked"); }
 
 		// A bolt fired from point-blank range hits the player in its own first
 		// move, so it never survives long enough for the shield's scan to see it.
@@ -364,6 +371,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (pp.seenMap != level.MapName)
 		{
 			pp.seenMap = level.MapName;
+			if (Dbg()) { Console.Printf("DBG level reset"); }
 			A_TakeInventory("PlasmaPistolCharge", 100);
 			// One-shot flags are archived in the config, so a value left over
 			// from a previous session would otherwise sit there and act like a key
@@ -435,6 +443,16 @@ class PlasmaPistol : Pistol replaces Pistol
 	// rather than real footsteps; that is the part to redo once the movement and
 	// graphics are in place.
 	// ---------------------------------------------------------------------
+	// Diagnostics switch. Off by default, so nothing prints in play; enable with
+	// `set plp_debug 1` in the console when something needs investigating. Every
+	// debug line in this file goes through this, which is why none of them had to
+	// be deleted after the last hunt.
+	action bool Dbg()
+	{
+		if (player == null) { return false; }
+		return CVar.GetCVar("plp_debug", player).GetInt() != 0;
+	}
+
 	action void RushBegin(PlasmaPlayer pp, Actor me)
 	{
 		pp.rushActive = true;
@@ -444,6 +462,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		pp.rushUntil = level.time + 20;		// hard cap on the lunge
 		pp.rushHit = null;
 		ScriptUtil.TakeInventory(player.mo, 'PlasmaPistolCharge', 4);
+		if (Dbg()) { Console.Printf("RUSH start t=%d", level.time); }
 	}
 
 	action void RushExplode(PlasmaPlayer pp, Actor me)
@@ -520,6 +539,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (found != null)
 		{
 			pp.rushHit = found;
+			if (Dbg()) { Console.Printf("RUSH end: enemy d=%d", int(sqrt((me.pos - pp.rushStart) dot (me.pos - pp.rushStart)))); }
 			return false;
 		}
 
@@ -528,6 +548,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		// Hard maximum: the lunge stops here regardless of speed.
 		if ((travelled dot travelled) >= 384 * 384)
 		{
+			if (Dbg()) { Console.Printf("RUSH end: distance d=%d", int(sqrt(travelled dot travelled))); }
 			return false;
 		}
 
@@ -537,6 +558,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		pp.rushLastPos = me.pos;
 		if (level.time > pp.rushStartTic + 1 && (moved dot moved) < 9.0)
 		{
+			if (Dbg()) { Console.Printf("RUSH end: wall"); }
 			return false;
 		}
 
@@ -565,7 +587,11 @@ class PlasmaPistol : Pistol replaces Pistol
 		// already inside that snapshot by the time we look.
 		bool clean = (pp.health >= pp.parryHealth) && (pp.lastHitTic < pp.parryStartTic);
 		pp.parryPendingTic = 0;
-		if (!clean) { return; }		// it hurt us after all: no deflection
+		if (!clean)
+		{
+			if (Dbg()) { Console.Printf("DBG parry cancelled (damage taken)"); }
+			return;		// it hurt us after all: no deflection
+		}
 
 		Actor back = Spawn("FastPlasmaBall", pp.parryFrom, ALLOW_REPLACE);
 		if (back != null)
@@ -844,6 +870,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		Actor me = player.mo;
 		if (CountInv("PlasmaPistolCharge") < 4) { return; }	// gauge must be full
 
+		if (Dbg()) { Console.Printf("DBG blast t=%d", level.time); }
 		ScriptUtil.TakeInventory(me, 'PlasmaPistolCharge', 4);
 
 		double ax = cos(me.angle);
@@ -869,6 +896,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		Vector3 at = bolt.pos;
 		Vector3 incoming = bolt.vel;
 
+		if (Dbg()) { Console.Printf("DBG deflect t=%d", level.time); }
 		StopProjectile(bolt, me);	// its normal impact plays here
 
 		Actor back = Spawn("FastPlasmaBall", at, ALLOW_REPLACE);
