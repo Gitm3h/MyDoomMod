@@ -156,11 +156,18 @@ the backblast.
 
 | Issue | Status |
 |---|---|
-| Deflection aims straight back | A projectile records no shooter, so the returned bolt reverses the incoming path rather than aiming at the shooter. |
 | Shield blast has no line-of-sight check | It can detonate through a thin wall edge. |
 | Parry grants two tics of full immunity | Short enough to be imperceptible, but it is a guarantee layered on top of the directional test rather than a clean directional result. |
 | Parry cancellation is conservative | If a *different* enemy damages the player during the two-tic resolve window, the parry is cancelled and no bolt is returned, even though that parry itself was fine. |
-| Shield is blocked by the front-face test only | Bolts arriving at the side are neither absorbed nor deflected. |
+
+Two former entries here were not bugs and have moved to where they belong:
+
+- **Deflection aims straight back** — parked, not open: `docs/parking-lot.md`,
+  "Aim deflection at the shooter".
+- **Blocked by the front-face test only** — intended behaviour, not a defect:
+  `docs/roadmap.md` decision 2 ("blocking is front-face only, so the way to die is
+  to be surrounded").
+
 
 ---
 

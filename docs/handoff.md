@@ -10,7 +10,8 @@ Holder: none
 In flight: nothing
 Next action: start asset-plan chunk 2 (weapon sprite set) in the art chat
 Blocked on: nothing
-Last session: 2026-12-10, art chat, shipped chunk 1 (PLAYPAL)
+Last session: 2026-12-10, implementation chat, cleared the known-issue gate
+             (demoted two recorded decisions out of Known issues)
 
 ---
 
