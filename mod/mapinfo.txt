@@ -2,3 +2,10 @@
 {
     PlayerClasses = "PlasmaPlayer"
 }
+
+// Editor numbers for classes that are not replacements. UDB lists the actor
+// under its Tag ("test-zombie") once mod/ is loaded as a resource.
+DoomEdNums
+{
+    33000 = "TestZombie"
+}

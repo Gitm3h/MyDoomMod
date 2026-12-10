@@ -1,0 +1,49 @@
+# Test actors
+
+Actors that exist for building test maps, not for the game. They are **not
+shipped**: anything listed here must be removed or excluded before a release.
+
+Place them in Ultimate Doom Builder with `mod/` loaded as a resource; they appear
+in the thing list under the tag shown.
+
+---
+
+## `test-zombie` — `TestZombie`
+
+Editor number **33000** (assigned in `mod/mapinfo.txt` via `DoomEdNums`; ZScript
+has no `DoomEdNum` property, so a class alone is not placeable).
+
+| Property | Value | Why |
+|---|---|---|
+| Fire rate | **19 tics** per bolt | the same cycle as the pistol's `Fire` state (`A 4` + `B 6` + `C 4` + `B 5`) |
+| Ammo | ordinary `FastPlasmaBall` only | heavy shots would muddy a parry or absorb test |
+| Behaviour | fires forever once it sees the player | its `Missile` state loops instead of returning to `See`; it never moves |
+| Damage taken | **none** | `DamageFactor` zeroed for Normal, PlasmaSplash, Melee, Melee2, plus 1,000,000 health as a backstop |
+| Pain | none | `PainChance 0`, `+NOPAIN`, so it never interrupts its firing |
+| Drops | nothing | it cannot die |
+
+### What it is for
+
+- Parry testing: a steady, identical stream at a known rate.
+- Absorb testing: bolts arrive at a predictable cadence.
+- Rush and blast testing: an indestructible target that reports damage numbers
+  without dying, so a test map never needs resetting or re-summoning.
+
+### Known limits
+
+- It needs line of sight once, then fires regardless. A wall between you stops
+  the bolts, not the firing.
+- It does not move, so it cannot test rush approach behaviour; place it and walk
+  to it.
+- Because damage is zeroed by factor rather than blocked by the damage gate, it
+  will not show you how much damage a weapon *would* have done. Use a normal
+  zombieman when the damage number matters.
+
+---
+
+## Adding another
+
+1. `class TestSomething : <parent>` in `mod/zscript.txt`, with a `Tag`.
+2. A number in the `DoomEdNums` block of `mod/mapinfo.txt`.
+3. A row in the table above.
+4. Rebuild (`build.ps1`) and reload the resource in UDB.

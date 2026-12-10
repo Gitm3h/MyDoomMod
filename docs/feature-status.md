@@ -291,6 +291,7 @@ own events.
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |
+| `docs/test-actors.md` | Test-only actors (`test-zombie`), and that they must not ship. |
 | `docs/references.md` | Reference library and default-script extraction. |
 | `docs/uzdoom-research.md` | Engine research notes. |
 | `docs/shield-deconstruction.md` | Shield design notes. |

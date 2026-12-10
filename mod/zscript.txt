@@ -326,6 +326,44 @@ class PlasmaZombie : Zombieman replaces Zombieman
 	}
 }
 
+
+// ---------------------------------------------------------------------------
+// Test actor for building test maps. Not part of the game.
+//
+//   * Fires forever at the player's own rate: 19 tics per bolt, the same cycle
+//     as the pistol's Fire state. Ordinary bolts only - heavy shots would muddy a
+//     parry or absorb test.
+//   * Cannot be hurt: every damage type we use is zeroed, and it has no pain
+//     state, so a test map never needs resetting or re-summoning.
+//
+// Place it in Ultimate Doom Builder under the tag "test-zombie". Its editor
+// number (33000) is assigned in mapinfo.txt via DoomEdNums - ZScript has no
+// DoomEdNum property. Load mod/ as the resource and it appears in the thing list.
+// ---------------------------------------------------------------------------
+class TestZombie : PlasmaZombie
+{
+	Default
+	{
+		Tag "test-zombie";
+		Health 1000000;			// belt and braces with the damage factors below
+		PainChance 0;
+		+NOPAIN
+
+		DamageFactor "Normal", 0.0;
+		DamageFactor "PlasmaSplash", 0.0;
+		DamageFactor "Melee", 0.0;
+		DamageFactor "Melee2", 0.0;
+	}
+	States
+	{
+	Missile:
+		POSS E 3 A_FaceTarget;
+		POSS F 6 A_CustomMissile("FastPlasmaBall", 32, 8, 0);
+		POSS E 10;
+		Loop;					// never returns to See: it fires until stopped
+	}
+}
+
 // ---------------------------------------------------------------------------
 // The weapon. `replaces Pistol` covers pistol pickups; the player class below
 // covers the starting weapon.
