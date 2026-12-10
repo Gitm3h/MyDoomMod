@@ -27,21 +27,54 @@ Move the answer to the right file and delete the copy.
 
 ### Starting a session (2 minutes)
 
-1. Read the **Known issues** table in `docs/feature-status.md`.
-2. Read the current phase in `docs/roadmap.md`.
-3. Pick **one** chunk from `docs/asset-plan.md`, or **one** issue.
-4. Run `powershell -File tools/status.ps1` to see the state at a glance.
+1. Run the gate, and fix whatever it reports before going further:
+
+   ```text
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools\status.ps1 -Chat planning
+   ```
+
+   `-ExecutionPolicy Bypass` is not optional on this machine: script execution is
+   disabled by policy, so `-File` alone fails with an unauthorized-access error.
+   The README's scripts have always been run this way; the ritual's command was
+   missing it.
+
+2. Read the **Known issues** table in `docs/feature-status.md`.
+3. Read the current phase in `docs/roadmap.md`.
+4. Read `docs/handoff.md` and continue from its **Next action**.
+5. Pick **one** chunk from `docs/asset-plan.md`, or **one** issue.
 
 ### Closing a session (5 minutes)
 
 1. Update `docs/feature-status.md` with whatever changed — especially anything
    that broke.
 2. Tick or untick the chunk in `docs/asset-plan.md`.
-3. Commit. If a feature was confirmed in play, tag it.
-4. Anything you wanted to do but didn't: add it to `docs/parking-lot.md`.
+3. Write `docs/handoff.md`: holder, what is in flight, the next action.
+4. Run the gate again.
+5. Commit. If a feature was confirmed in play, tag it.
+6. Anything you wanted to do but didn't: add it to `docs/parking-lot.md`.
 
 A session that ends without these five minutes is a session whose knowledge is
 lost, and the next session pays for it.
+
+### The baton
+
+Only one chat works at a time. `docs/handoff.md` says which one and what is half
+done; that is the only document that answers it, which is why it exists.
+
+The gate fails (exit 1) on four things and reports a fifth without failing:
+
+| Fails when | Why it matters |
+|---|---|
+| `docs/` or `mod/` has uncommitted changes | knowledge in the tree is knowledge about to be lost |
+| more than 3 known issues are open *(enforced in the implementation chat only; reported elsewhere)* | the work-in-progress limit above |
+| the chunk in flight is not the next unticked one | "no chunk starts before the one above it is ticked" |
+| a chat works while another holds the baton | two investigations interleaved, the failure in this project's history |
+
+Unpushed commits are **reported but never fail**: the network or the credentials
+are not always available, and a gate that cries wolf gets ignored.
+
+If the gate fails and the failure is not yours to fix, stop and say so. That is
+the whole system: nothing here depends on anyone remembering.
 
 ---
 
