@@ -6,7 +6,7 @@ What is **in the air**, and who has it. One question, this file.
 This says what is half done, and where the next session starts. Written at the
 close of a session, read at the opener of every session, by all three chats.
 
-Holder: implementation
+Holder: none
 In flight: nothing
            to the most recent label, so ShieldTick and ShieldCue ran once per raise) (30 parries launched, 0 cancelled, 3 absorbs all outside a tap window). Window length made no difference on replay (24 vs 40 tics identical), so 24 was kept.
 Next action: art chat wires graphics/PLSS*.png and PLSE*.png into mod/sprites, then ticks asset chunk 3
@@ -20,7 +20,7 @@ Last session: 2026-12-10, implementation chat, cleared the known-issue gate
 
 1. **One holder.** Any chat may take the baton while `Holder:` is `none`. Once it
    is taken, only that chat works.
-2. **Give it back.** On closing, set `Holder: implementation` and `In flight: nothing - fixed the real cause of the shield's dead per-tic work (Loop returns
+2. **Give it back.** On closing, set `Holder: none` and `In flight: nothing - fixed the real cause of the shield's dead per-tic work (Loop returns
            to the most recent label, so ShieldTick and ShieldCue ran once per raise) (30 parries launched, 0 cancelled, 3 absorbs all outside a tap window). Window length made no difference on replay (24 vs 40 tics identical), so 24 was kept.`, or
    leave the baton with the work that is still open. Never leave it with a chat
    you have left.
