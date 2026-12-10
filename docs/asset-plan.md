@@ -9,7 +9,8 @@ one above it is ticked. The temptation is to start three art tasks at once and
 finish none.
 
 **Current state:** the mod ships **5 sprites of its own** (`BATT` A–E, the battery
-gauge). Every other visual, sound and font comes from the IWAD or the engine.
+gauge) and **its own 256-colour `PLAYPAL`** (chunk 1). Every other visual, sound
+and font comes from the IWAD or the engine.
 
 ---
 
@@ -54,7 +55,7 @@ not need replacing for a licence reason, only where they are visibly Doom.
 | 19 | Switch and door textures | Doom | maps | **12** |
 | 20 | Music | Doom | maps | **13** |
 | 21 | World sounds (doors, lifts, switches) | Doom | maps | **14** |
-| 22 | Palette / colormap | Engine | everything | **1** |
+| 22 | `COLORMAP` (the palette itself is ours since chunk 1) | Engine | lighting, fog, invuln | **1** |
 | 23 | Pickup and menu strings | Engine `LANGUAGE` | messages | **15** |
 | 24 | Enemy #2 sprite set | — (new) | roster | later |
 | 25 | Second weapon (if any) | — (new) | roster | later |
@@ -68,22 +69,46 @@ phases, not here.
 
 Sizes: **S** = a sitting, **M** = two or three, **L** = most of a week of evenings.
 
-### 1. Palette decision — S
-Decide whether our art lives in Doom's `PLAYPAL` or we ship our own.
+### 1. Palette decision — S ✔
+Decided and shipped: our art lives in a `PLAYPAL` we author (roadmap decision 5).
 
 - **Why first:** every sprite and texture after this has to fit it. Changing it
   later means redoing all colour work.
-- **Deliverable:** one page in `docs/references.md` describing the palette, the
-  translation ranges we use (we already rely on 192–207 for the bolt and 176–191
-  for the red cue), and whether we replace `PLAYPAL`.
-- **Done when:** the decision is written down and Phase 1 art has a fixed palette.
+- **Deliverable:** `mod/PLAYPAL` — 768 bytes, 256 RGB triples, no header, at the
+  PK3 root — plus the one-page description and rules in `docs/references.md`.
+  Regenerate with `python tools/palette/make-playpal.py`; `--check` fails if the
+  reserved ranges move (176–191 red cue, 192–207 blue bolt, 208–223 fire,
+  232–239 and 240–247 darks).
+- **Done when:** the decision is written down and Phase 1 art has a fixed
+  palette. Verified: a magenta control palette recolours the world, so the lump
+  is really being loaded; `test.ps1` starts MAP01 clean with it; MAP01 renders in
+  our colours.
 
 ### 2. Weapon sprite set — M
 Our own weapon in place of `PISG`: idle, fire, recoil, plus the shield-ready
 pose if the shield is visible.
 
-- **Deliverable:** `PISG` A–D (plus flash frames) in our art style, same canvas
-  size and offsets as the originals so the weapon sits correctly.
+- **Deliverable:** `PISG` A–C (plus the `PISF A` flash) in our art style, same
+  canvas size and offsets as the originals so the weapon sits correctly. Files
+  go to `mod/sprites/PISG[A-C]0.png` and `mod/sprites/PISFA0.png`.
+- **Measured from `Doom2.wad` (2026-12-10):** the frames our states actually
+  reference are A, B and C, plus the flash that `A_GunFlash` inherits from
+  `Pistol`; `PISGD0` exists in the IWAD but nothing here uses it. Canvas and
+  patch offset per frame — the offset is also the `grAb` value, written by
+  `tools/set_sprite_offsets.py`:
+
+  | Frame | Canvas | Offset (x, y) | Used for |
+  |---|---|---|---|
+  | `PISGA0` | 57×62 | −126, −106 | ready, raise, lower, shield up |
+  | `PISGB0` | 79×82 | −104, −86 | fire, refire |
+  | `PISGC0` | 66×81 | −119, −87 | recoil |
+  | `PISFA0` | 41×38 | −140, −66 | muzzle flash (inherited) |
+
+- **Palette:** the borrowed art is ~59% ochre umber (the hands, 48–79), ~24%
+  darks (0–15) and ~13% steel (80–111). Draw in those ranges. 176–247 are the
+  reserved energy ramps: the flash is energy and may use 208–223 (fire) and
+  224–231 (spark), but not 176–191 — to the player red already means "incoming
+  bolt", and a red muzzle flash would dilute the cue.
 - **Done when:** the pistol never appears in play.
 
 ### 3. Bolt and explosion — S
@@ -203,7 +228,7 @@ instead of memory.
 
 ## Progress
 
-- [ ] 1. Palette decision
+- [x] 1. Palette decision
 - [ ] 2. Weapon sprite set
 - [ ] 3. Bolt and explosion
 - [ ] 4. Enemy #1 (single rotation)
