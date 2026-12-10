@@ -45,6 +45,26 @@ lost, and the next session pays for it.
 
 ---
 
+## Planning and building happen in different chats
+
+The repository is the memory; a chat is disposable. Work is split so that
+high-level thinking does not have to compete with engine detail:
+
+| Chat | Does | Produces |
+|---|---|---|
+| **Planning** | game loop, phases, scope, the open decisions in `roadmap.md` | edits to `roadmap.md` and `parking-lot.md` only |
+| **Implementation** | one asset chunk or one bug | code, assets, `feature-status.md`, commits |
+| **Art pipeline** | asset chunks once the palette is fixed | art, `asset-plan.md` ticks |
+
+Rules that keep it from fragmenting:
+
+1. The planning chat never touches `mod/`.
+2. The implementation chat never invents design: a decision goes into
+   `roadmap.md` first, then gets built.
+3. Every chat opens by reading these documents, not by remembering.
+4. If it is not in the repository, it did not happen — including anything agreed
+   in a chat.
+
 ## Definition of done
 
 A task is done when **all four** are true:
