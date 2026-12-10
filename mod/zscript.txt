@@ -181,6 +181,17 @@ class FastPlasmaBall : PlasmaBall
 // runtime colour change: Actor.Translation is a TranslationID, not a string,
 // and swapping the actor is simpler than building one at runtime.
 // ---------------------------------------------------------------------------
+// The heavy bolt's red variant: marking an explosive bolt must not turn it into
+// an ordinary one, which is what happened when the cue respawned everything as
+// RedPlasmaBall.
+class RedHeavyPlasmaBall : HeavyPlasmaBall
+{
+	Default
+	{
+		Translation "192:207=176:191";
+	}
+}
+
 class RedPlasmaBall : FastPlasmaBall
 {
 	Default
@@ -706,7 +717,9 @@ class PlasmaPistol : Pistol replaces Pistol
 			Actor tgt = old.target;
 			old.Destroy();
 
-			Actor r = Spawn("RedPlasmaBall", at, ALLOW_REPLACE);
+			Actor r;
+			if (old is "HeavyPlasmaBall") { r = Spawn("RedHeavyPlasmaBall", at, ALLOW_REPLACE); }
+			else { r = Spawn("RedPlasmaBall", at, ALLOW_REPLACE); }
 			if (r != null)
 			{
 				r.vel = vel;
@@ -1054,6 +1067,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 0 { ShieldBlastNow(); }
 		Goto ShieldHold;
 	Fire:
+		PISG A 0 ShieldCue();		// bolts arrive while shooting too
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() != 0, "ShieldBlastFire");
 		PISG A 0 A_JumpIfNoAmmo("NoAmmo");		// dry fire must not advance the counter
 		PISG A 4;
@@ -1066,6 +1080,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG B 5 A_ReFire;
 		Goto Ready;
 	HeavyShot:
+		PISG A 0 ShieldCue();		// the heavy shot is long enough to miss a cue
 		PISG B 0 A_GunFlash;
 		PISG B 6 A_FireProjectile("HeavyPlasmaBall");
 		PISG B 0 A_TakeInventory("PlasmaPistolCharge", 4);
