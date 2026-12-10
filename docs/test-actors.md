@@ -41,6 +41,24 @@ has no `DoomEdNum` property, so a class alone is not placeable).
 
 ---
 
+## Test maps
+
+Test maps are **dev artefacts**, like the actors here, and must not ship either.
+
+While the mod has no art of its own, a test map has to borrow Doom 2's textures,
+so `doom2.wad` is loaded as an editor resource alongside the mod. That is
+expected and temporary: asset-plan chunks 1 (our palette) and 12 (our texture
+kit) exist to remove the IWAD from the pipeline, after which test maps can be
+built from our own set.
+
+Editor resource order in UDB (lower overrides higher):
+
+```
+doom2.wad          (top)
+uzdoom.pk3
+PlasmaPistol.pk3   (bottom - the mod must win any name collision)
+```
+
 ## Adding another
 
 1. `class TestSomething : <parent>` in `mod/zscript.txt`, with a `Tag`.
