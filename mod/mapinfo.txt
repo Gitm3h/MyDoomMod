@@ -7,5 +7,8 @@
 // under its Tag ("test-zombie") once mod/ is loaded as a resource.
 DoomEdNums
 {
-    33000 = "TestZombie"
+    // 20001, not 33000: a Doom-format map stores a thing's type in a signed
+    // 16-bit int, so 33000 wraps to -32536 and the engine cannot resolve it.
+    // Anything up to 32767 works in both Doom and UDMF formats.
+    20001 = "TestZombie"
 }

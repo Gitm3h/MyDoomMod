@@ -10,8 +10,14 @@ in the thing list under the tag shown.
 
 ## `test-zombie` — `TestZombie`
 
-Editor number **33000** (assigned in `mod/mapinfo.txt` via `DoomEdNums`; ZScript
+Editor number **20001** (assigned in `mod/mapinfo.txt` via `DoomEdNums`; ZScript
 has no `DoomEdNum` property, so a class alone is not placeable).
+
+**Why not a bigger number:** a Doom-format map stores a thing's type in a signed
+16-bit integer, so 33000 wraps to **-32536** and the engine reports
+`Unknown type -32536`. Anything above 32767 fails in Doom format while working
+fine in UDMF, which makes it a trap worth avoiding in both. 20001 is safe
+everywhere.
 
 | Property | Value | Why |
 |---|---|---|
@@ -28,6 +34,15 @@ has no `DoomEdNum` property, so a class alone is not placeable).
 - Absorb testing: bolts arrive at a predictable cadence.
 - Rush and blast testing: an indestructible target that reports damage numbers
   without dying, so a test map never needs resetting or re-summoning.
+
+**The actor announces itself** with `TESTZOMBIE spawned at map start` in the
+console. That print is deliberate: it turns "is my actor in the map?" into a
+one-line answer instead of a hunt. Test actors are dev-only, so console noise from
+them costs nothing.
+
+**Changing the editor number means re-placing.** A thing already in a map stores
+its type; changing `mapinfo.txt` does not update things already placed. Either
+re-place them, or edit the existing thing's type field.
 
 ### Known limits
 

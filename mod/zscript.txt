@@ -356,6 +356,10 @@ class TestZombie : PlasmaZombie
 	}
 	States
 	{
+	Spawn:
+		POSS A 0 { Console.Printf("TESTZOMBIE spawned at map start"); }
+		POSS A 10 A_Look;
+		Loop;
 	Missile:
 		POSS E 3 A_FaceTarget;
 		POSS F 6 A_CustomMissile("FastPlasmaBall", 32, 8, 0);
