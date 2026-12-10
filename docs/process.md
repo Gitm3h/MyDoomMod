@@ -65,6 +65,8 @@ Rules that keep it from fragmenting:
 4. If it is not in the repository, it did not happen — including anything agreed
    in a chat.
 
+Copy-paste openers for each kind of chat live in `docs/prompts.md`.
+
 ## Definition of done
 
 A task is done when **all four** are true:
