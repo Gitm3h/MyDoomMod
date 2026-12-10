@@ -56,7 +56,9 @@ Last updated after the palette chunk (asset-plan chunk 1).
 - **Deflect**: two numbers, because one radius was doing two jobs:
   - `parryMiss = 28` — how near the bolt's *path* must come to the player, i.e.
     the shield's usable width. A bolt sweeping wider than this was never going to
-    hit and cannot be parried.
+    hit and cannot be parried. Measured **on the floor plane**: `me.pos` is the
+    player's feet and bolts fly at chest height, so a 3D miss distance carries a
+    ~40-unit vertical gap. Testing it in 3D made the parry impossible outright.
   - `parryCatch = 130` — how far away the bolt may be when the parry happens, the
     timing window (about two tics of bolt travel).
 

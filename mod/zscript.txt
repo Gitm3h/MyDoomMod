@@ -766,6 +766,13 @@ class PlasmaPistol : Pistol replaces Pistol
 			else if (when > 1) { when = 1; }
 
 			Vector3 closest = toMe - b.vel * when;
+
+			// Judge the miss distance on the floor plane. me.pos is the player's
+			// feet, while a bolt flies at chest height, so a 3D distance carries a
+			// ~40 unit vertical gap that made a 28-unit parry width impossible to
+			// satisfy - no bolt could ever be caught. The shield is a cylinder,
+			// not a sphere.
+			closest.z = 0;
 			double d2 = closest dot closest;
 
 			// A parry is only possible on a bolt that would actually reach the
