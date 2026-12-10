@@ -688,22 +688,10 @@ class PlasmaPistol : Pistol replaces Pistol
 			if ((toMe dot toMe) > 300 * 300) { continue; }	// nowhere near yet
 			if ((toMe dot b.vel) <= 0) { continue; }		// moving away: our own shot
 
-			// Only mark bolts that are actually on course. The cue used to fire for
-			// anything closing within 300 units, so a bolt sailing 180 units past
-			// the player still turned red - the player tapped, nothing happened,
-			// and the parry looked broken. Red now means what it claims: this bolt
-			// is coming at you and can be parried.
-			{
-				double vv = b.vel dot b.vel;
-				double when = 1.0;
-				if (vv > 0) { when = (toMe dot b.vel) / vv; }
-				if (when < 0) { when = 0; }
-				else if (when > 1) { when = 1; }
-				Vector3 closest = toMe - b.vel * when;
-				closest.z = 0;			// feet vs chest height, as in the parry test
-				if ((closest dot closest) > 36 * 36) { continue; }	// just outside parryMiss, so the cue leads it slightly
-			}
-
+			// Marking is back to "closing within 300 units", as it was on 2026-12-10
+			// before the on-course gate. That gate made bolts that were clearly
+			// coming at the player arrive unmarked, which felt worse than the
+			// original problem it was meant to solve.
 			ready[n] = b;
 			n++;
 		}

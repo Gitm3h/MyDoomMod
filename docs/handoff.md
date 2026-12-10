@@ -7,7 +7,8 @@ This says what is half done, and where the next session starts. Written at the
 close of a session, read at the opener of every session, by all three chats.
 
 Holder: implementation
-In flight: nothing - a recorded session proved the parry works (30 parries launched, 0 cancelled, 3 absorbs all outside a tap window). Window length made no difference on replay (24 vs 40 tics identical), so 24 was kept.
+In flight: nothing - rolled the colour cue back to its pre-gate behaviour on request;
+           parry logic itself is untouched since 3e11133 (30 parries launched, 0 cancelled, 3 absorbs all outside a tap window). Window length made no difference on replay (24 vs 40 tics identical), so 24 was kept.
 Next action: asset-plan chunk 2 (weapon sprite set) in the art chat
 Blocked on: nothing
 Last session: 2026-12-10, implementation chat, cleared the known-issue gate
@@ -19,7 +20,8 @@ Last session: 2026-12-10, implementation chat, cleared the known-issue gate
 
 1. **One holder.** Any chat may take the baton while `Holder:` is `none`. Once it
    is taken, only that chat works.
-2. **Give it back.** On closing, set `Holder: implementation` and `In flight: nothing - a recorded session proved the parry works (30 parries launched, 0 cancelled, 3 absorbs all outside a tap window). Window length made no difference on replay (24 vs 40 tics identical), so 24 was kept.`, or
+2. **Give it back.** On closing, set `Holder: implementation` and `In flight: nothing - rolled the colour cue back to its pre-gate behaviour on request;
+           parry logic itself is untouched since 3e11133 (30 parries launched, 0 cancelled, 3 absorbs all outside a tap window). Window length made no difference on replay (24 vs 40 tics identical), so 24 was kept.`, or
    leave the baton with the work that is still open. Never leave it with a chat
    you have left.
 3. **`Next action` is one imperative line.** The next session starts there, not

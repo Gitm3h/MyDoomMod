@@ -78,7 +78,10 @@ Last updated after the palette chunk (asset-plan chunk 1).
   after the parry tic, the parry is discarded and no bolt comes back.
 - **Colour cue**: `ShieldCue` runs every tic **including while the weapon is
   firing** (it used to be called only from the idle and held states, so bolts
-  arriving mid-shot never turned red). An explosive bolt is marked as
+  arriving mid-shot never turned red). A bolt is marked when it is closing within
+  **300 units** - not only when it is on course. An on-course gate was tried and
+  reverted: it made bolts that were plainly heading at the player arrive
+  unmarked, which felt worse than the false positives it removed. An explosive bolt is marked as
   `RedHeavyPlasmaBall`, so marking one does not turn it into an ordinary bolt the
   way respawning everything as `RedPlasmaBall` did. A plasma bolt
   closing within **300 units** **and on course** (its path passing within 36 units
