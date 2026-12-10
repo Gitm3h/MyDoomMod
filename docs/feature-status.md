@@ -53,8 +53,14 @@ Last updated after the palette chunk (asset-plan chunk 1).
   only. Absorb range 48 units; a plasma bolt gives **1 cell**. `HeavyPlasmaBall`
   is never absorbed — it detonates against the shield (shove, no self-damage,
   splash to everyone else).
-- **Deflect**: parry range `deflectR = 80` (caught roughly 130 units out), window
-  **12 tics**. One parry per tap — enforced per *tic* (`parryDoneTic`), because
+- **Deflect**: two numbers, because one radius was doing two jobs:
+  - `parryMiss = 28` — how near the bolt's *path* must come to the player, i.e.
+    the shield's usable width. A bolt sweeping wider than this was never going to
+    hit and cannot be parried.
+  - `parryCatch = 130` — how far away the bolt may be when the parry happens, the
+    timing window (about two tics of bolt travel).
+
+  Window **12 tics**. One parry per tap — enforced per *tic* (`parryDoneTic`), because
   the weapon's zero-duration frames can run the shield tick twice in one tic.
   A parry also grants two tics of protection (`godUntil`).
   The return bolt is **conditional**: the parry is held for two tics and only
