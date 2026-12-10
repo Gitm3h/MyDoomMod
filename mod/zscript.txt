@@ -730,7 +730,15 @@ class PlasmaPistol : Pistol replaces Pistol
 		// Absorbing is a close-range thing: the shield is held, not projected.
 		// Deflecting reaches a little further, because it is a parry.
 		double absorbR = 48.0;
-		double deflectR = 80.0;	// parry: caught about 110 units out, before the absorb line
+
+		// The parry is split in two, because one number was doing two jobs:
+		//   parryMiss  - how near the bolt's path must come to the player, i.e.
+		//                the shield's usable width. A bolt passing wider than this
+		//                was never going to hit, so it must not be parryable.
+		//   parryCatch - how far away the bolt may be when the parry happens.
+		//                This is the timing window, ~2 tics of bolt travel.
+		double parryMiss = 28.0;
+		double parryCatch = 130.0;
 
 		// Bolts move 50 units per tic, so a plain distance test both reached too
 		// far and missed point-blank shots that crossed the radius between scans.
@@ -760,8 +768,22 @@ class PlasmaPistol : Pistol replaces Pistol
 			Vector3 closest = toMe - b.vel * when;
 			double d2 = closest dot closest;
 
-			double limit = canDeflect ? deflectR : absorbR;
-			if (d2 > limit * limit) { continue; }
+			// A parry is only possible on a bolt that would actually reach the
+			// shield. `closest` is how near the bolt's path comes to the player,
+			// so it doubles as the miss distance: a bolt sweeping past 60 units to
+			// one side may be "in front" by the sign test above, but it is not
+			// something a shield can knock aside, and parrying it looked like
+			// reaching sideways. The catch range is separate - it decides *when*
+			// the parry can happen, not how wide the shield is.
+			if (canDeflect)
+			{
+				if (d2 > parryMiss * parryMiss) { continue; }
+				if ((toMe dot toMe) > parryCatch * parryCatch) { continue; }
+			}
+			else
+			{
+				if (d2 > absorbR * absorbR) { continue; }
+			}
 
 			caught[found] = b;
 			found++;
