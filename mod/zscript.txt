@@ -181,17 +181,6 @@ class FastPlasmaBall : PlasmaBall
 // runtime colour change: Actor.Translation is a TranslationID, not a string,
 // and swapping the actor is simpler than building one at runtime.
 // ---------------------------------------------------------------------------
-// The heavy bolt's red variant: marking an explosive bolt must not turn it into
-// an ordinary one, which is what happened when the cue respawned everything as
-// RedPlasmaBall.
-class RedHeavyPlasmaBall : HeavyPlasmaBall
-{
-	Default
-	{
-		Translation "192:207=176:191";
-	}
-}
-
 class RedPlasmaBall : FastPlasmaBall
 {
 	Default
@@ -684,6 +673,10 @@ class PlasmaPistol : Pistol replaces Pistol
 		while (n < 8 && (b = Actor(it.Next())))
 		{
 			if (!(b is "FastPlasmaBall")) { continue; }	// bolts only - never imps' fireballs
+			// Explosive bolts are never marked: they cannot be parried, so a cue
+			// would only promise something that is not on offer. Their own colour
+			// already says what they are.
+			if (b is "HeavyPlasmaBall") { continue; }
 			seen++;
 			if (b is "RedPlasmaBall") { continue; }		// already marked
 			Vector3 toMe = me.pos - b.pos;
@@ -712,9 +705,7 @@ class PlasmaPistol : Pistol replaces Pistol
 			Actor tgt = old.target;
 			old.Destroy();
 
-			Actor r;
-			if (old is "HeavyPlasmaBall") { r = Spawn("RedHeavyPlasmaBall", at, ALLOW_REPLACE); }
-			else { r = Spawn("RedPlasmaBall", at, ALLOW_REPLACE); }
+			Actor r = Spawn("RedPlasmaBall", at, ALLOW_REPLACE);
 			if (r != null)
 			{
 				r.vel = vel;

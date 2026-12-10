@@ -82,8 +82,9 @@ Last updated after the palette chunk (asset-plan chunk 1).
   **300 units** - not only when it is on course. An on-course gate was tried and
   reverted: it made bolts that were plainly heading at the player arrive
   unmarked, which felt worse than the false positives it removed. An explosive bolt is marked as
-  `RedHeavyPlasmaBall`, so marking one does not turn it into an ordinary bolt the
-  way respawning everything as `RedPlasmaBall` did. A plasma bolt
+  `RedPlasmaBall`. **Explosive bolts are never marked**: they cannot be parried,
+  so a cue would promise something that is not on offer, and their own orange
+  colour already identifies them. A plasma bolt
   closing within **300 units** **and on course** (its path passing within 36 units
   of the player, the same floor-plane test the parry uses) is swapped for `RedPlasmaBall` (blue ramp
   192–207 → red ramp 176–191) and scaled to 1.9, so "red and big" means "incoming".
