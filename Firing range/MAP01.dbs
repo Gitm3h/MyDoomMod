@@ -28,7 +28,7 @@ maps
 				option1 = 0;
 				option2 = 0;
 				notfortesting = 1;
-				requiredarchives = "";
+				requiredarchives = "gzdoom";
 			}
 			
 			resource2
@@ -58,9 +58,9 @@ maps
 		overrideceilheight = false;
 		overridebrightness = false;
 		uselongtexturenames = false;
-		viewpositionx = -23.65643f;
-		viewpositiony = 408.925f;
-		viewscale = 1.428049f;
+		viewpositionx = -51.39131f;
+		viewpositiony = 554.1212f;
+		viewscale = 1.856463f;
 		scriptcompiler = "zdoom_acs.cfg";
 		
 		grid

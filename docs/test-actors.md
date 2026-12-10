@@ -23,7 +23,14 @@ everywhere.
 |---|---|---|
 | Fire rate | **19 tics** per bolt | the same cycle as the pistol's `Fire` state (`A 4` + `B 6` + `C 4` + `B 5`) |
 | Ammo | ordinary `FastPlasmaBall` only | heavy shots would muddy a parry or absorb test |
-| Behaviour | fires forever once it sees the player | its `Missile` state loops instead of returning to `See`; it never moves |
+| Behaviour | fires **continuously** once it sees the player | its `Missile` and `ZombieHeavyShot` states are the parent's frames, but `Loop` instead of `Goto See`: it never breaks off to chase |
+| Cadence | 26 tics per bolt (about one a second) | the real zombieman's own `Missile` timing (`E 10` + `F 8` + `E 8`), not a test-only rate |
+| Explosive bolts | every 5th, as in the game | it inherits the real charge counter and the same every-fifth rule |
+
+To make it fire faster for a quicker test, change the trailing `POSS E 8` to
+`POSS E 1` in both `Missile` and `ZombieHeavyShot` (about 19 tics, the player's
+own rate). The default is the authentic cadence, so a test reproduces what the
+game actually does.
 | Damage taken | **none** | `DamageFactor` zeroed for Normal, PlasmaSplash, Melee, Melee2, plus 1,000,000 health as a backstop |
 | Pain | none | `PainChance 0`, `+NOPAIN`, so it never interrupts its firing |
 | Drops | nothing | it cannot die |

@@ -10,6 +10,8 @@ $dir  = Split-Path $dest -Parent
 
 if (-not (Test-Path $src)) { throw "missing mod source folder: $src" }
 New-Item -ItemType Directory -Force $dir | Out-Null
+# Close UDB and the game before building: both hold the PK3 open as a resource,
+# and Remove-Item fails with 'used by another process' rather than anything useful.
 if (Test-Path $dest) { Remove-Item $dest -Force }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
