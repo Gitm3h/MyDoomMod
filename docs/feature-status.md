@@ -76,8 +76,9 @@ Last updated after the palette chunk (asset-plan chunk 1).
   not from a health snapshot — damage in the same tic is already inside the
   snapshot, which made every parry look clean. If anything hurt the player at or
   after the parry tic, the parry is discarded and no bolt comes back.
-- **Colour cue**: `ShieldCue` runs every tic, shield up or down. Any plasma bolt
-  closing within **300 units** is swapped for `RedPlasmaBall` (blue ramp
+- **Colour cue**: `ShieldCue` runs every tic, shield up or down. A plasma bolt
+  closing within **300 units** **and on course** (its path passing within 36 units
+  of the player, the same floor-plane test the parry uses) is swapped for `RedPlasmaBall` (blue ramp
   192–207 → red ramp 176–191) and scaled to 1.9, so "red and big" means "incoming".
   Only plasma bolt classes are touched — an earlier version matched every missile
   and was silently converting imp fireballs into red plasma bolts.
