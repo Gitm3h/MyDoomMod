@@ -13,11 +13,10 @@ the task continues. Nothing here is a promise; it is a memory.
 | Idea | Why it is parked |
 |---|---|
 | Aim deflection at the shooter | Needs bolts to carry a shooter pointer (`SXF_TRANSFERPOINTERS`). Small, but Phase 1 outranks it. |
-| Side-arc absorption | Bolts arriving at the shield's edge are currently missed. Design question: should a shield block a glancing hit? |
+| Side-arc absorption | Bolts arriving at the shield's edge are currently missed. Design question: should a shield block a glancing hit? Roadmap decision 2 leans **no** — front-face-only is what makes being surrounded lethal, so widening the arc weakens the answer to "what does bad play cost". |
 | Line-of-sight check on the shield blast | It can detonate through a thin wall edge. |
 | Hold-to-rush (press-and-hold the rush key) | Current trigger is a press with a 40-tic buffer. Holding would need re-arming while the shield is down, and risks firing later on its own. |
-| Enemy that punishes holding the shield | The defensive option has no cost yet. Belongs to roadmap Phase 2. |
-| Second weapon | Deliberately undecided — one rich verb may beat three thin ones (roadmap open decision 3). |
+| Enemy that punishes holding the shield | The defensive option has no cost yet. Roadmap decision 2 gives it the job: a **tempo** threat (grappler or shield-stripper), not a health fix. Belongs to Phase 2. |
 | Shield-visible HUD state | Show the shield's readiness in the HUD rather than only in the view. |
 
 ---

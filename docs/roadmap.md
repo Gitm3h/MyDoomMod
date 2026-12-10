@@ -70,7 +70,8 @@ Goal: prove the pipeline end to end, with original assets.
 **Exit criteria:** a stranger can run it, play two minutes, and not see a single
 Doom asset. **This is the gate for everything after it.**
 
-**Decisions required during Phase 1:** the game loop question below.
+**Decisions required during Phase 1:** the setting, settled in *Decisions* 4
+below; that is what unblocks palette chunk 1.
 
 ---
 
@@ -78,7 +79,7 @@ Doom asset. **This is the gate for everything after it.**
 
 The mechanics exist; the *game* around them doesn't yet.
 
-- [ ] Decide and write down the core loop (see *Open decisions*).
+- [x] Decide and write down the core loop (see *Decisions*).
 - [ ] Resource economy: how charge is earned, spent, and capped.
 - [ ] Enemy answers to the shield: something that punishes holding it (a
       grappler? an area attack? a shield-stripper?), so the verb isn't free.
@@ -147,20 +148,43 @@ Only what the loop needs:
 
 ---
 
-## Open decisions
+## Decisions
 
-These are not answered yet, and each blocks work in Phase 2. Write the answer
-here when it's chosen.
+Answered. Numbers 1–3 were blocking Phase 2; number 4 was blocking Phase 1 art.
+The build decides the vocabulary: **cells** are the ammo the shield earns,
+**charge** is the 0–4 gauge the gun earns. Do not use one word for both.
 
-1. **What is the core verb?** Options: the shield as a defensive tool that
-   converts damage into charge; a risk/reward loop where the rush *is* the main
-   damage; or a resource-management loop where bolts are currency.
-2. **What does the player lose by playing badly?** The shield currently makes
-   damage very forgiving. Something has to be scarce enough to matter.
-3. **Is the pistol the only weapon permanently?** One weapon with a rich verb set
-   is a coherent design; three weapons with thin verbs is not.
-4. **What is the setting, and does it justify a shield?** Art direction depends on
-   it, and Phase 1 needs one.
+1. **Core verb: spending the charge.** The decision the player makes is what to
+   do with a full 4-charge gauge — heavy bolt at range, shield blast at mid,
+   explosion rush at contact. The rush is the strongest hit in the game (100
+   direct plus splash) and it needs a clear approach, so the game is about
+   **closing the gap**: the shield buys the approach, the rush cashes it.
+   Shielding costs tempo, not health. The gauge is earned by firing and stalls
+   while the shield is up, because primary fire with the shield raised goes to
+   the blast, and only at full charge.
+2. **What bad play costs: tempo first, health when flanked.** Health stays
+   forgiving by design; the scarcity lives in the charge. Blocking is
+   front-face only, so the way to die is to be surrounded — and the rush commits
+   the player 384 units into a room. Consequence for Phase 2: the parked
+   shield-punishing enemy is a **tempo** threat (a grappler, a shield-stripper),
+   whose job is to make a held shield cost something, not a health fix.
+3. **One weapon, permanently.** The pistol plus the shield's four verbs (absorb,
+   parry, blast, rush) plus the heavy bolt is the arsenal. A second gun either
+   competes with closing (a good ranged option) or duplicates the rush (a good
+   close one). Revisit condition, stated now so it is not invented later: if the
+   slice playtest reports the four-shot rhythm is monotonous, add one tool in
+   Phase 5 using the weapon kit. Not before, and not three.
+4. **Setting: a working industrial installation.** An operator in a facility
+   where the same powered weapon is standard issue and the shield is a salvaged
+   power buffer. Chosen because the code already assumes it (the enemies carry
+   this exact gun and this exact every-fifth-shot rule), because hard-surface
+   geometry is the cheapest art for a one-rotation enemy and a 20-texture kit,
+   and because tight, cover-rich interiors are what a 384-unit lunge needs.
+   **Palette direction for chunk 1:** cold industrial greys, steels and browns
+   for every surface, with the blue 192–207 and red 176–191 ramps reserved
+   exclusively for plasma and the shield. Energy is the only saturated colour in
+   the world, which keeps the bolt and the red "incoming" cue readable against
+   every wall we will ever draw.
 
 ---
 
