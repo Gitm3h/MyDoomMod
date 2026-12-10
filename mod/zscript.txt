@@ -905,6 +905,10 @@ class PlasmaPistol : Pistol replaces Pistol
 				// Never absorbed, so no charge - but it does not simply vanish:
 				// it detonates against the shield and shoves us back.
 				ShieldBurst(bolt, me);
+				// Destroy() removes the bolt without running its Death state, so
+				// its DeathSound never played and the burst was silent. Play it
+				// here instead of relying on the death sequence.
+				A_StartSound("weapons/rocklx", CHAN_WEAPON);
 				bolt.Destroy();
 			}
 			else if (bolt is "FastPlasmaBall")
