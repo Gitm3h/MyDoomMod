@@ -231,6 +231,7 @@ own events.
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
+| `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |
 | `docs/references.md` | Reference library and default-script extraction. |
 | `docs/uzdoom-research.md` | Engine research notes. |
 | `docs/shield-deconstruction.md` | Shield design notes. |

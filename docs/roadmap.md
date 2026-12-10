@@ -90,6 +90,11 @@ The mechanics exist; the *game* around them doesn't yet.
 
 ## Phase 3 — Content pipeline
 
+> The replacement work is itemised, chunk by chunk, in **`docs/asset-plan.md`**.
+> That file is the working list; this roadmap only says when it happens.
+
+
+
 - [ ] Art conventions: sprite sizes, palette, animation frame counts, offsets
       (the gauge sprites already established the tooling).
 - [ ] A sound pass with a consistent character.

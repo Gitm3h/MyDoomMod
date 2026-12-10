@@ -1,0 +1,220 @@
+# Asset replacement plan
+
+Everything the game borrows from Doom, broken into chunks small enough to finish
+in one or two sittings. Work top to bottom; each chunk is "done" only when it is
+in the PK3 and seen working in game.
+
+**Rule for this project:** one chunk at a time, and no chunk starts before the
+one above it is ticked. The temptation is to start three art tasks at once and
+finish none.
+
+**Current state:** the mod ships **5 sprites of its own** (`BATT` A–E, the battery
+gauge). Every other visual, sound and font comes from the IWAD or the engine.
+
+---
+
+## How the borrowing actually happens
+
+Three mechanisms, and it matters which one applies because the fix differs:
+
+| Mechanism | Example | How to replace |
+|---|---|---|
+| **Named directly in our code** | `PISG A 4`, `"weapons/rocklx"` | draw/animate our own sprite or sound under the same name |
+| **Inherited from a parent actor** | `PlasmaZombie : Zombieman` uses `POSS`; `SmallCell : Cell` uses the cell sprite; `FastPlasmaBall : PlasmaBall` uses `PLSS`/`PLSE` | override the sprite/sound in our class, or replace the name in the PK3 |
+| **Engine furniture** | status bar, fonts, menus, title, intermission, palette, map textures | replace per lump, not per actor |
+
+The engine's own `uzdoom.pk3` / `game_support.pk3` / `brightmaps.pk3` /
+`lights.pk3` ship with the engine and are redistributable as part of it — they do
+not need replacing for a licence reason, only where they are visibly Doom.
+
+---
+
+## Inventory: what is borrowed today
+
+| # | Asset | Borrowed from | Used by | Chunk |
+|---|---|---|---|---|
+| 1 | Pistol sprite set `PISG` | Doom | our weapon, 33 frames | **2** |
+| 2 | Bolt projectile `PLSS` | Doom | `FastPlasmaBall`, `RedPlasmaBall` | **3** |
+| 3 | Plasma explosion `PLSE` | Doom | bolt/heavy impacts, shield bloom | **3** |
+| 4 | Zombieman `POSS` set | Doom | `PlasmaZombie`, 18 frames | **4** |
+| 5 | Ammo pickup sprite (cell) | Doom | `SmallCell` | **5** |
+| 6 | Health/armour pickups | Doom | maps | **5** |
+| 7 | Plasma fire sound | Doom | bolt launch | **6** |
+| 8 | Plasma impact sound | Doom | bolt death | **6** |
+| 9 | `weapons/rocklx` | Doom | heavy bolt, shield blast, rush | **6** |
+| 10 | Zombieman sounds (sight, pain, death) | Doom | `PlasmaZombie` | **6** |
+| 11 | Pickup sounds | Doom | ammo, health | **6** |
+| 12 | Player pain/death sounds | Doom | player | **9** |
+| 13 | HUD / status bar | Engine | always visible | **7** |
+| 14 | Small and big fonts | Engine | messages, menus | **8** |
+| 15 | Title, menu, intermission graphics | Engine | shell | **10** |
+| 16 | Decals (`PlasmaScorch`, `Scorch`) | Doom | bolt and rocket marks | **11** |
+| 17 | Wall textures and flats | Doom | maps | **12** |
+| 18 | Sky | Doom | maps | **12** |
+| 19 | Switch and door textures | Doom | maps | **12** |
+| 20 | Music | Doom | maps | **13** |
+| 21 | World sounds (doors, lifts, switches) | Doom | maps | **14** |
+| 22 | Palette / colormap | Engine | everything | **1** |
+| 23 | Pickup and menu strings | Engine `LANGUAGE` | messages | **15** |
+| 24 | Enemy #2 sprite set | — (new) | roster | later |
+| 25 | Second weapon (if any) | — (new) | roster | later |
+
+Items 24–25 are new content, not replacements. They belong to the roadmap's later
+phases, not here.
+
+---
+
+## Chunks
+
+Sizes: **S** = a sitting, **M** = two or three, **L** = most of a week of evenings.
+
+### 1. Palette decision — S
+Decide whether our art lives in Doom's `PLAYPAL` or we ship our own.
+
+- **Why first:** every sprite and texture after this has to fit it. Changing it
+  later means redoing all colour work.
+- **Deliverable:** one page in `docs/references.md` describing the palette, the
+  translation ranges we use (we already rely on 192–207 for the bolt and 176–191
+  for the red cue), and whether we replace `PLAYPAL`.
+- **Done when:** the decision is written down and Phase 1 art has a fixed palette.
+
+### 2. Weapon sprite set — M
+Our own weapon in place of `PISG`: idle, fire, recoil, plus the shield-ready
+pose if the shield is visible.
+
+- **Deliverable:** `PISG` A–D (plus flash frames) in our art style, same canvas
+  size and offsets as the originals so the weapon sits correctly.
+- **Done when:** the pistol never appears in play.
+
+### 3. Bolt and explosion — S
+The two plasma visuals.
+
+- **Deliverable:** `PLSS` A–B (bolt, blue in flight), `PLSE` A–E (explosion,
+  expanding). The red variant is a palette translation of the same art.
+- **Done when:** bolts and impacts are ours in both colours.
+
+### 4. Enemy #1 — L
+The plasma zombieman, our art.
+
+- **Phase 1 version:** one rotation only (front-facing), full animation: walk 4,
+  attack 2, pain 1, death 5, corpse 1.
+- **Later version:** the remaining rotations.
+- **Deliverable:** `POSS` frames, same names and offsets.
+- **Done when:** the enemy never shows a Doom sprite. *The single biggest chunk;
+  expect to break it into "walk", "attack", "death" sub-sittings.*
+
+### 5. Pickups — S
+Ammo cell, health, armour — whatever the slice map actually uses.
+
+- **Deliverable:** replacement sprites for those only. Do not draw pickups the
+  map doesn't place.
+- **Done when:** no Doom pickup appears in the slice.
+
+### 6. Core sound set — M
+The sounds you hear constantly: weapon fire, bolt impact, explosion, enemy
+sight/pain/death, pickups.
+
+- **Deliverable:** short, punchy, same loudness, no clipping. Ours by
+  construction (recorded, synthesised, or from a CC0 library).
+- **Done when:** the slice map's fight sounds like its own game.
+
+### 7. HUD — M
+Replacing the status bar with our own: health, ammo, and the battery gauge
+already drawn.
+
+- **Deliverable:** a status bar lump of our design; the gauge stays as it is.
+- **Done when:** no Doom status bar element is visible.
+
+### 8. Fonts — S
+Our own small and big bitmap fonts.
+
+- **Deliverable:** `STCFN`-style small font and big font, consistent with the
+  HUD.
+- **Done when:** messages and menus use our lettering.
+
+### 9. Player sounds — S
+Pain and death.
+
+- **Deliverable:** four or five sounds.
+- **Done when:** the player never grunts in Doom.
+
+### 10. Shell art — M
+Title screen, menu backdrop, intermission.
+
+- **Deliverable:** title pic, menu background, our own menu graphics.
+- **Done when:** launching the game shows no Doom imagery.
+
+### 11. Decals — S
+Bolt scorch and explosion mark.
+
+- **Deliverable:** our own decal graphics, plus our own `DECALDEF` if we stop
+  borrowing generators.
+- **Done when:** impacts leave our marks.
+
+### 12. Texture and flat kit — L
+A cohesive set for the slice map: walls, floors, ceilings, doors, switches, sky.
+
+- **Deliverable:** a small kit used consistently — a kit of 20 good textures
+  beats 200 borrowed ones.
+- **Done when:** the slice map is built entirely from it.
+
+### 13. Music — S
+One track for the slice.
+
+- **Deliverable:** a looping track that suits the combat pace.
+- **Done when:** the map plays our music.
+
+### 14. World sounds — S
+Doors, lifts, switches.
+
+- **Deliverable:** a handful of mechanical sounds.
+- **Done when:** no Doom mechanism is audible.
+
+### 15. Strings and text — S
+Pickup messages, menu text, level names.
+
+- **Deliverable:** our own `LANGUAGE` entries for what we actually show.
+- **Done when:** no Doom-flavoured text appears.
+
+---
+
+## Suggested working order
+
+**For the vertical slice (roadmap Phase 1):** 1 → 2 → 3 → 4 (single rotation) →
+12 → 6 → 7 → 5.
+
+That covers everything visible or audible in one playable map. Chunks 8–11 and
+13–15 follow once the slice ships standalone.
+
+**Deliberately deferred:** full multi-rotation enemy sets, player sprite,
+multiplayer art, additional enemies, second weapons, more music. None of these
+make the slice shippable.
+
+---
+
+## Chunk 0 (tooling, worth doing before chunk 2)
+
+A small checker that lists the borrowed sprite and sound names our PK3 still
+depends on, and fails while any remain. Right now that list is knowable from the
+table above; once art starts landing, the checker becomes the "am I done?" test
+instead of memory.
+
+---
+
+## Progress
+
+- [ ] 1. Palette decision
+- [ ] 2. Weapon sprite set
+- [ ] 3. Bolt and explosion
+- [ ] 4. Enemy #1 (single rotation)
+- [ ] 5. Pickups used by the slice
+- [ ] 6. Core sound set
+- [ ] 7. HUD
+- [ ] 8. Fonts
+- [ ] 9. Player sounds
+- [ ] 10. Shell art
+- [ ] 11. Decals
+- [ ] 12. Texture and flat kit
+- [ ] 13. Music
+- [ ] 14. World sounds
+- [ ] 15. Strings and text
