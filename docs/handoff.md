@@ -7,9 +7,9 @@ This says what is half done, and where the next session starts. Written at the
 close of a session, read at the opener of every session, by all three chats.
 
 Holder: implementation
-In flight: nothing - fixed the real cause of the shield's dead per-tic work (Loop returns
+In flight: nothing
            to the most recent label, so ShieldTick and ShieldCue ran once per raise) (30 parries launched, 0 cancelled, 3 absorbs all outside a tap window). Window length made no difference on replay (24 vs 40 tics identical), so 24 was kept.
-Next action: play test the shield: cue while raised, absorb and parry while held, explosive bolts bursting
+Next action: art chat wires graphics/PLSS*.png and PLSE*.png into mod/sprites, then ticks asset chunk 3
 Blocked on: nothing
 Last session: 2026-12-10, implementation chat, cleared the known-issue gate
              (demoted two recorded decisions out of Known issues)
