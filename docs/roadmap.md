@@ -70,8 +70,8 @@ Goal: prove the pipeline end to end, with original assets.
 **Exit criteria:** a stranger can run it, play two minutes, and not see a single
 Doom asset. **This is the gate for everything after it.**
 
-**Decisions required during Phase 1:** the setting, settled in *Decisions* 4
-below; that is what unblocks palette chunk 1.
+**Decisions required during Phase 1:** the setting (*Decisions* 4) and the
+palette (*Decisions* 5). Both settled; palette chunk 1 can start.
 
 ---
 
@@ -150,7 +150,8 @@ Only what the loop needs:
 
 ## Decisions
 
-Answered. Numbers 1–3 were blocking Phase 2; number 4 was blocking Phase 1 art.
+Answered. Numbers 1–3 were blocking Phase 2; numbers 4 and 5 were blocking
+Phase 1 art.
 The build decides the vocabulary: **cells** are the ammo the shield earns,
 **charge** is the 0–4 gauge the gun earns. Do not use one word for both.
 
@@ -180,11 +181,30 @@ The build decides the vocabulary: **cells** are the ammo the shield earns,
    this exact gun and this exact every-fifth-shot rule), because hard-surface
    geometry is the cheapest art for a one-rotation enemy and a 20-texture kit,
    and because tight, cover-rich interiors are what a 384-unit lunge needs.
-   **Palette direction for chunk 1:** cold industrial greys, steels and browns
-   for every surface, with the blue 192–207 and red 176–191 ramps reserved
-   exclusively for plasma and the shield. Energy is the only saturated colour in
-   the world, which keeps the bolt and the red "incoming" cue readable against
-   every wall we will ever draw.
+   **Art direction:** cold industrial greys, steels and browns for every
+   surface; energy is the only saturated colour in the world. The palette
+   mechanism and the reserved index ranges belong to decision 5.
+5. **Palette: we author our own `PLAYPAL`.** This is asset-plan chunk 1. A
+   standalone release has no IWAD to read a palette from, so the PK3 must carry
+   one — and a palette lifted from the Doom WAD would itself be a Doom asset
+   under principle 1. The real choice was authored versus Freedoom's; it is
+   authored, because the colour trick has already claimed specific indices and
+   we need them to stay where they are:
+
+   | Indices | Used for | Where it is relied on |
+   |---|---|---|
+   | 176–191 | red "incoming" cue | `RedPlasmaBall` |
+   | 192–207 | blue bolt in flight | bolt sprite |
+   | 208–223 | fire/orange | heavy bolt translation target |
+   | 232–239 | dark ramp | heavy bolt translation target |
+   | 240–247 | dark rim | bolt sprite |
+
+   That is **64 of 256 indices already spoken for** before an artist picks a
+   colour. Authoring the palette lets us occupy those ranges deliberately; a
+   borrowed palette puts them wherever it likes, and the bolt or the cue breaks.
+   Consequence: the remaining ~192 indices are a cold industrial set, and chunk
+   1's `references.md` page must list the reserved ranges explicitly so no later
+   texture wanders into them.
 
 ---
 
