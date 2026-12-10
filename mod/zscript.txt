@@ -404,7 +404,8 @@ class PlasmaPistol : Pistol replaces Pistol
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
 		if (pp == null) { return; }
 		pp.shieldHeld = true;
-		pp.shieldTapUntil = level.time + 12;		// ~0.34 s deflect window
+		pp.shieldTapUntil = level.time + 24;		// ~0.8 s: longer than a human tap, so a tap's
+							// own hold cannot outlast its parry window
 	}
 
 	action void LowerShield()
@@ -427,7 +428,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (pc == null || pc.GetInt() == 0) { return; }
 		pc.SetInt(0);
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
-		if (pp != null) { pp.shieldTapUntil = level.time + 12; }
+		if (pp != null) { pp.shieldTapUntil = level.time + 24; }
 	}
 
 	// Shield explosion rush. With the shield raised and the battery full, the

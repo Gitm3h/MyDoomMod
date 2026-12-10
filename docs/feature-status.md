@@ -62,7 +62,12 @@ Last updated after the palette chunk (asset-plan chunk 1).
   - `parryCatch = 130` — how far away the bolt may be when the parry happens, the
     timing window (about two tics of bolt travel).
 
-  Window **12 tics**. One parry per tap — enforced per *tic* (`parryDoneTic`), because
+  Window **24 tics** (~0.8 s) from the press, on both the shield key and the
+  parry key. It is deliberately longer than a human tap: at 12 tics a normal
+  300-400 ms tap had its own window expire as the button came up, so the held
+  shield absorbed the bolt the player had meant to parry. The trade-off: for the
+  first 0.8 s of a hold, absorption is suppressed (a bolt that is not on a parry
+  course gives no cell, though the damage gate still blocks it). One parry per tap — enforced per *tic* (`parryDoneTic`), because
   the weapon's zero-duration frames can run the shield tick twice in one tic.
   A parry also grants two tics of protection (`godUntil`).
   The return bolt is **conditional**: the parry is held for two tics and only

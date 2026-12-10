@@ -7,7 +7,7 @@ This says what is half done, and where the next session starts. Written at the
 close of a session, read at the opener of every session, by all three chats.
 
 Holder: implementation
-In flight: parry lateral limit (parryMiss 28 / parryCatch 130), floor-plane fix built, awaiting a play test
+In flight: parry window widened to 24 tics so a normal tap is not read as a hold, awaiting a play test
 Next action: play test the parry - a bolt passing wide of the player must not deflect
 Blocked on: nothing
 Last session: 2026-12-10, implementation chat, cleared the known-issue gate
@@ -19,7 +19,7 @@ Last session: 2026-12-10, implementation chat, cleared the known-issue gate
 
 1. **One holder.** Any chat may take the baton while `Holder:` is `none`. Once it
    is taken, only that chat works.
-2. **Give it back.** On closing, set `Holder: implementation` and `In flight: parry lateral limit (parryMiss 28 / parryCatch 130), floor-plane fix built, awaiting a play test`, or
+2. **Give it back.** On closing, set `Holder: implementation` and `In flight: parry window widened to 24 tics so a normal tap is not read as a hold, awaiting a play test`, or
    leave the baton with the work that is still open. Never leave it with a chat
    you have left.
 3. **`Next action` is one imperative line.** The next session starts there, not
