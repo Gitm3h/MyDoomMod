@@ -470,7 +470,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
 		if (pp == null) { return; }
 		pp.shieldHeld = true;
-		pp.shieldTapUntil = level.time + 24;		// ~0.8 s: longer than a human tap, so a tap's
+		pp.shieldTapUntil = level.time + 40;		// ~0.8 s: longer than a human tap, so a tap's
 							// own hold cannot outlast its parry window. Replaying a
 							// recorded session showed 40 tics changed nothing.
 	}
@@ -495,7 +495,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (pc == null || pc.GetInt() == 0) { return; }
 		pc.SetInt(0);
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
-		if (pp != null) { pp.shieldTapUntil = level.time + 24; if (Dbg()) { Console.Printf("DBG parry window open t=%d", level.time); } }
+		if (pp != null) { pp.shieldTapUntil = level.time + 40; if (Dbg()) { Console.Printf("DBG parry window open t=%d", level.time); } }
 	}
 
 	// Shield explosion rush. With the shield raised and the battery full, the
@@ -678,11 +678,13 @@ class PlasmaPistol : Pistol replaces Pistol
 
 		Actor ready[8];
 		int n = 0;
+		int seen = 0;
 		Actor b;
 		ThinkerIterator it = ThinkerIterator.Create("Actor");
 		while (n < 8 && (b = Actor(it.Next())))
 		{
 			if (!(b is "FastPlasmaBall")) { continue; }	// bolts only - never imps' fireballs
+			seen++;
 			if (b is "RedPlasmaBall") { continue; }		// already marked
 			Vector3 toMe = me.pos - b.pos;
 			if ((toMe dot toMe) > 300 * 300) { continue; }	// nowhere near yet
@@ -694,6 +696,11 @@ class PlasmaPistol : Pistol replaces Pistol
 			// original problem it was meant to solve.
 			ready[n] = b;
 			n++;
+		}
+
+		if (Dbg() && (level.time % 10) == 0)
+		{
+			Console.Printf("DBG cue t=%d bolts=%d ready=%d", level.time, seen, n);
 		}
 
 		for (int i = 0; i < n; i++)
@@ -877,7 +884,10 @@ class PlasmaPistol : Pistol replaces Pistol
 			Actor bolt = caught[i];
 			if (bolt == null) { continue; }
 
-			if (canDeflect && (bolt is "FastPlasmaBall"))
+			// Explosive bolts burst against the shield; they are never sent back.
+			// `bolt is "FastPlasmaBall"` matches subclasses, so HeavyPlasmaBall
+			// was being parried as if it were an ordinary bolt.
+			if (canDeflect && (bolt is "FastPlasmaBall") && !(bolt is "HeavyPlasmaBall"))
 			{
 				// Hold the return bolt until we know this parry actually protected us.
 				pp.parryFrom = bolt.pos;
@@ -1039,8 +1049,13 @@ class PlasmaPistol : Pistol replaces Pistol
 	ShieldOn:
 		PISG A 0 RaiseShield();
 	ShieldHold:
-		PISG A 0 { ShieldCue(); ShieldTick(); }
 	ShieldHoldLoop:
+		// The tick and the cue live under the label the Loop returns to. They used
+		// to sit under `ShieldHold`, one line above: `Loop` jumps to the most
+		// recent label, so they ran once when the shield went up and never again.
+		// That is why bolts stopped turning red while the shield was raised, and
+		// why the shield's own scan was only running on that single frame.
+		PISG A 0 { ShieldCue(); ShieldTick(); }
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() == 0, "ShieldOff");
 		// A_WeaponReady so the engine delivers the fire button to us instead of
 		// us polling for it: polling never saw it (GetPlayerInput is a bot

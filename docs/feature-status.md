@@ -234,7 +234,14 @@ Two former entries here were not bugs and have moved to where they belong:
     press: put `A_WeaponReady` in the state and branch from the `Fire` state.
 14. **`player.cmd.buttons` returned the same constant**, so it is not a
     substitute for a real fire event either.
-15. `BlockThingsIterator` from a weapon state returns nothing useful; use
+15. **`Loop` returns to the most recent state label, not to the start of the
+    state.** `ShieldHold:` followed by `ShieldHoldLoop:` means `Loop` re-enters
+    `ShieldHoldLoop`, skipping everything above it. The shield's per-tic work was
+    written under `ShieldHold`, so it ran **once** when the shield was raised and
+    never again: the colour cue stopped updating, and absorb, parry and the shield
+    scan all stopped running while the shield was held. Everything that must tick
+    every frame belongs under the label `Loop` actually returns to.
+16. `BlockThingsIterator` from a weapon state returns nothing useful; use
     `ThinkerIterator` plus explicit distance tests. Never `Destroy()` or `Spawn()`
     inside a `ThinkerIterator` loop — collect first, then act.
 16. **Command-line `+` commands run before initialisation finishes**, so they
