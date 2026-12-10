@@ -152,6 +152,9 @@ class FastPlasmaBall : PlasmaBall
 	}
 	States
 	{
+	Death:
+		PLSE ABCDEF 3 Bright;
+		Stop;
 	Spawn:
 		// A bolt fired from inside the shield is spawned after that tic's scan and
 		// reaches the player during its own first move, so no scan can catch it.
@@ -169,34 +172,31 @@ class FastPlasmaBall : PlasmaBall
 				}
 			}
 		}
-		PLSS A 6 Bright;
-		PLSS B 6 Bright;
+		PLSS ABCDEF 2 Bright;	// the mod's own bolt art, six frames
+		Loop;
+	}
+}
+
+// The parry cue's bolt. It carries its own red sprite set (PLSR) rather than a
+// palette translation: the art is true-colour, and translations only affect
+// palette indices. The set is generated from the same source by rotating hue, so
+// it stays in step with the art for free.
+class RedPlasmaBall : FastPlasmaBall
+{
+	States
+	{
+	Spawn:
+		PLSR ABCDEF 2 Bright;
 		Loop;
 	}
 }
 
 // ---------------------------------------------------------------------------
-// The parry cue. A bolt becomes this the instant it is close enough to knock
-// aside, so "red and big" means "tap now". A separate class rather than a
-// runtime colour change: Actor.Translation is a TranslationID, not a string,
-// and swapping the actor is simpler than building one at runtime.
-// ---------------------------------------------------------------------------
-class RedPlasmaBall : FastPlasmaBall
-{
-	Default
-	{
-		Translation "192:207=176:191";
-	}
-}
-
-// ---------------------------------------------------------------------------
-// The every-5th-shot bolt: splash damage + fire-coloured sprite.
+// The every-5th-shot bolt: splash damage + orange sprite.
 //
-// The colour is a palette translation, not new art. Doom's plasma sprite uses
-// palette indices 192-207 (blue ramp, brightest to darkest) plus 240-247 for
-// the dark rim. This remaps 192-207 onto 208-223 (white -> orange -> brown) and
-// the rim onto 232-239, preserving ramp direction and brightness order.
-// Delete the Translation line to get the splash with the original blue ball.
+// The colour is its own sprite set (PLSH), generated from the blue art by
+// rotating hue. An earlier version used a palette translation, which stopped
+// working the moment the bolt art became true-colour rather than palette-based.
 // ---------------------------------------------------------------------------
 class HeavyPlasmaBall : FastPlasmaBall
 {
@@ -205,10 +205,12 @@ class HeavyPlasmaBall : FastPlasmaBall
 		Damage 20;			// direct hit; the splash below is the real payload
 		DeathSound "weapons/rocklx";
 		Decal "Scorch";		// same mark the rocket launcher leaves
-		Translation "192:207=208:223, 240:247=232:239";
 	}
 	States
 	{
+	Spawn:
+		PLSH ABCDEF 2 Bright;	// its own orange art, so it always reads as explosive
+		Loop;
 	Death:
 		// The blast itself lands on the first frame; the frames after it are the
 		// visual: the sprite expands while its alpha walks down to nothing, so it
@@ -222,6 +224,7 @@ class HeavyPlasmaBall : FastPlasmaBall
 		PLSE C 4 Bright { A_SetScale(1.9);  alpha = 0.40; }
 		PLSE D 4 Bright { A_SetScale(2.7);  alpha = 0.18; }
 		PLSE E 4 Bright { A_SetScale(3.4);  alpha = 0.05; }
+		PLSE F 4 Bright { A_SetScale(4.0);  alpha = 0.02; }
 		Stop;
 	}
 }
@@ -242,7 +245,6 @@ class PlasmaBloom : Actor
 		// Same palette translation as HeavyPlasmaBall, so a burst on the shield
 		// is the same fire-orange as one that hits a wall or a monster. Without
 		// it this actor draws the vanilla blue plasma explosion.
-		Translation "192:207=208:223, 240:247=232:239";
 	}
 	States
 	{
