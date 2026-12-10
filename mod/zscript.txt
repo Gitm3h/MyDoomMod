@@ -460,7 +460,8 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (pp == null) { return; }
 		pp.shieldHeld = true;
 		pp.shieldTapUntil = level.time + 24;		// ~0.8 s: longer than a human tap, so a tap's
-							// own hold cannot outlast its parry window
+							// own hold cannot outlast its parry window. Replaying a
+							// recorded session showed 40 tics changed nothing.
 	}
 
 	action void LowerShield()
@@ -643,6 +644,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		// already inside that snapshot by the time we look.
 		bool clean = (pp.health >= pp.parryHealth) && (pp.lastHitTic < pp.parryStartTic);
 		pp.parryPendingTic = 0;
+		if (Dbg()) { Console.Printf("DBG parry resolved t=%d %s", level.time, clean ? "launch" : "cancelled"); }
 		if (!clean)
 		{
 			if (Dbg()) { Console.Printf("DBG parry cancelled (damage taken)"); }
@@ -893,6 +895,7 @@ class PlasmaPistol : Pistol replaces Pistol
 			}
 			else if (bolt is "FastPlasmaBall")
 			{
+				if (Dbg()) { Console.Printf("DBG absorb t=%d", level.time); }
 				A_GiveInventory("Cell", 1);	// one cell per absorbed bolt
 				StopProjectile(bolt, me);
 			}
