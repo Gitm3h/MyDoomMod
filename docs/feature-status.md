@@ -236,4 +236,8 @@ own events.
 | `docs/uzdoom-research.md` | Engine research notes. |
 | `docs/shield-deconstruction.md` | Shield design notes. |
 | `build.ps1`, `test.ps1`, `run.ps1` | Build, headless load test, run. |
+| `docs/process.md` | How we work: rituals, done criteria, what not to do. |
+| `docs/parking-lot.md` | Ideas deliberately not being built yet. |
+| `docs/regression-checklist.md` | The ten checks to run before a tag. |
+| `tools/status.ps1` | One-screen project status. |
 | `dist/` | Build output (gitignored). |

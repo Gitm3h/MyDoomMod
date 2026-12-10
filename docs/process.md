@@ -1,0 +1,106 @@
+# How we work
+
+The project is long. These rules exist to keep it from drifting, not to add
+ceremony. If a rule ever costs more than it saves, change the rule — but change it
+here rather than quietly ignoring it.
+
+---
+
+## The documents, and the one question each answers
+
+| File | Question it answers | Update when |
+|---|---|---|
+| `docs/roadmap.md` | Where are we going, and what is the next milestone? | At each milestone, and when a design decision is made |
+| `docs/asset-plan.md` | Which borrowed asset is next, and is it done? | When a chunk is started or finished |
+| `docs/feature-status.md` | What works, what is broken, what the engine refuses to do | Whenever behaviour changes — including when it *stops* working |
+| `CHANGELOG.md` | What changed for a player, between releases? | At each checkpoint tag |
+| `docs/references.md` | How does the engine actually behave? | When an engine fact is learned or corrected |
+| `docs/parking-lot.md` | What have we decided *not* to build yet? | Whenever an idea arrives mid-task |
+| `docs/regression-checklist.md` | Does the build still do everything it used to? | Before each tag |
+
+**One question, one file.** If two documents answer the same thing, one will rot.
+Move the answer to the right file and delete the copy.
+
+---
+
+## Rituals
+
+### Starting a session (2 minutes)
+
+1. Read the **Known issues** table in `docs/feature-status.md`.
+2. Read the current phase in `docs/roadmap.md`.
+3. Pick **one** chunk from `docs/asset-plan.md`, or **one** issue.
+4. Run `powershell -File tools/status.ps1` to see the state at a glance.
+
+### Closing a session (5 minutes)
+
+1. Update `docs/feature-status.md` with whatever changed — especially anything
+   that broke.
+2. Tick or untick the chunk in `docs/asset-plan.md`.
+3. Commit. If a feature was confirmed in play, tag it.
+4. Anything you wanted to do but didn't: add it to `docs/parking-lot.md`.
+
+A session that ends without these five minutes is a session whose knowledge is
+lost, and the next session pays for it.
+
+---
+
+## Definition of done
+
+A task is done when **all four** are true:
+
+1. It works when played, not just when compiled.
+2. `powershell -File test.ps1` still starts a map with no script errors.
+3. `docs/feature-status.md` says so.
+4. It is committed.
+
+"No time to document it" means it is not done.
+
+---
+
+## Work-in-progress limits
+
+- **One unverified mechanic at a time.** A mechanic that has not been confirmed
+  in play blocks new mechanics.
+- **One asset chunk at a time.** Art in progress blocks new art.
+- **Three open bugs maximum.** If a fourth appears, one of the first three gets
+  fixed or demoted to the parking lot with a reason.
+
+These are not arbitrary: the failures in this project's history came from four
+investigations interleaved, and from a feature that seemed finished but was never
+verified.
+
+---
+
+## Parking lot rule
+
+An idea that arrives while you are working is a distraction, not a plan. Write it
+in `docs/parking-lot.md` with one line of context, and go back to the task. It
+will be waiting, and it will be better for having been thought about later.
+
+"It was obvious and quick" is how scope creep sounds from the inside.
+
+---
+
+## Anti-drift checks
+
+**At each tag**, run `docs/regression-checklist.md` by hand. The shield blast
+silently stopped working while we worked on the rush; nothing caught it until it
+was noticed by chance. That checklist exists to catch exactly that.
+
+**If a document and the code disagree, the code is right** — fix the document the
+same day, or delete the claim. A stale document costs trust.
+
+**When a fact is learned the hard way, it goes in the constraints list** in
+`docs/feature-status.md`, including when it corrects an earlier entry. Two of the
+"engine limits" recorded there were wrong for weeks and shaped work around a
+false constraint.
+
+---
+
+## What we do not do
+
+- No plan that cannot be finished in one or two sittings.
+- No new mechanic while the slice is unshipped (see roadmap Phase 1).
+- No art before the palette decision (asset-plan chunk 1).
+- No rewriting the docs wholesale. Small corrections, same day.

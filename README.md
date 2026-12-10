@@ -18,7 +18,7 @@ test.ps1            loads the PK3 and reports ZScript errors
 tools/              dev-only helpers (not shipped)
 graphics/           art sources (.aseprite) and generated sheets
 screenshots/        in-game captures used by this README
-docs/               roadmap, feature status, engine notes, reference library
+docs/               roadmap, asset plan, process, feature status, engine notes
 ```
 
 ## What it changes
