@@ -195,3 +195,7 @@ desaturated rusts and ochres, energy the only saturated thing in the set.
   moves an entry in a reserved range: those come from the generator.
 - Energy (bolt, cue, fire) is the only saturated colour in the world; surfaces
   stay in the grey/steel/rust range.
+- Energy is deliberately **desaturated**: the blue ramp runs near-white →
+  grey-blue → navy, and its most saturated entry is `(103,122,141)` at index 200.
+  Art can glow, but it reads as cold plasma, not neon cyan. A neon look would
+  need a palette decision, and decision 5 is closed.

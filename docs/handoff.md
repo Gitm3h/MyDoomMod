@@ -8,9 +8,10 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: start asset-plan chunk 4 (enemy #1, single rotation) in the art chat
+Next action: owner draws the shield (asset-plan 16); implementation chat then wires it
 Blocked on: nothing
-Last session: 2026-12-11, art chat, shipped the weapon sprite set; chunk 2 done
+Last session: 2026-12-11, art chat, recorded decision 6 (shield is its own sprite)
+              and its art contract; sprite drawing moves to the owner
 
 ---
 

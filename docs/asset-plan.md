@@ -60,9 +60,10 @@ not need replacing for a licence reason, only where they are visibly Doom.
 | 23 | Pickup and menu strings | Engine `LANGUAGE` | messages | **15** |
 | 24 | Enemy #2 sprite set | — (new) | roster | later |
 | 25 | Second weapon (if any) | — (new) | roster | later |
+| 26 | Shield sprite `SHLD` | — (new) | the shield, screen overlay | **16** |
 
-Items 24–25 are new content, not replacements. They belong to the roadmap's later
-phases, not here.
+Items 24–26 are new content, not replacements. They belong to the roadmap's later
+phases, except the shield (26), which decision 6 puts in the slice.
 
 ---
 
@@ -218,12 +219,36 @@ Pickup messages, menu text, level names.
 - **Deliverable:** our own `LANGUAGE` entries for what we actually show.
 - **Done when:** no Doom-flavoured text appears.
 
+### 16. Shield — S **(new content; the owner draws it)**
+The shield becomes visible while held: its own sprite, owned by the shield and not
+by the weapon (roadmap decision 6).
+
+- **Why it is not part of the weapon chunk:** separate functionality and separate
+  timing, and it has to survive the weapon being replaced. Nothing about `PISG`
+  changes when this lands.
+- **Deliverable:** `mod/sprites/SHLDA0.png` (held) and `SHLDB0.png` (absorb or
+  parry flash). Optional later: `SHLDC0.png` (spent, recharging).
+- **Canvas:** 160×144, the shield filling the frame edge to edge. It is drawn
+  screen-space, bottom-right corner at (318, 198) of the 320×200 virtual screen,
+  so it covers the lower right of the view. A screen-space image carries no
+  `grAb` offsets — the canvas is the whole contract; the draw position is the
+  implementation chat's to tune.
+- **Palette:** frame steel 80–111 and darks 0–15; the energy field 192–207
+  (reserved blue); sparks 224–231. Not the red cue 176–191 (red means "incoming
+  bolt") and not the dark energy ramps 232–247.
+- **Done when:** the shield appears when held, disappears when lowered, and no
+  borrowed sprite is involved.
+
 ---
 
 ## Suggested working order
 
 **For the vertical slice (roadmap Phase 1):** 1 → 2 → 3 → 4 (single rotation) →
 12 → 6 → 7 → 5.
+
+The shield (16) is part of the slice too, but it is new content rather than a
+replacement, so it can land whenever the art exists — it does not sit in the
+order above.
 
 That covers everything visible or audible in one playable map. Chunks 8–11 and
 13–15 follow once the slice ships standalone.
@@ -260,3 +285,4 @@ instead of memory.
 - [ ] 13. Music
 - [ ] 14. World sounds
 - [ ] 15. Strings and text
+- [ ] 16. Shield (new content)

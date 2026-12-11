@@ -87,7 +87,7 @@ high-level thinking does not have to compete with engine detail:
 |---|---|---|
 | **Planning** | game loop, phases, scope, the open decisions in `roadmap.md` | edits to `roadmap.md` and `parking-lot.md` only |
 | **Implementation** | one asset chunk or one bug | code, assets, `feature-status.md`, commits |
-| **Art pipeline** | asset chunks once the palette is fixed | art, `asset-plan.md` ticks |
+| **Art pipeline** | art direction, sprite contracts, palette rules | `asset-plan.md` contracts and ticks; **the owner draws the sprite art itself** |
 
 Rules that keep it from fragmenting:
 
@@ -97,6 +97,10 @@ Rules that keep it from fragmenting:
 3. Every chat opens by reading these documents, not by remembering.
 4. If it is not in the repository, it did not happen — including anything agreed
    in a chat.
+5. **The owner draws the sprites.** The art chat's job is the contract — sprite
+   names, canvas, offsets, palette ranges, where the file goes — so a drawing
+   lands in the engine unchanged. (Recorded 2026-12-11; code-drawn sprite passes
+   were tried and rejected.)
 
 Copy-paste openers for each kind of chat live in `docs/prompts.md`.
 

@@ -3,7 +3,7 @@
 Living record of what works, what does not, and what the engine refuses to do.
 Update this whenever a feature lands or an issue is found or fixed.
 
-Last updated after the weapon sprite set (asset-plan chunk 2).
+Last updated after the shield-art decision (roadmap decision 6, asset-plan 16).
 
 ---
 
@@ -27,6 +27,9 @@ Last updated after the weapon sprite set (asset-plan chunk 2).
   clip drop.
 
 ### Shield (hold: right mouse by default; parry: **V** or a quick right-click)
+- **No visual yet**: the shield is invisible while held. Its sprite is asset-plan
+  chunk 16, owned by the shield and not by the weapon (roadmap decision 6), so
+  the mechanic and the art land independently.
 - **Input**: driven by `user int plp_shield` in `cvarinfo.txt`, set by the alias
   `+plp_shield` in `keyconf.txt`. Not the weapon's alt-fire — alt-fire makes the
   engine raise a weapon-fire noise alert, which woke monsters across the map.
