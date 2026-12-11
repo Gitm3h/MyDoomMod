@@ -178,15 +178,16 @@ desaturated rusts and ochres, energy the only saturated thing in the set.
 3. **The authored set** renders coherently on MAP01: world and status bar recoil
    into our colours, and the battery gauge — a truecolour PNG — is untouched,
    which is the expected split.
-4. **Not yet seen in play:** a bolt in flight. An automated run has no input and
-   the attract demo rarely shows one at the moment of a capture, so the blue/red
-   cue colours get their visual confirmation in chunk 3, where the bolt art is
-   replaced anyway.
+4. **Seen in play:** a bolt in flight, together with our muzzle flash, on MAP01
+   during the weapon chunk — so the energy ramps are live in the world, not just
+   in a swatch.
 
 ### Rules for later chunks
 
-- Sprite and texture PNGs are **8-bit indexed with this exact palette embedded**,
-  or a `Translation` will recolour the wrong pixels.
+- Sprites are **RGBA PNGs with colours sampled from this palette** — that is what
+  the bolt set and the weapon set are. A palette `Translation` only works on
+  palette indices, so a sprite that needs one has to be 8-bit indexed with this
+  exact palette embedded; nothing we ship needs that yet.
 - 176–247 belong to the energy effects that already depend on them. Non-energy art
   does not draw into them. A new *energy* effect may use 208–223 (fire) or
   224–231 (spark) — the muzzle flash does, in borrowed form — but not 176–191:

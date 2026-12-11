@@ -8,10 +8,9 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: asset-plan chunk 2 (weapon sprite set) in the art chat
+Next action: start asset-plan chunk 4 (enemy #1, single rotation) in the art chat
 Blocked on: nothing
-Last session: 2026-12-11, implementation chat, wired the authored bolt and
-              explosion art; chunk 3 done
+Last session: 2026-12-11, art chat, shipped the weapon sprite set; chunk 2 done
 
 ---
 

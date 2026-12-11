@@ -8,9 +8,10 @@ in the PK3 and seen working in game.
 one above it is ticked. The temptation is to start three art tasks at once and
 finish none.
 
-**Current state:** the mod ships **5 sprites of its own** (`BATT` A–E, the battery
-gauge) and **its own 256-colour `PLAYPAL`** (chunk 1). Every other visual, sound
-and font comes from the IWAD or the engine.
+**Current state:** the mod ships **its own 256-colour `PLAYPAL`** (chunk 1), **its
+own bolt and explosion sets** (chunk 3) and **its own weapon sprite set** (chunk
+2), plus the five `BATT` gauge frames. Every other visual, sound and font comes
+from the IWAD or the engine.
 
 ---
 
@@ -34,7 +35,7 @@ not need replacing for a licence reason, only where they are visibly Doom.
 
 | # | Asset | Borrowed from | Used by | Chunk |
 |---|---|---|---|---|
-| 1 | Pistol sprite set `PISG` | Doom | our weapon, 33 frames | **2** |
+| 1 | Pistol sprite set `PISG` **(ours since chunk 2)** | — | our weapon | **2** |
 | 2 | Bolt projectile `PLSS` | Doom | `FastPlasmaBall`, `RedPlasmaBall` | **3** |
 | 3 | Plasma explosion `PLSE` | Doom | bolt/heavy impacts, shield bloom | **3** |
 | 4 | Zombieman `POSS` set | Doom | `PlasmaZombie`, 18 frames | **4** |
@@ -84,18 +85,27 @@ Decided and shipped: our art lives in a `PLAYPAL` we author (roadmap decision 5)
   is really being loaded; `test.ps1` starts MAP01 clean with it; MAP01 renders in
   our colours.
 
-### 2. Weapon sprite set — M
+### 2. Weapon sprite set — M **done**
 Our own weapon in place of `PISG`: idle, fire, recoil, plus the shield-ready
 pose if the shield is visible.
 
-- **Deliverable:** `PISG` A–C (plus the `PISF A` flash) in our art style, same
-  canvas size and offsets as the originals so the weapon sits correctly. Files
-  go to `mod/sprites/PISG[A-C]0.png` and `mod/sprites/PISFA0.png`.
-- **Measured from `Doom2.wad` (2026-12-10):** the frames our states actually
-  reference are A, B and C, plus the flash that `A_GunFlash` inherits from
-  `Pistol`; `PISGD0` exists in the IWAD but nothing here uses it. Canvas and
-  patch offset per frame — the offset is also the `grAb` value, written by
-  `tools/set_sprite_offsets.py`:
+- **Delivered:** `PISGA0`, `PISGB0`, `PISGC0` and the inherited flash `PISFA0`, at
+  the IWAD's canvases and offsets, into `mod/sprites/`.
+- **How it is made:** `tools/make_pistol_sprites.py` draws one parametric model
+  at the three poses and writes the four PNGs with `grAb` offsets. The hand and
+  forearm are the same model at three scales, so the frames stay consistent.
+  Re-run it after any change; `--preview` writes 4x swatches to `dist/`.
+- **The design:** a chunky powered pistol for the facility operator — dark slide
+  with a lit top plane, light barrel, amber energy cell, dark leather glove, steel
+  cuff and sleeve. No bare skin, so it is not Doom's hand.
+- **Palette:** steel 80–111 for the weapon, ochre umber 48–79 for glove and
+  grip, darks 0–15 for outlines; the flash uses fire 208–223 and spark 224–231,
+  never the red cue 176–191. Colours are sampled from `mod/PLAYPAL`, so the gun
+  belongs to the same palette as the world.
+- **Measured from `Doom2.wad`:** the frames our states reference are A, B and C,
+  plus the flash `A_GunFlash` inherits from `Pistol`; `PISGD0` exists in the IWAD
+  but nothing here uses it. Canvas and patch offset per frame — the offset is the
+  `grAb` value:
 
   | Frame | Canvas | Offset (x, y) | Used for |
   |---|---|---|---|
@@ -104,12 +114,12 @@ pose if the shield is visible.
   | `PISGC0` | 66×81 | −119, −87 | recoil |
   | `PISFA0` | 41×38 | −140, −66 | muzzle flash (inherited) |
 
-- **Palette:** the borrowed art is ~59% ochre umber (the hands, 48–79), ~24%
-  darks (0–15) and ~13% steel (80–111). Draw in those ranges. 176–247 are the
-  reserved energy ramps: the flash is energy and may use 208–223 (fire) and
-  224–231 (spark), but not 176–191 — to the player red already means "incoming
-  bolt", and a red muzzle flash would dilute the cue.
-- **Done when:** the pistol never appears in play.
+- **Done when:** the pistol never appears in play. Confirmed in game: MAP01 shows
+  the new weapon idle, firing (flash and bolt together) and recoiling; no `PISG`
+  frame from the IWAD is on screen.
+- **Known limitation, for a later polish pass:** the art is drawn from code, so it
+  is flat and blocky next to hand-drawn Aseprite work. The generator is the place
+  to improve it — the model is the source, not the PNGs.
 
 ### 3. Bolt and explosion — S **done**
 The two plasma visuals, from art by the project owner.
@@ -236,7 +246,7 @@ instead of memory.
 ## Progress
 
 - [x] 1. Palette decision
-- [ ] 2. Weapon sprite set
+- [x] 2. Weapon sprite set
 - [x] 3. Bolt and explosion
 - [ ] 4. Enemy #1 (single rotation)
 - [ ] 5. Pickups used by the slice
