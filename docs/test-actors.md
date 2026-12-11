@@ -23,7 +23,7 @@ everywhere.
 |---|---|---|
 | Fire rate | **19 tics** per bolt | the same cycle as the pistol's `Fire` state (`A 4` + `B 6` + `C 4` + `B 5`) |
 | Ammo | ordinary `FastPlasmaBall` only | heavy shots would muddy a parry or absorb test |
-| Behaviour | fires **continuously** once it sees the player | its `Missile` and `ZombieHeavyShot` states are the parent's frames, but `Loop` instead of `Goto See`: it never breaks off to chase |
+| Behaviour | fires **continuously** once it sees the player | its `Missile` and `ZombieHeavyShot` states are the parent's frames, but they `Goto Missile` instead of `Goto See`: it never breaks off to chase, and it keeps cycling rather than looping one state |
 | Cadence | 26 tics per bolt (about one a second) | the real zombieman's own `Missile` timing (`E 10` + `F 8` + `E 8`), not a test-only rate |
 | Explosive bolts | every 5th, as in the game | it inherits the real charge counter and the same every-fifth rule |
 
@@ -50,6 +50,12 @@ them costs nothing.
 **Changing the editor number means re-placing.** A thing already in a map stores
 its type; changing `mapinfo.txt` does not update things already placed. Either
 re-place them, or edit the existing thing's type field.
+
+### The heavy-shot loop, and why it mattered
+
+`ZombieHeavyShot` first ended in `Loop;`, which returns to the nearest label -
+itself - so after one explosive bolt the zombie fired nothing else. `tools/check_states.py`
+now prints what every `Loop` returns to; run it after any state change.
 
 ### Known limits
 
