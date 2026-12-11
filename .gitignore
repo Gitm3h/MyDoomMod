@@ -12,3 +12,6 @@ __pycache__/
 
 # intermediate per-layer exports (regenerate with tools/battery/export-user.lua)
 tools/battery/user-frames/
+
+# The document-tool's plugin folder: tooling, not project content
+dsh-plugins/
