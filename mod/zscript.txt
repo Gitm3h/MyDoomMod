@@ -378,7 +378,9 @@ class TestZombie : PlasmaZombie
 		POSS F 8 A_CustomMissile("HeavyPlasmaBall", 32, 8, 0);
 		POSS F 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		POSS E 8;
-		Loop;
+		// Back to the normal cycle. Loop here would return to this same label -
+		// the nearest one - and the zombie would fire explosive bolts forever.
+		Goto Missile;
 	}
 }
 

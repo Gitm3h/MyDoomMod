@@ -242,6 +242,10 @@ Two former entries here were not bugs and have moved to where they belong:
     never again: the colour cue stopped updating, and absorb, parry and the shield
     scan all stopped running while the shield was held. Everything that must tick
     every frame belongs under the label `Loop` actually returns to.
+    `tools/check_states.py` prints what each `Loop` will return to - read it after
+    adding or moving any state. This bit twice: the shield's tick, and the test
+    zombie's `ZombieHeavyShot`, which returned to itself and fired explosive bolts
+    forever.
 16. `BlockThingsIterator` from a weapon state returns nothing useful; use
     `ThinkerIterator` plus explicit distance tests. Never `Destroy()` or `Spawn()`
     inside a `ThinkerIterator` loop — collect first, then act.
