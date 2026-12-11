@@ -218,13 +218,13 @@ class HeavyPlasmaBall : FastPlasmaBall
 		// whatever it hit - wall, monster or player - because this is the
 		// projectile's own death sequence. The additive style is switched on only
 		// here so the bolt in flight still looks like a normal plasma ball.
-		PLSE A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); A_Explode(64, 112); }
-		PLSE A 4 Bright { A_SetScale(0.7);  alpha = 0.85; }
-		PLSE B 4 Bright { A_SetScale(1.2);  alpha = 0.65; }
-		PLSE C 4 Bright { A_SetScale(1.9);  alpha = 0.40; }
-		PLSE D 4 Bright { A_SetScale(2.7);  alpha = 0.18; }
-		PLSE E 4 Bright { A_SetScale(3.4);  alpha = 0.05; }
-		PLSE F 4 Bright { A_SetScale(4.0);  alpha = 0.02; }
+		PLSO A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); A_Explode(64, 112); }
+		PLSO A 4 Bright { A_SetScale(0.7);  alpha = 0.85; }
+		PLSO B 4 Bright { A_SetScale(1.2);  alpha = 0.65; }
+		PLSO C 4 Bright { A_SetScale(1.9);  alpha = 0.40; }
+		PLSO D 4 Bright { A_SetScale(2.7);  alpha = 0.18; }
+		PLSO E 4 Bright { A_SetScale(3.4);  alpha = 0.05; }
+		PLSO F 4 Bright { A_SetScale(4.0);  alpha = 0.02; }
 		Stop;
 	}
 }
@@ -242,18 +242,17 @@ class PlasmaBloom : Actor
 		+NOINTERACTION
 		+NOGRAVITY
 		RenderStyle "Add";
-		// Same palette translation as HeavyPlasmaBall, so a burst on the shield
-		// is the same fire-orange as one that hits a wall or a monster. Without
-		// it this actor draws the vanilla blue plasma explosion.
+		// Uses the orange explosion set (PLSO), the same one an explosive bolt's
+		// impact uses, so a burst on the shield reads as the same event.
 	}
 	States
 	{
 	Spawn:
-		PLSE A 4 Bright { A_SetScale(0.7); alpha = 0.85; }
-		PLSE B 4 Bright { A_SetScale(1.2); alpha = 0.65; }
-		PLSE C 4 Bright { A_SetScale(1.9); alpha = 0.40; }
-		PLSE D 4 Bright { A_SetScale(2.7); alpha = 0.18; }
-		PLSE E 4 Bright { A_SetScale(3.4); alpha = 0.05; }
+		PLSO A 4 Bright { A_SetScale(0.7); alpha = 0.85; }
+		PLSO B 4 Bright { A_SetScale(1.2); alpha = 0.65; }
+		PLSO C 4 Bright { A_SetScale(1.9); alpha = 0.40; }
+		PLSO D 4 Bright { A_SetScale(2.7); alpha = 0.18; }
+		PLSO E 4 Bright { A_SetScale(3.4); alpha = 0.05; }
 		Stop;
 	}
 }
