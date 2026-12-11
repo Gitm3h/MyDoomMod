@@ -111,12 +111,19 @@ pose if the shield is visible.
   bolt", and a red muzzle flash would dilute the cue.
 - **Done when:** the pistol never appears in play.
 
-### 3. Bolt and explosion — S
-The two plasma visuals.
+### 3. Bolt and explosion — S **done**
+The two plasma visuals, from art by the project owner.
 
-- **Deliverable:** `PLSS` A–B (bolt, blue in flight), `PLSE` A–E (explosion,
-  expanding). The red variant is a palette translation of the same art.
-- **Done when:** bolts and impacts are ours in both colours.
+- **Delivered:** six-frame bolt and six-frame explosion, plus three derived sets
+  (`PLSR` red, `PLSH` orange, `PLSO` orange explosion), all PNG in `mod/sprites`.
+- **How they are made:** `tools/make_bolt_sprites.py` reads the Aseprite exports
+  and writes all five sets, deriving the colour variants by rotating hue and
+  writing offsets as valid `grAb` chunks. Re-run it whenever the art changes.
+- **Offsets** (hand-tuned against the pistol, recorded in that tool): bolt sets
+  `(8,11)`, explosion sets `(19,20)`.
+- **Why derived sets rather than translations:** the art is true-colour, so
+  palette translations do nothing to it. Each colour is its own sprite set.
+- **Done when:** bolts and impacts are ours in both colours. Confirmed in game.
 
 ### 4. Enemy #1 — L
 The plasma zombieman, our art.
@@ -230,7 +237,7 @@ instead of memory.
 
 - [x] 1. Palette decision
 - [ ] 2. Weapon sprite set
-- [ ] 3. Bolt and explosion
+- [x] 3. Bolt and explosion
 - [ ] 4. Enemy #1 (single rotation)
 - [ ] 5. Pickups used by the slice
 - [ ] 6. Core sound set

@@ -9,10 +9,10 @@ close of a session, read at the opener of every session, by all three chats.
 Holder: none
 In flight: nothing
            to the most recent label, so ShieldTick and ShieldCue ran once per raise) (30 parries launched, 0 cancelled, 3 absorbs all outside a tap window). Window length made no difference on replay (24 vs 40 tics identical), so 24 was kept.
-Next action: art chat wires graphics/PLSS*.png and PLSE*.png into mod/sprites, then ticks asset chunk 3
+Next action: asset-plan chunk 2 (weapon sprite set) in the art chat
 Blocked on: nothing
-Last session: 2026-12-10, implementation chat, cleared the known-issue gate
-             (demoted two recorded decisions out of Known issues)
+Last session: 2026-12-11, implementation chat, wired the authored bolt and explosion art
+             and derived the colour sets; chunk 3 is done
 
 ---
 
