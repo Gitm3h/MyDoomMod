@@ -15,9 +15,9 @@ SPR = os.path.join(ROOT, "mod", "sprites")
 # left, top per sprite prefix. Centre of a 13x13 bolt is (6,6); for the 39x41
 # explosion it is (19,20).
 OFFSETS = {
-    "PLSS": (14, 16),   # 8 px left of centre, 10 px up
-    "PLSR": (14, 16),
-    "PLSH": (14, 16),
+    "PLSS": (10, 11),   # tuned by eye: 4 px right, 5 px down from (14,16)
+    "PLSR": (10, 11),
+    "PLSH": (10, 11),
     "PLSE": (19, 20),   # back to centred until the explosions are tuned separately
 }
 
