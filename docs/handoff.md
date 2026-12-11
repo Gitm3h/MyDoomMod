@@ -8,31 +8,41 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-           to the most recent label, so ShieldTick and ShieldCue ran once per raise) (30 parries launched, 0 cancelled, 3 absorbs all outside a tap window). Window length made no difference on replay (24 vs 40 tics identical), so 24 was kept.
 Next action: asset-plan chunk 2 (weapon sprite set) in the art chat
 Blocked on: nothing
-Last session: 2026-12-11, implementation chat, wired the authored bolt and explosion art
-             and derived the colour sets; chunk 3 is done
+Last session: 2026-12-11, implementation chat, wired the authored bolt and
+              explosion art; chunk 3 done
 
 ---
 
 ## Rules
 
-1. **One holder.** Any chat may take the baton while `Holder:` is `none`. Once it
-   is taken, only that chat works.
-2. **Give it back.** On closing, set `Holder: none` and `In flight: nothing - fixed the real cause of the shield's dead per-tic work (Loop returns
-           to the most recent label, so ShieldTick and ShieldCue ran once per raise) (30 parries launched, 0 cancelled, 3 absorbs all outside a tap window). Window length made no difference on replay (24 vs 40 tics identical), so 24 was kept.`, or
-   leave the baton with the work that is still open. Never leave it with a chat
-   you have left.
-3. **`Next action` is one imperative line.** The next session starts there, not
+1. **One holder.** Any chat may take the baton while `Holder` is empty. Once it is
+   taken, only that chat works.
+2. **Give it back.** On closing, empty `Holder` and set `In flight` to the single
+   word `nothing` — unless the work is still open, in which case both keep naming
+   the chat and the work that own them. Never leave the baton with a chat you
+   have left.
+3. **`In flight` is one line.** Either the work, or the single word `nothing`.
+   Notes, measurements and reasons belong in the commit message or in
+   `feature-status.md`. A multi-line value is what broke this file once already.
+4. **`Next action` is one imperative line.** The next session starts there, not
    from memory of a previous chat.
-4. **Checked, not trusted.** `tools\status.ps1 -Chat <name>` fails when this file
-   contradicts itself, or when a chat works while another holds it.
+5. **Checked, not trusted.** `tools\status.ps1 -Chat <name>` fails when this file
+   contradicts itself, or when a chat works while another holds the baton.
+6. **Edit the five fields; do not find-and-replace this file.** A global replace
+   of `none` once rewrote rule 2 and told the next session to *take* the baton
+   when it should have released it. The gate now tolerates prose after the word
+   `nothing`, but it cannot notice that a rule has been rewritten.
 
 ## Why this file exists
 
 Two sessions cannot remember each other, and neither can a person bouncing
 between them. The repository is the only memory. On 2026-12-10 the palette chunk
 shipped in the art chat while the planning chat was still about to recommend it,
-and only reading `git log` caught it. That is the failure this file prevents: not
-by discipline, but by making the state impossible to forget to read.
+and only reading `git log` caught it.
+
+That was without a baton. With one, a second failure showed up instead: art work
+ran for a day with this file claiming `Holder: none`, so the gate saw an idle
+project and passed. The file protects the process only if a session takes the
+baton before it starts work — the gate can enforce the rule, not the habit.

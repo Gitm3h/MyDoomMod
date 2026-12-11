@@ -142,12 +142,16 @@ $warns = New-Object System.Collections.ArrayList
 function Fail($t) { [void]$fails.Add($t) }
 function Warn($t) { [void]$warns.Add($t) }
 
-# Uncommitted knowledge is knowledge about to be lost.
+# Uncommitted knowledge is knowledge about to be lost. Every path counts: art
+# sources live in graphics/, and drafts have turned up at the repo root. An
+# earlier version of this gate watched only docs/ and mod/, so the most expensive
+# work in the project was the one thing it could not see.
 Push-Location $root
 try {
-    $dirty = @(& $git status --porcelain -- docs mod 2>$null | Where-Object { $_ })
+    $dirty = @(& $git status --porcelain -- . 2>$null | Where-Object { $_ })
     if ($dirty.Count -gt 0) {
-        Fail "$($dirty.Count) uncommitted change(s) under docs/ or mod/ - commit before working"
+        $sample = ($dirty | Select-Object -First 3) -join '; '
+        Fail "$($dirty.Count) uncommitted path(s) - commit before working: $sample"
     }
 } finally { Pop-Location }
 
@@ -175,7 +179,13 @@ if (-not (Test-Path $handoffPath)) {
     $hm = $h | Select-String -Pattern '^In flight:\s*(.+)$' | Select-Object -First 1
     if ($hm) { $inFlight = $hm.Matches[0].Groups[1].Value.Trim() }
 
-    $flying = [bool]($inFlight -and ($inFlight -notmatch '^(nothing|none|-)\s*$'))
+    # `In flight` counts as empty when it is the word nothing/none, or begins
+    # with a dash, even if prose follows. Sessions write "nothing - did X" and an
+    # earlier exact-match version read that as live work and blocked two chats.
+    $empty = (-not $inFlight) -or
+             ($inFlight -match '^(nothing|none)\b') -or
+             ($inFlight -match '^[\-\u2013\u2014]')
+    $flying = -not $empty
 
     if ($holder -and ($holder -notin @('none', 'planning', 'implementation', 'art'))) {
         Warn "handoff Holder: '$holder' is not one of planning|implementation|art"

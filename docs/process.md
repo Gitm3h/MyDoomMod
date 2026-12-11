@@ -65,7 +65,7 @@ The gate fails (exit 1) on four things and reports a fifth without failing:
 
 | Fails when | Why it matters |
 |---|---|
-| `docs/` or `mod/` has uncommitted changes | knowledge in the tree is knowledge about to be lost |
+| any uncommitted path in the repo | knowledge in the tree is knowledge about to be lost |
 | more than 3 known issues are open *(enforced in the implementation chat only; reported elsewhere)* | the work-in-progress limit above |
 | the chunk in flight is not the next unticked one | "no chunk starts before the one above it is ticked" |
 | a chat works while another holds the baton | two investigations interleaved, the failure in this project's history |
