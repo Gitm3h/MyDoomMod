@@ -3,7 +3,7 @@
 Living record of what works, what does not, and what the engine refuses to do.
 Update this whenever a feature lands or an issue is found or fixed.
 
-Last updated after the shield-art decision (roadmap decision 6, asset-plan 16).
+Last updated after installing the owner's weapon drawing (asset-plan chunk 2).
 
 ---
 
@@ -149,19 +149,23 @@ the backblast.
   normal. `PlasmaBloom` carries the same orange translation.
 
 ### Weapon sprite set (asset-plan chunk 2)
-- `PISG A–C` and the inherited muzzle flash `PISF A` are ours now, at the IWAD's
-  canvases and offsets — 57×62 at (−126,−106), 79×82 at (−104,−86), 66×81 at
-  (−119,−87), flash 41×38 at (−140,−66) — so the weapon sits exactly where the
-  pistol sat.
-- Drawn by `tools/make_pistol_sprites.py`: one parametric model in three poses
-  (idle, fire with the arm pulled back toward the camera, recoil), written as
-  RGBA PNGs with valid `grAb` chunks, colours sampled from `mod/PLAYPAL` (steel
-  80–111, glove and grip 48–79, darks 0–15; the flash uses fire 208–223 and spark
-  224–231, never the red cue).
-- Verified in game on MAP01: idle, firing — the flash and a bolt in flight seen
-  together — and the recoil frames all render, and no IWAD `PISG` frame appears.
-- First pass: code-drawn art is blockier than hand-drawn work. Any improvement
-  belongs in the generator, not in the PNGs.
+- `PISG A–C` and the flash `PISF A` are the **owner's art**: `graphics/gun.png`, a
+  single 155×135 drawing installed as three frames by
+  `tools/install_gun_sprite.py`. All three frames are that one image; the fire
+  frame is lifted 3 px and the recoil frame 1 px by `grAb` only, so firing has a
+  kick without extra drawings.
+- Placement: the bottom of the drawing sits on the status bar (y=168 of 320×200)
+  and it is centred horizontally — offsets −82,−33 / −82,−36 / −82,−34. The flash
+  is re-anchored so its centre sits on the drawing's muzzle at screen (203, 91):
+  aligned by construction, though not yet caught firing on camera.
+- Verified in game on MAP01: the owner's weapon renders in place of the pistol.
+- **Truecolour, not palette art.** The drawing carries hundreds of colours that
+  are not in `PLAYPAL`, so it does not follow roadmap decision 5's "paletted art"
+  rule. It draws correctly because GZDoom handles truecolour sprites; recording
+  the tension here, and resolving it — accept as is, or palette-reduce the
+  drawing — is the owner's call.
+- The earlier code-drawn set and its generator are gone; `graphics/gun.png` is
+  the source of truth now.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB
@@ -326,8 +330,9 @@ own events.
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
 | `mod/PLAYPAL` | Our 256-colour palette, 768 bytes at the PK3 root (chunk 1). |
 | `mod/sprites/PISG[A-C]0.png`, `PISFA0.png` | Our weapon and its muzzle flash (chunk 2). |
+| `graphics/gun.png` | The owner's weapon drawing; the source the frames come from. |
 | `tools/palette/make-playpal.py` | Generates and validates `mod/PLAYPAL`. |
-| `tools/make_pistol_sprites.py` | Draws the weapon set from one parametric model. |
+| `tools/install_gun_sprite.py` | Installs `graphics/gun.png` as the PISG frames. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

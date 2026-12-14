@@ -10,8 +10,8 @@ Holder: none
 In flight: nothing
 Next action: owner draws the shield (asset-plan 16); implementation chat then wires it
 Blocked on: nothing
-Last session: 2026-12-11, art chat, recorded decision 6 (shield is its own sprite)
-              and its art contract; sprite drawing moves to the owner
+Last session: 2026-12-14, art chat, installed graphics/gun.png as the weapon frames
+              (one drawing, 3px kick); flash re-anchored to the new muzzle
 
 ---
 

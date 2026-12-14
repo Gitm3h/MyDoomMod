@@ -90,37 +90,36 @@ Decided and shipped: our art lives in a `PLAYPAL` we author (roadmap decision 5)
 Our own weapon in place of `PISG`: idle, fire, recoil, plus the shield-ready
 pose if the shield is visible.
 
-- **Delivered:** `PISGA0`, `PISGB0`, `PISGC0` and the inherited flash `PISFA0`, at
-  the IWAD's canvases and offsets, into `mod/sprites/`.
-- **How it is made:** `tools/make_pistol_sprites.py` draws one parametric model
-  at the three poses and writes the four PNGs with `grAb` offsets. The hand and
-  forearm are the same model at three scales, so the frames stay consistent.
-  Re-run it after any change; `--preview` writes 4x swatches to `dist/`.
-- **The design:** a chunky powered pistol for the facility operator — dark slide
-  with a lit top plane, light barrel, amber energy cell, dark leather glove, steel
-  cuff and sleeve. No bare skin, so it is not Doom's hand.
-- **Palette:** steel 80–111 for the weapon, ochre umber 48–79 for glove and
-  grip, darks 0–15 for outlines; the flash uses fire 208–223 and spark 224–231,
-  never the red cue 176–191. Colours are sampled from `mod/PLAYPAL`, so the gun
-  belongs to the same palette as the world.
-- **Measured from `Doom2.wad`:** the frames our states reference are A, B and C,
-  plus the flash `A_GunFlash` inherits from `Pistol`; `PISGD0` exists in the IWAD
-  but nothing here uses it. Canvas and patch offset per frame — the offset is the
-  `grAb` value:
+- **Delivered:** `PISGA0`, `PISGB0`, `PISGC0` and the flash `PISFA0`, into
+  `mod/sprites/`. The weapon art is the **owner's drawing**, `graphics/gun.png`
+  (155×135 RGBA): one image, three frames.
+- **How it is made:** `tools/install_gun_sprite.py` copies that one drawing into
+  the three frames and writes their `grAb` offsets. Placement rule: the bottom of
+  the drawing sits on the status bar (y=168 of 320×200) and it is centred
+  horizontally. Because there is only one drawing, the fire frame is the idle
+  frame lifted **3 px** and the recoil frame **1 px** — a kick, not extra art.
+  `--kick 0` makes it fully static; `--muzzle x,y` re-anchors the flash. Re-run
+  the tool after replacing `graphics/gun.png`.
+- **Palette:** the drawing is **truecolour** (a painting, not palette art). It
+  renders as drawn, so it does not follow decision 5's paletted rule; that
+  tension is recorded in `feature-status.md` and is the owner's call.
+- **Current frames and offsets** (the offset is the `grAb` value; screen placement
+  is `image pixel − grAb`):
 
   | Frame | Canvas | Offset (x, y) | Used for |
   |---|---|---|---|
-  | `PISGA0` | 57×62 | −126, −106 | ready, raise, lower, shield up |
-  | `PISGB0` | 79×82 | −104, −86 | fire, refire |
-  | `PISGC0` | 66×81 | −119, −87 | recoil |
-  | `PISFA0` | 41×38 | −140, −66 | muzzle flash (inherited) |
+  | `PISGA0` | 155×135 | −82, −33 | ready, raise, lower, shield up |
+  | `PISGB0` | 155×135 | −82, −36 | fire, refire (3 px lift) |
+  | `PISGC0` | 155×135 | −82, −34 | recoil (1 px lift) |
+  | `PISFA0` | 41×38 | −183, −72 | muzzle flash, centred on the new muzzle |
 
-- **Done when:** the pistol never appears in play. Confirmed in game: MAP01 shows
-  the new weapon idle, firing (flash and bolt together) and recoiling; no `PISG`
-  frame from the IWAD is on screen.
-- **Known limitation, for a later polish pass:** the art is drawn from code, so it
-  is flat and blocky next to hand-drawn Aseprite work. The generator is the place
-  to improve it — the model is the source, not the PNGs.
+  The IWAD's 57×62 / 79×82 / 66×81 geometry was the old contract and no longer
+  applies.
+- **Done when:** the pistol never appears in play. Confirmed: MAP01 shows the
+  owner's weapon, and no IWAD `PISG` frame is on screen.
+- **Known limitation:** one drawing means no separate fire or recoil art. If the
+  firing frames should differ, that needs more drawings (or a per-frame crop of
+  the same one).
 
 ### 3. Bolt and explosion — S **done**
 The two plasma visuals, from art by the project owner.
