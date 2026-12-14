@@ -8,10 +8,10 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner draws the shield (asset-plan 16); implementation chat then wires it
+Next action: owner draws the weapon (asset-plan 2) and the shield (16); art chat keeps the contracts
 Blocked on: nothing
-Last session: 2026-12-14, art chat, installed graphics/gun.png as the weapon frames
-              (one drawing, 3px kick); flash re-anchored to the new muzzle
+Last session: 2026-12-14, art chat, reverted the weapon to the IWAD pistol; chunk 2
+              open again, owner draws it
 
 ---
 

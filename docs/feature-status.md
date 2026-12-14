@@ -3,7 +3,7 @@
 Living record of what works, what does not, and what the engine refuses to do.
 Update this whenever a feature lands or an issue is found or fixed.
 
-Last updated after installing the owner's weapon drawing (asset-plan chunk 2).
+Last updated after reverting the weapon to the IWAD pistol (chunk 2 open again).
 
 ---
 
@@ -148,24 +148,15 @@ the backblast.
 - Additive render style switched on only at the burst, so bolts in flight look
   normal. `PlasmaBloom` carries the same orange translation.
 
-### Weapon sprite set (asset-plan chunk 2)
-- `PISG A–C` and the flash `PISF A` are the **owner's art**: `graphics/gun.png`, a
-  single 155×135 drawing installed as three frames by
-  `tools/install_gun_sprite.py`. All three frames are that one image; the fire
-  frame is lifted 3 px and the recoil frame 1 px by `grAb` only, so firing has a
-  kick without extra drawings.
-- Placement: the bottom of the drawing sits on the status bar (y=168 of 320×200)
-  and it is centred horizontally — offsets −82,−33 / −82,−36 / −82,−34. The flash
-  is re-anchored so its centre sits on the drawing's muzzle at screen (203, 91):
-  aligned by construction, though not yet caught firing on camera.
-- Verified in game on MAP01: the owner's weapon renders in place of the pistol.
-- **Truecolour, not palette art.** The drawing carries hundreds of colours that
-  are not in `PLAYPAL`, so it does not follow roadmap decision 5's "paletted art"
-  rule. It draws correctly because GZDoom handles truecolour sprites; recording
-  the tension here, and resolving it — accept as is, or palette-reduce the
-  drawing — is the owner's call.
-- The earlier code-drawn set and its generator are gone; `graphics/gun.png` is
-  the source of truth now.
+### Weapon sprite set (asset-plan chunk 2) — reverted 2026-12-14
+- **The mod uses Doom's pistol again.** `mod/sprites/` carries no `PISG`/`PISF`,
+  so the IWAD frames draw, recoloured by our `PLAYPAL` like every borrowed visual.
+- Two attempts were rejected and taken out of the build: the code-drawn set and
+  the owner's `graphics/gun.png` installed as an interim. `graphics/gun.png` is
+  kept in the repo but is unused; `tools/install_gun_sprite.py` stays as the
+  bridge for whatever drawing comes next.
+- Chunk 2 is open again; the owner draws the weapon and iterates. The frame
+  geometry contract is in `asset-plan.md`.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB
@@ -329,10 +320,9 @@ own events.
 | `mod/mapinfo.txt` | Player class. |
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
 | `mod/PLAYPAL` | Our 256-colour palette, 768 bytes at the PK3 root (chunk 1). |
-| `mod/sprites/PISG[A-C]0.png`, `PISFA0.png` | Our weapon and its muzzle flash (chunk 2). |
-| `graphics/gun.png` | The owner's weapon drawing; the source the frames come from. |
+| `graphics/gun.png` | Rejected weapon drawing; kept, not in the build. |
 | `tools/palette/make-playpal.py` | Generates and validates `mod/PLAYPAL`. |
-| `tools/install_gun_sprite.py` | Installs `graphics/gun.png` as the PISG frames. |
+| `tools/install_gun_sprite.py` | Installs a weapon PNG as the `PISG` frames when there is one. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

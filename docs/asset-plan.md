@@ -9,9 +9,10 @@ one above it is ticked. The temptation is to start three art tasks at once and
 finish none.
 
 **Current state:** the mod ships **its own 256-colour `PLAYPAL`** (chunk 1), **its
-own bolt and explosion sets** (chunk 3) and **its own weapon sprite set** (chunk
-2), plus the five `BATT` gauge frames. Every other visual, sound and font comes
-from the IWAD or the engine.
+own bolt and explosion sets** (chunk 3), plus the five `BATT` gauge frames. The
+weapon is Doom's pistol again while the owner draws ours (chunk 2 reverted
+2026-12-14). Every other visual, sound and font comes from the IWAD or the
+engine.
 
 ---
 
@@ -35,7 +36,7 @@ not need replacing for a licence reason, only where they are visibly Doom.
 
 | # | Asset | Borrowed from | Used by | Chunk |
 |---|---|---|---|---|
-| 1 | Pistol sprite set `PISG` **(ours since chunk 2)** | — | our weapon | **2** |
+| 1 | Pistol sprite set `PISG` *(back in use from 2026-12-14)* | Doom | our weapon | **2** |
 | 2 | Bolt projectile `PLSS` | Doom | `FastPlasmaBall`, `RedPlasmaBall` | **3** |
 | 3 | Plasma explosion `PLSE` | Doom | bolt/heavy impacts, shield bloom | **3** |
 | 4 | Zombieman `POSS` set | Doom | `PlasmaZombie`, 18 frames | **4** |
@@ -86,40 +87,35 @@ Decided and shipped: our art lives in a `PLAYPAL` we author (roadmap decision 5)
   is really being loaded; `test.ps1` starts MAP01 clean with it; MAP01 renders in
   our colours.
 
-### 2. Weapon sprite set — M **done**
-Our own weapon in place of `PISG`: idle, fire, recoil, plus the shield-ready
-pose if the shield is visible.
+### 2. Weapon sprite set — M *(open again: reverted 2026-12-14, the owner draws it)*
+Our own weapon in place of `PISG`. Two attempts were rejected and removed, and
+the IWAD pistol is back while the owner draws the sprite and iterates on it.
 
-- **Delivered:** `PISGA0`, `PISGB0`, `PISGC0` and the flash `PISFA0`, into
-  `mod/sprites/`. The weapon art is the **owner's drawing**, `graphics/gun.png`
-  (155×135 RGBA): one image, three frames.
-- **How it is made:** `tools/install_gun_sprite.py` copies that one drawing into
-  the three frames and writes their `grAb` offsets. Placement rule: the bottom of
-  the drawing sits on the status bar (y=168 of 320×200) and it is centred
-  horizontally. Because there is only one drawing, the fire frame is the idle
-  frame lifted **3 px** and the recoil frame **1 px** — a kick, not extra art.
-  `--kick 0` makes it fully static; `--muzzle x,y` re-anchors the flash. Re-run
-  the tool after replacing `graphics/gun.png`.
-- **Palette:** the drawing is **truecolour** (a painting, not palette art). It
-  renders as drawn, so it does not follow decision 5's paletted rule; that
-  tension is recorded in `feature-status.md` and is the owner's call.
-- **Current frames and offsets** (the offset is the `grAb` value; screen placement
-  is `image pixel − grAb`):
+- **Where it stands:** the code-drawn set (shipped 2026-12-11) and the owner's
+  `graphics/gun.png` installed as an interim (2026-12-14) are both out of the
+  build. `mod/sprites/` has no `PISG`/`PISF`, so Doom's pistol draws again,
+  recoloured by our `PLAYPAL` like every borrowed visual. The rejected drawing is
+  still at `graphics/gun.png`, unused; the installer tool stays.
+- **Contract** (unchanged, and the thing the owner draws against): the frames our
+  states use are A, B and C plus the flash `A_GunFlash` inherits from `Pistol`
+  (`PISGD0` exists in the IWAD but nothing here uses it). Canvas and offset per
+  frame — the offset is the `grAb` value:
 
   | Frame | Canvas | Offset (x, y) | Used for |
   |---|---|---|---|
-  | `PISGA0` | 155×135 | −82, −33 | ready, raise, lower, shield up |
-  | `PISGB0` | 155×135 | −82, −36 | fire, refire (3 px lift) |
-  | `PISGC0` | 155×135 | −82, −34 | recoil (1 px lift) |
-  | `PISFA0` | 41×38 | −183, −72 | muzzle flash, centred on the new muzzle |
+  | `PISGA0` | 57×62 | −126, −106 | ready, raise, lower, shield up |
+  | `PISGB0` | 79×82 | −104, −86 | fire, refire |
+  | `PISGC0` | 66×81 | −119, −87 | recoil |
+  | `PISFA0` | 41×38 | −140, −66 | muzzle flash (inherited) |
 
-  The IWAD's 57×62 / 79×82 / 66×81 geometry was the old contract and no longer
-  applies.
-- **Done when:** the pistol never appears in play. Confirmed: MAP01 shows the
-  owner's weapon, and no IWAD `PISG` frame is on screen.
-- **Known limitation:** one drawing means no separate fire or recoil art. If the
-  firing frames should differ, that needs more drawings (or a per-frame crop of
-  the same one).
+- **Bringing a drawing in:** `tools/install_gun_sprite.py` takes any RGBA
+  `graphics/gun.png` and writes the three frames with `grAb` offsets (it places
+  the drawing on the status bar, centred, and only offsets the fire/recoil
+  kicks). A drawing made at the original canvases can simply be dropped into
+  `mod/sprites/` and given offsets with `tools/fix_sprite_offsets.py`.
+- **Palette:** decision 5 expects paletted art. Truecolour drawings render, but
+  the choice is the owner's to make and record.
+- **Done when:** the pistol never appears in play, and the art is the owner's.
 
 ### 3. Bolt and explosion — S **done**
 The two plasma visuals, from art by the project owner.
@@ -270,7 +266,7 @@ instead of memory.
 ## Progress
 
 - [x] 1. Palette decision
-- [x] 2. Weapon sprite set
+- [ ] 2. Weapon sprite set
 - [x] 3. Bolt and explosion
 - [ ] 4. Enemy #1 (single rotation)
 - [ ] 5. Pickups used by the slice
