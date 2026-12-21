@@ -98,6 +98,22 @@ Last updated after reverting the weapon to the IWAD pistol (chunk 2 open again).
   enemies, costs the 4 charge. Delivered by the **engine's fire event**, not by
   polling: `ShieldHold` carries `A_WeaponReady`, and the `Fire` state diverts to
   `ShieldBlastFire` when the shield is up. Nothing reads buttons any more.
+- **Breaking and regeneration**: an explosive bolt (`HeavyPlasmaBall`) stopped by
+  the shield destroys it. This is caught in two places: the shield scan bursting
+  the bolt, and the damage gate blocking explosive damage. `BreakShield()` on
+  `PlasmaPlayer` drops the shield (`shieldHeld = false`, speed restored, parry
+  window closed, pending parry dropped), gives the `ShieldBrokenToken` inventory
+  marker and sets `shieldBrokenUntil = level.time + 105` — **3 seconds at 35
+  tics/second**. Once that time has passed the shield regenerates for **15
+  cells**, taken with `ScriptUtil.TakeInventory`; if fewer than 15 cells are held
+  it stays broken and tries again every tic until they are. While broken the
+  shield cannot be raised and absorption, parry, blast, rush, melee blocking and
+  the colour cue are all off; the damage gate blocks nothing. Weapon states test
+  the marker with `A_JumpIfInventory`, since a state expression cannot read a
+  player field. `ShieldBrokenTick()` runs the timer, called from `ShieldTick` and
+  from the battery-gauge overlay so it also ticks while firing. Status messages
+  use `A_Print` ("Shield destroyed" / "Shield regenerated (-15 cells)"). Cleared
+  at level start.
 
 ### Shield explosion rush (built)
 

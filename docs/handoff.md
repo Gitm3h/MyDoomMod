@@ -8,10 +8,10 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner draws the weapon (asset-plan 2) and the shield (16); art chat keeps the contracts
+Next action: owner tests shield break and regeneration; weapon (asset-plan 2) and shield (16) sprites still to draw
 Blocked on: nothing
-Last session: 2026-12-14, art chat, reverted the weapon to the IWAD pistol; chunk 2
-              open again, owner draws it
+Last session: 2026-12-21, implementation chat, shield breaks on an explosive bolt
+              and regenerates after 3 s for 15 cells
 
 ---
 
