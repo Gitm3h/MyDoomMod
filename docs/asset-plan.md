@@ -87,18 +87,21 @@ Decided and shipped: our art lives in a `PLAYPAL` we author (roadmap decision 5)
   is really being loaded; `test.ps1` starts MAP01 clean with it; MAP01 renders in
   our colours.
 
-### 2. Weapon sprite set — M *(open again: reverted 2026-12-14, the owner draws it)*
-Our own weapon in place of `PISG`. Two attempts were rejected and removed, and
-the IWAD pistol is back while the owner draws the sprite and iterates on it.
+### 2. Weapon sprite set — M *(open; 2026-12-22 high-res animation test in the build)*
+Our own weapon in place of `PISG`. Not final: chunk stays open.
 
-- **Where it stands:** the code-drawn set (shipped 2026-12-11) and the owner's
-  `graphics/gun.png` installed as an interim (2026-12-14) are both out of the
-  build. `mod/sprites/` has no `PISG`/`PISF`, so Doom's pistol draws again,
-  recoloured by our `PLAYPAL` like every borrowed visual. The rejected drawing is
-  still at `graphics/gun.png`, unused; the installer tool stays.
-- **Contract** (unchanged, and the thing the owner draws against): the frames our
-  states use are A, B and C plus the flash `A_GunFlash` inherits from `Pistol`
-  (`PISGD0` exists in the IWAD but nothing here uses it). Canvas and offset per
+- **Current in-build test:** the owner's three Aseprite sets
+  (`graphics/gun-0001.ase` ordinary shot, `gun-0002.ase` charged orange idle
+  loop, `gun-0003.ase` explosive shot) are wired as `PISG`/`PISC`/`PISE` A–H,
+  195×175, offset (-62,7), for an in-game look test. They are a high-resolution
+  repaint of the gun, not the original pixel art; see feature-status.md for
+  timing and limits. `tools/install_gun_animations.py` regenerates the frames.
+- **Earlier attempts (removed):** the code-drawn set (2026-12-11) and the
+  owner's `graphics/gun.png` interim (2026-12-14) were rejected and taken out;
+  `graphics/gun.png` and `tools/install_gun_sprite.py` remain as reference.
+- **Contract** (superseded by the three-set test above; retained for the record):
+  the earlier states used frames A, B and C plus the `A_GunFlash`-inherited
+  flash (`PISGD0` exists in the IWAD but nothing uses it). Canvas and offset per
   frame — the offset is the `grAb` value:
 
   | Frame | Canvas | Offset (x, y) | Used for |

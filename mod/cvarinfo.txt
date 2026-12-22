@@ -11,3 +11,6 @@ user int plp_parry = 0;
 user int plp_rush = 0;
 // Diagnostics. Off in play; `set plp_debug 1` turns the debug lines on.
 user int plp_debug = 0;
+// Internal: which frame of the gun's charged idle loop to show. Updated from
+// the level clock each tic; a cvar only because state jumps can read it.
+user int plp_gunframe = 0;

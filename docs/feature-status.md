@@ -164,15 +164,41 @@ the backblast.
 - Additive render style switched on only at the burst, so bolts in flight look
   normal. `PlasmaBloom` carries the same orange translation.
 
-### Weapon sprite set (asset-plan chunk 2) — reverted 2026-12-14
-- **The mod uses Doom's pistol again.** `mod/sprites/` carries no `PISG`/`PISF`,
-  so the IWAD frames draw, recoloured by our `PLAYPAL` like every borrowed visual.
-- Two attempts were rejected and taken out of the build: the code-drawn set and
-  the owner's `graphics/gun.png` installed as an interim. `graphics/gun.png` is
-  kept in the repo but is unused; `tools/install_gun_sprite.py` stays as the
-  bridge for whatever drawing comes next.
-- Chunk 2 is open again; the owner draws the weapon and iterates. The frame
-  geometry contract is in `asset-plan.md`.
+### Weapon sprite set (asset-plan chunk 2) — high-res animation test in the build (2026-12-22)
+For an in-game look test the owner's three Aseprite sets are installed. This is
+an experiment, not the final weapon: the art is a high-resolution repaint, not
+the original pixel art, and chunk 2 stays open.
+
+| Source (`graphics/`) | Frames | Sprite frames | Role |
+|---|---|---|---|
+| `gun-0001.ase` | 8 | `PISG` A–H | ordinary shot; frame A is also the ordinary idle still |
+| `gun-0002.ase` | 8 | `PISC` A–H | charged idle loop (orange) |
+| `gun-0003.ase` | 8 | `PISE` A–H | explosive shot |
+
+- **Install:** 24 PNGs, 195×175 each, `grAb` (-62, 7): bottom on the status-bar
+  top (y=168) and horizontally centred. Because the drawings fill the frame, the
+  gun is noticeably larger on screen than the old 155×135 drawing.
+- **Tool:** `tools/install_gun_animations.py` exports the three `graphics/*.ase`
+  files with Aseprite and writes the frames and offsets. Re-run it after editing
+  the sources.
+- **State wiring:** ordinary idle is the static `PISG A`. Charged idle is
+  `PISC` A–H selected by `UpdateGunIdleFrame()` via the `plp_gunframe` cvar
+  (`level.time / 3 % 8`); each frame is a 1-tic state that returns through
+  `Ready`, so `ShieldCue`/`ShieldTick` and the shield-input check still run
+  every tic. The charged loop is shown only in `Ready` — not while the shield
+  is held.
+- **Timing:** ordinary: `A 1 + B 1 + C 2` lead-in, `D 2` fires at t=4, `E–H 2`,
+  then `A 5 A_ReFire`; held-fire interval stays 14 tics. Explosive: charged
+  `PISC A/B/C` lead-in, `PISE A` fires, `B–H` 2/2/2/2/2/2/1/1, then `A 5
+  A_ReFire`; held interval stays 18 tics. `A_GunFlash` is removed — the flash
+  is in the frames.
+- **Verified:** compiles and loads clean; the ordinary idle and the charged idle
+  each render in game (charged forced with a temporary start-at-charge-4 patch,
+  since reverted). Firing animation and the charge transitions still need a
+  manual playtest.
+- History: the code-drawn set and the interim install of `graphics/gun.png`
+  were both removed on 2026-12-14; `graphics/gun.png` and
+  `tools/install_gun_sprite.py` remain in the repo.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB
