@@ -92,10 +92,12 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
 
 - **Current in-build test:** the owner's three Aseprite sets
   (`graphics/gun-0001.ase` ordinary shot, `gun-0002.ase` charged orange idle
-  loop, `gun-0003.ase` explosive shot) are wired as `PISG`/`PISC`/`PISE` A–H,
-  195×175, offset (-62,7), for an in-game look test. They are a high-resolution
-  repaint of the gun, not the original pixel art; see feature-status.md for
-  timing and limits. `tools/install_gun_animations.py` regenerates the frames.
+  loop, `gun-0003.ase` explosive shot) are wired as `PISG`/`PISC`/`PISE` A–H
+  for an in-game look test. The 195×175 sources are downscaled on install to
+  152×136 (offset -82,-32) to match the old gun's visible footprint; see
+  feature-status.md for timing and limits. `tools/install_gun_animations.py`
+  regenerates the frames. They are a high-resolution repaint of the gun, not
+  the original pixel art.
 - **Earlier attempts (removed):** the code-drawn set (2026-12-11) and the
   owner's `graphics/gun.png` interim (2026-12-14) were rejected and taken out;
   `graphics/gun.png` and `tools/install_gun_sprite.py` remain as reference.

@@ -175,12 +175,16 @@ the original pixel art, and chunk 2 stays open.
 | `gun-0002.ase` | 8 | `PISC` A–H | charged idle loop (orange) |
 | `gun-0003.ase` | 8 | `PISE` A–H | explosive shot |
 
-- **Install:** 24 PNGs, 195×175 each, `grAb` (-62, 7): bottom on the status-bar
-  top (y=168) and horizontally centred. Because the drawings fill the frame, the
-  gun is noticeably larger on screen than the old 155×135 drawing.
+- **Install:** 24 PNGs, 152×136 each, downscaled from the 195×175 sources. The
+  old gun's visible art was 152×110 (inside its 155×135 frame), so the downscale
+  is the factor 152/195 (about 0.78) and the visible gun is back at the old size.
+  `grAb` (-82, -32) puts the frame at the old position: left 82, top 32, bottom
+  on the status-bar top (y=168).
 - **Tool:** `tools/install_gun_animations.py` exports the three `graphics/*.ase`
-  files with Aseprite and writes the frames and offsets. Re-run it after editing
-  the sources.
+  files with Aseprite, downscales each 195×175 frame in premultiplied-alpha space
+  (LANCZOS) to 152×136 so transparent black cannot leave a dark fringe, and
+  writes the frames and offsets. `--size`/`--offset` override the defaults.
+  Re-run it after editing the sources.
 - **State wiring:** ordinary idle is the static `PISG A`. Charged idle is
   `PISC` A–H selected by `UpdateGunIdleFrame()` via the `plp_gunframe` cvar
   (`level.time / 3 % 8`); each frame is a 1-tic state that returns through
@@ -192,9 +196,9 @@ the original pixel art, and chunk 2 stays open.
   `PISC A/B/C` lead-in, `PISE A` fires, `B–H` 2/2/2/2/2/2/1/1, then `A 5
   A_ReFire`; held interval stays 18 tics. `A_GunFlash` is removed — the flash
   is in the frames.
-- **Verified:** compiles and loads clean; the ordinary idle and the charged idle
-  each render in game (charged forced with a temporary start-at-charge-4 patch,
-  since reverted). Firing animation and the charge transitions still need a
+- **Verified:** compiles and loads clean; the downscaled ordinary idle renders in
+  game. The charged idle path was verified before the downscale and its state
+  code is unchanged. Firing animation and the charge transitions still need a
   manual playtest.
 - History: the code-drawn set and the interim install of `graphics/gun.png`
   were both removed on 2026-12-14; `graphics/gun.png` and
