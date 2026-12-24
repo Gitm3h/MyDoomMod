@@ -11,8 +11,8 @@ Every source is 195x175 and contains eight frames. Each frame is downscaled to
 
 The frames are exported with the Aseprite CLI, downscaled in premultiplied-alpha
 space (avoiding dark halos from the transparent black around the art), then
-written to mod/sprites with a grAb chunk. The offset places the frame where the
-old gun sat: left 82, top 32, bottom on the status bar at y=168.
+written to mod/sprites with a grAb chunk. The offset places the frame at left
+32, top 32, bottom on the status bar at y=168 (the old position was left 82).
 
 The offset is the same for every frame of all three sets: the gun's motion is
 inside the frame, so the canvas registration must not change between frames.
@@ -36,10 +36,11 @@ WORK = os.path.join(ROOT, "dist", "_gun_anims")
 ASE = r"C:\Program Files (x86)\Steam\steamapps\common\Aseprite\Aseprite.exe"
 
 # Downscale 195x175 -> 152x136: the old 155x135 drawing's visible 152x110 art
-# comes back at the same size and position. The frame sits left 82, top 32,
-# bottom on the status bar top (y=168). screen = image pixel - grAb.
+# comes back at the same size. The frame sits left 32, top 32, bottom on the
+# status bar top (y=168): shifted 50 px left of the old position at the owner's
+# request (~10 cm on a typical display). screen = image pixel - grAb.
 TARGET = (152, 136)
-OFFSET = (-82, -32)
+OFFSET = (-32, -32)
 LETTERS = "ABCDEFGH"
 
 JOBS = [

@@ -94,8 +94,9 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   (`graphics/gun-0001.ase` ordinary shot, `gun-0002.ase` charged orange idle
   loop, `gun-0003.ase` explosive shot) are wired as `PISG`/`PISC`/`PISE` A–H
   for an in-game look test. The 195×175 sources are downscaled on install to
-  152×136 (offset -82,-32) to match the old gun's visible footprint; see
-  feature-status.md for timing and limits. `tools/install_gun_animations.py`
+  152×136 (offset -32,-32; 50 px left of the old position) to match the old
+  gun's visible footprint; see feature-status.md for timing and limits.
+  `tools/install_gun_animations.py`
   regenerates the frames. They are a high-resolution repaint of the gun, not
   the original pixel art.
 - **Earlier attempts (removed):** the code-drawn set (2026-12-11) and the

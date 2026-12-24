@@ -178,8 +178,9 @@ the original pixel art, and chunk 2 stays open.
 - **Install:** 24 PNGs, 152×136 each, downscaled from the 195×175 sources. The
   old gun's visible art was 152×110 (inside its 155×135 frame), so the downscale
   is the factor 152/195 (about 0.78) and the visible gun is back at the old size.
-  `grAb` (-82, -32) puts the frame at the old position: left 82, top 32, bottom
-  on the status-bar top (y=168).
+  `grAb` (-32, -32) puts the frame at left 32, top 32, bottom on the status-bar
+  top (y=168): 50 px left of the old position at the owner's request (about
+  10 cm on a typical display).
 - **Tool:** `tools/install_gun_animations.py` exports the three `graphics/*.ase`
   files with Aseprite, downscales each 195×175 frame in premultiplied-alpha space
   (LANCZOS) to 152×136 so transparent black cannot leave a dark fringe, and
@@ -191,6 +192,11 @@ the original pixel art, and chunk 2 stays open.
   `Ready`, so `ShieldCue`/`ShieldTick` and the shield-input check still run
   every tic. The charged loop is shown only in `Ready` — not while the shield
   is held.
+- **Bolt origin:** both player bolts now call `A_FireProjectile` with
+  `spawnofs_xy:7.5`, so the projectile starts toward the gun's new muzzle instead
+  of at the player's centre. The in-flight bolt sprite offsets are unchanged;
+  enemy bolts and parried bolts are not affected. The value is a first estimate
+  and still wants a visual check in play.
 - **Timing:** ordinary: `A 1 + B 1 + C 2` lead-in, `D 2` fires at t=4, `E–H 2`,
   then `A 5 A_ReFire`; held-fire interval stays 14 tics. Explosive: charged
   `PISC A/B/C` lead-in, `PISE A` fires, `B–H` 2/2/2/2/2/2/1/1, then `A 5

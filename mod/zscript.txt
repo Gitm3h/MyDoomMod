@@ -1189,7 +1189,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 1;
 		PISG B 1;
 		PISG C 2;
-		PISG D 2 A_FireProjectile("FastPlasmaBall");
+		PISG D 2 A_FireProjectile("FastPlasmaBall", spawnofs_xy:7.5);
 		PISG D 0 A_GiveInventory("PlasmaPistolCharge", 1);
 		PISG D 0 UpdateBatteryBar();		// holding fire never returns to Ready
 		PISG E 2;
@@ -1205,7 +1205,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISC C 2;
 	HeavyShot:
 		PISE A 0 ShieldCue();		// the heavy shot is long enough to miss a cue
-		PISE A 2 A_FireProjectile("HeavyPlasmaBall");
+		PISE A 2 A_FireProjectile("HeavyPlasmaBall", spawnofs_xy:7.5);
 		PISE A 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISE A 0 UpdateBatteryBar();
 		PISE B 2;
