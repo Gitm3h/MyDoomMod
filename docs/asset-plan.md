@@ -101,8 +101,9 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   y=168; in the current window that leaves about 3 screen pixels between the gun
   and the health digits. `tools/install_gun_frames.py` does the scaling and
   offsets; installed frames are A 149×115 (`grAb -10,-53`), B 171×129
-  (`-5,-39`) and C/D/E/F 184×138 (`-4,-30`); see feature-status.md for state
-  wiring and playtest status. The raw owner exports are `graphics/4.png` (aim,
+  (`-5,-39`), C 184×138 (`-4,-30`) and D/E/F 184×138 (`-4,-34`). The 4-pixel
+  drop on D/E/F is the extra recoil pull-down and resets at C; see
+  feature-status.md for state wiring and playtest status. The raw owner exports are `graphics/4.png` (aim,
   1152×864), `graphics/5.png` (transition, 1152×864), `graphics/6.png` (idle,
   1152×888), `graphics/2.png` (flash, 1152×864), `graphics/1.png` (peak,
   1152×864) and `graphics/3.png` (recovery, 1152×864). The numbers are not

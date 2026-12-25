@@ -186,11 +186,18 @@ chunk 2 stays open.
   health digits (health digits end at ~251 px, gun starts at ~254 px). The set
   uses `BASE = 0.85`; gun-02 is enlarged toward the viewer at ×1.12 of the idle
   frame, and the four firing frames C–F use ×1.20. Installed frames are PISG A
-  149×115, B 171×129, C/D/E/F 184×138, with `grAb` (-10,-53), (-5,-39) and
-  (-4,-30) for C–F. The tool scales in premultiplied alpha with LANCZOS and
-  takes `--base`, `--left`, `--bottom`, `--depth2` and `--depth1`; the source
-  PNGs are `graphics/gun-03/02/01/04/05/06.png`. The installed frames are
-  truecolor RGBA and are not palette-constrained.
+  149×115, B 171×129, C/D/E/F 184×138. C uses `grAb` (-4,-30) and D/E/F use
+  (-4,-34); A and B use (-10,-53) and (-5,-39). The tool scales in premultiplied
+  alpha with LANCZOS and takes `--base`, `--left`, `--bottom`, `--depth2`,
+  `--depth1` and `--recoil-drop`; the source PNGs are
+  `graphics/gun-03/02/01/04/05/06.png`. The installed frames are truecolor RGBA
+  and are not palette-constrained.
+- **Recoil drop (2026-12-25):** `install_gun_frames.py` pulls the firing frames
+  D/E/F down 4 virtual pixels via `--recoil-drop` (default 4), while C remains
+  at its normal height and resets the weapon when the firing cycle returns to
+  it. This is a vertical sprite offset only, not a repaint of the PNG pixels;
+  it affects both ordinary and heavy shots. The projectile spawn offsets are
+  unchanged.
 - **Raw sources and processing (2026-12-25):** the owner's six high-res exports
   are `graphics/4.png` (aim, 1152×864), `5.png` (transition, 1152×864), `6.png`
   (idle, 1152×888), `2.png` (flash, 1152×864), `1.png` (recoil peak, 1152×864)

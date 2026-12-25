@@ -16,6 +16,11 @@ visible left edge at `--left` virtual pixels and their visible bottom at
 `--bottom` (168 is the top of the status bar). The default left edge is just
 clear of the health count at 320x200.
 
+The firing frames D/E/F are pulled down by an extra `--recoil-drop` virtual
+pixels (4 by default); the aim frame C is not, so the weapon snaps back to its
+normal height when the recoil cycle returns to C. This is a vertical sprite
+offset only, not a repaint of the art.
+
 Usage:
     python tools/install_gun_frames.py
     python tools/install_gun_frames.py --base 0.8
@@ -42,6 +47,11 @@ BOTTOM = 168
 # Overall size of the installed set relative to the source PNGs. 0.85 is ~15%
 # smaller than the previous full-size placement.
 BASE = 0.85
+
+# Extra downward screen offset for the firing frames D/E/F. The aim pose C is
+# the reset frame and is not offset.
+RECOIL_DROP = 4
+DROP_FRAMES = {"gun-04.png", "gun-05.png", "gun-06.png"}
 
 # Depth pull relative to BASE: gun-03 idle is the baseline, gun-02 comes toward
 # the viewer, and the firing pose plus all three recoil frames use the same
@@ -78,6 +88,8 @@ def main():
     ap.add_argument("--left", type=int, default=LEFT)
     ap.add_argument("--bottom", type=int, default=BOTTOM)
     ap.add_argument("--base", type=float, default=BASE)
+    ap.add_argument("--recoil-drop", type=int, default=RECOIL_DROP,
+                    help="extra downward virtual pixels for firing frames D/E/F; C resets")
     ap.add_argument("--depth3", "--scale3", dest="depth3", type=float, default=SCALES["gun-03.png"])
     ap.add_argument("--depth2", "--scale2", dest="depth2", type=float, default=SCALES["gun-02.png"])
     ap.add_argument("--depth1", "--scale1", dest="depth1", type=float, default=SCALES["gun-01.png"])
@@ -107,7 +119,7 @@ def main():
             raise SystemExit("blank source: " + src_path)
         l, t, r, b = bbox
         frame_left = args.left - l
-        frame_top = args.bottom - b
+        frame_top = args.bottom - b + (args.recoil_drop if src_name in DROP_FRAMES else 0)
         dst = os.path.join(SPRITES, sprite + ".png")
         out.save(dst)
         with_grab(dst, -frame_left, -frame_top)

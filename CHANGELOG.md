@@ -22,6 +22,9 @@ checkpoint carries its own tag.
 - All six frames are anchored by visible art at left 18 / bottom 168 and
   installed behind the same `0.85` base scale; the four firing frames share the
   `1.20` pull.
+- The firing frames D/E/F are pulled down 4 virtual pixels for extra recoil and
+  reset at the aim frame C. This is a sprite-offset-only pass in the gun
+  installer; the art pixels are unchanged.
 - The bolt now resolves on the flash frame `D` and keeps the `-10.5` lateral
   base: D's sight/flash axis is within about one weapon pixel of `C`
   horizontally. The recalibration was lateral only; the existing bob-only
