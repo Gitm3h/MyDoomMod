@@ -185,10 +185,14 @@ This is an angle test, not the final weapon: chunk 2 stays open.
   `grAb` (-17,-53), (-14,-39), (-13,-30). The tool scales in premultiplied
   alpha with LANCZOS and takes `--base`, `--left`, `--bottom`, `--depth2` and
   `--depth1` (the old `--scale2`/`--scale1` names still work); the source PNGs
-  stay `graphics/gun-03/02/01.png`. The old high-res animation sets
-  (`gun-0001..3.ase`, `PISG` D–H, `PISC`/`PISE`, `install_gun_animations.py`)
-  were removed from the repo on 2026-12-25; the `.ase` originals are still in
-  the owner's Brainstorming folder and in git history.
+  stay `graphics/gun-03/02/01.png`. `gun-03.png` is the refined owner export
+  from 2026-12-25: the raw Gemini image (1152×888, transparent) is saved as
+  `graphics/gun-03-hires.png` and was resampled to 175×135 in premultiplied
+  alpha with LANCZOS; `graphics/gun.png` equals it. Poses 2 and 1 are still the
+  earlier art. The old high-res animation sets (`gun-0001..3.ase`, `PISG` D–H,
+  `PISC`/`PISE`, `install_gun_animations.py`) were removed from the repo on
+  2026-12-25; the `.ase` originals are still in the owner's Brainstorming
+  folder and in git history.
 - **State wiring:** Ready, Select, Deselect and the shield states all use
   `PISG A`. `FireShoot` shows `PISG B` for 4 tics, then fires and shows
   `PISG C` (10 tics ordinary, 14 tics heavy) before the `A 5 A_ReFire` tail.

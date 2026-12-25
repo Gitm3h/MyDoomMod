@@ -8,10 +8,10 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests the 0.85-scale gun and hold-fire; chunk 2 remains open
+Next action: owner playtests the refined gun-03 idle and hold-fire; chunk 2 remains open
 Blocked on: nothing
-Last session: 2026-12-25, implementation chat, shrank the installed gun set to 0.85
-              (keeping the 2/1 depth pull)
+Last session: 2026-12-25, implementation chat, resampled the refined gun-03 from
+              1152×888 to 175×135 and reinstalled it
 
 ---
 

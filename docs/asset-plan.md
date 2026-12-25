@@ -98,12 +98,16 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   x=18 in the 320×200 weapon field and the bottom at y=168; in the current
   window that leaves about 3 screen pixels between the gun and the health
   digits. `tools/install_gun_frames.py` does the scaling and offsets; see
-  feature-status.md for state wiring and playtest status. The old eight-frame
-  animation sets (`graphics/gun-0001..3.ase`, `PISG` D–H, `PISC`/`PISE`,
-  `tools/install_gun_animations.py`) were removed from the repo on 2026-12-25;
-  the `.ase` sources are still in the owner's Brainstorming folder and in git
-  history. The angle, hand and detail work is still being refined, and there is
-  no charged-colour version of the new art yet, so chunk 2 stays open.
+  feature-status.md for state wiring and playtest status. `gun-03.png` is the
+  refined owner export from 2026-12-25 (raw 1152×888 as
+  `graphics/gun-03-hires.png`, resampled with premultiplied LANCZOS to
+  175×135); `graphics/gun.png` equals it. Poses 2 and 1 are still the earlier
+  art. The old eight-frame animation sets (`graphics/gun-0001..3.ase`, `PISG`
+  D–H, `PISC`/`PISE`, `tools/install_gun_animations.py`) were removed from the
+  repo on 2026-12-25; the `.ase` sources are still in the owner's Brainstorming
+  folder and in git history. The angle, hand and detail work is still being
+  refined, and there is no charged-colour version of the new art yet, so chunk
+  2 stays open.
 - **Earlier attempts (removed):** the code-drawn set (2026-12-11), the
   `graphics/gun.png` interim (2026-12-14), and the high-res eight-frame
   animation test (2026-12-22 to 25). `graphics/gun.png` currently equals
