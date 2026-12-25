@@ -45,7 +45,9 @@ checkpoint carries its own tag.
 
 **Open**
 
-- Owner playtest of the idle loop, recoil/bob behavior and the
+- Owner hand adjustments to the idle frames and the remaining four idle phases
+  are planned; the current four-frame loop is approved as a base.
+- Owner playtest of the 4 px recoil drop, recoil/bob behavior and the
   `Hold`/`HeavyHold` loops with a real held trigger.
 - No charged-colour version of the new art yet; the owner will make new charged
   frames matching the current set, and chunk 2 remains open.

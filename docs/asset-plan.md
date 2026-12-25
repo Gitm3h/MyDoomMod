@@ -125,8 +125,10 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   (`graphics/gun-0001..3.ase`, `PISC`/`PISE`,
   `tools/install_gun_animations.py`) were removed from the repo on 2026-12-25;
   the `.ase` sources are still in the owner's Brainstorming folder and in git
-  history. There is still no charged-colour version of the new art; the owner
-  will make new frames matching the current set, so chunk 2 stays open.
+  history. The owner approved the four-frame idle loop as a base (2026-12-25)
+  and will hand-adjust it and add the remaining four phases. There is still no
+  charged-colour version of the new art; the owner will make new frames matching
+  the current set, so chunk 2 stays open.
 - **Earlier attempts (removed):** the code-drawn set (2026-12-11), the
   `graphics/gun.png` interim (2026-12-14), and the high-res eight-frame
   animation test (2026-12-22 to 25). `graphics/gun.png` currently equals

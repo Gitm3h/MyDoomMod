@@ -3,7 +3,7 @@
 Living record of what works, what does not, and what the engine refuses to do.
 Update this whenever a feature lands or an issue is found or fixed.
 
-Last updated after reverting the weapon to the IWAD pistol (chunk 2 open again).
+Last updated after installing the four-frame idle loop (chunk 2 still open).
 
 ---
 
@@ -270,10 +270,11 @@ chunk 2 stays open.
   unchanged.
 - **Verified:** the ten-frame set and the A–J wiring compile and load clean. The
   shot resolves on D, and D's muzzle/flash axis was compared with C before
-  retaining the -10.5 lateral base. The owner playtest confirmed the D-frame
-  projectile looks right (2026-12-25); the idle loop, 4 px recoil drop,
-  recoil/bob/Hold behavior and bob-following helper still need an owner playtest
-  with a real trigger.
+  retaining the -10.5 lateral base. The owner confirmed the D-frame projectile
+  and the four-frame idle loop look right (2026-12-25); the owner plans manual
+  idle-frame adjustments and the remaining four phases. The 4 px recoil drop,
+  recoil/bob/Hold behavior and bob-following helper still need a playtest with
+  a real trigger.
 
 ### Palette (asset-plan chunk 1; reopened)
 - The owner rejected the authored `PLAYPAL` on 2026-12-25. The PK3 no longer
