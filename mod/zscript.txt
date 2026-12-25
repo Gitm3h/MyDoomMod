@@ -630,6 +630,21 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 		A_StartSound("weapons/rocklx", CHAN_WEAPON);
 		A_Quake(6, 10, 0, 0);
+		BreakOwnShield();
+	}
+
+	// The shield's own blast and rush are explosions too, so they shatter the
+	// shield and start the same three-second rebuild timer as an enemy explosive
+	// bolt. Only one break per tic/state is needed; if it is already broken this
+	// is a no-op and does not print the message again.
+	action void BreakOwnShield()
+	{
+		if (player == null || player.mo == null) { return; }
+		PlasmaPlayer pp = PlasmaPlayer(player.mo);
+		if (pp == null || pp.shieldBrokenUntil != 0) { return; }
+		pp.BreakShield();
+		if (Dbg()) { Console.Printf("DBG shield destroyed t=%d", level.time); }
+		A_Print("Shield destroyed");
 	}
 
 	// One tic of the lunge. Returns true while it should continue.
@@ -1091,6 +1106,7 @@ class PlasmaPistol : Pistol replaces Pistol
 
 		ShieldBurstAt(blastPos, me);
 		A_StartSound("weapons/rocklx", CHAN_WEAPON);
+		BreakOwnShield();
 	}
 
 	// Stopping a projectile lets it die in place, so its own impact animation and
@@ -1330,9 +1346,9 @@ class PlasmaPlayer : DoomPlayer
 	// 3 seconds at 35 tics per second = 105 tics.
 	int shieldBrokenUntil;
 
-	// An explosive bolt the shield stopped has destroyed it. The shield cannot be
-	// raised, blocks no damage, and stops the walking-speed penalty; it rebuilds
-	// once the timer runs out.
+	// An explosive bolt the shield stopped, or the shield's own blast/rush, has
+	// destroyed it. The shield cannot be raised, blocks no damage, and stops the
+	// walking-speed penalty; it rebuilds once the timer runs out.
 	void BreakShield()
 	{
 		if (shieldBrokenUntil != 0) { return; }

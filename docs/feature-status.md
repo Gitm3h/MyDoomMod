@@ -95,12 +95,14 @@ Last updated after installing the four-frame idle loop (chunk 2 still open).
   and was silently converting imp fireballs into red plasma bolts.
 - **Shield blast**: with the gauge full, primary fire while raised detonates a
   bolt 56 units in front. Short range, no self-damage, shove backwards, splash to
-  enemies, costs the 4 charge. Delivered by the **engine's fire event**, not by
+  enemies, costs the 4 charge. The detonation also shatters the shield and starts
+  its 3-second rebuild timer. Delivered by the **engine's fire event**, not by
   polling: `ShieldHold` carries `A_WeaponReady`, and the `Fire` state diverts to
   `ShieldBlastFire` when the shield is up. Nothing reads buttons any more.
 - **Breaking and regeneration**: an explosive bolt (`HeavyPlasmaBall`) stopped by
-  the shield destroys it. This is caught in two places: the shield scan bursting
-  the bolt, and the damage gate blocking explosive damage. `BreakShield()` on
+  the shield destroys it; the shield's own blast and rush do the same. The
+  enemy-bolt case is caught in two places: the shield scan bursting the bolt, and
+  the damage gate blocking explosive damage. `BreakShield()` on
   `PlasmaPlayer` drops the shield (`shieldHeld = false`, speed restored, parry
   window closed, pending parry dropped), gives the `ShieldBrokenToken` inventory
   marker and sets `shieldBrokenUntil = level.time + 105` — **3 seconds at 35
@@ -135,7 +137,8 @@ declares the action and sets no binds).
     wall: stop and detonate.
 - **Impact**: the reached enemy takes a **100 damage direct hit**, everything
   nearby takes the normal splash (64 within 112), and the player takes nothing —
-  the shield is held up to take the backblast. A 3× bloom, the rocket crack and
+  the shield is held up to take the backblast. The detonation also shatters the
+  shield and starts its 3-second rebuild timer. A 3× bloom, the rocket crack and
   a shake play at the point of impact.
 - **Order of the press**: the rush key **first**, then the shield. That is the
   order that works in play (verified by the player), and the 40-tic buffer is

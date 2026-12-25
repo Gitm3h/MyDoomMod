@@ -267,6 +267,8 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
     you back with no damage to you and normal splash to everyone else;
   - melee, hitscan and imp fireballs are stopped as well. Anything arriving from
     **behind** still hurts.
+  - an explosive bolt, or your own shield blast or rush, shatters the shield: it
+    cannot be raised for 3 seconds, then rebuilds automatically.
 - **Walking speed** while the shield is raised, even with always-run on.
 - **Parry** — press the parry key (or tap right mouse) as a bolt arrives, and it
   is sent back the way it came. Bolts closing within **300 units turn red and
@@ -276,13 +278,14 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   anyway, the parry is silently discarded.
 - **Shield blast** — with the battery full, primary fire while the shield is up
   detonates a bolt just in front of you. Short range, no self-damage, costs the
-  four charge.
+  four charge, and shatters the shield.
 - **Explosion rush** — its own key, pressed while the shield is up and the gauge
   full: the player lunges up to **384 units** and the charge goes off on the
   first enemy reached, on a wall, or at the end of the lunge. The enemy hit takes
   a heavy direct hit, everything nearby takes the splash, and the shield takes
-  the backblast so the player takes none. The press is buffered for about a
-  second, so the shield and rush keys do not need to be pressed together.
+  the backblast so the player takes none. The blast shatters the shield and
+  starts its 3-second rebuild. The press is buffered for about a second, so the
+  shield and rush keys do not need to be pressed together.
 
 ### One-time setup
 
