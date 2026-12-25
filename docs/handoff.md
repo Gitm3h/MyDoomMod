@@ -1,4 +1,4 @@
-# Handoff
+﻿# Handoff
 
 What is **in the air**, and who has it. One question, this file.
 
@@ -8,10 +8,10 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests muzzle-aligned bolts (fine-tuned to -12.5) and hold-fire; chunk 2 remains open
+Next action: owner playtests the -12.0 bolt spawn; spawn-switching bug still open; chunk 2 remains open
 Blocked on: nothing
-Last session: 2026-12-25, implementation chat, pulled the player bolt spawn back to
-              -12.5 after -13.6 looked slightly too far left
+Last session: 2026-12-25, implementation chat, moved the player bolt spawn
+              5 screen pixels right to -12.0; spawn-switching bug still open
 
 ---
 
