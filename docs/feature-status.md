@@ -168,20 +168,27 @@ the backblast.
 The pistol now uses the owner's three new angle frames, numbered in reverse.
 This is an angle test, not the final weapon: chunk 2 stays open.
 
-| Source (`graphics/`) | Sprite frame | Size | Role |
+| Source (`graphics/`) | Sprite frame | Source size | Role |
 |---|---|---|---|
 | `gun-03.png` | `PISG A` | 175×135 | idle / running (default) |
 | `gun-02.png` | `PISG B` | 155×135 | transition when firing starts |
 | `gun-01.png` | `PISG C` | 155×135 | firing |
 
-- **Install:** used at 1:1, no downscale. All three get `grAb` (-82, -33): left
-  82, top 33, bottom on the status bar at y=168. This resets the 50-px-left
-  experiment; the 175-wide idle frame extends further right, while the firing
-  sprite narrows toward the centre. `tools/install_gun_frames.py` copies the
-  three PNGs into `mod/sprites`. The old high-res animation sets
-  (`gun-0001..3.ase`, `PISG` D–H, `PISC`/`PISE`, `install_gun_animations.py`)
-  were removed from the repo on 2026-12-25; the `.ase` originals are still in
-  the owner's Brainstorming folder and in git history.
+- **Install (2026-12-25):** `tools/install_gun_frames.py` anchors the frames by
+  their visible art, not by the PNG canvas: all three put their visible left
+  edge at x=18 in the 320x200 weapon field and their visible bottom at y=168.
+  In the current window that leaves about 3 screen pixels between the gun and
+  the health digits (health digits end at ~251 px, gun starts at ~254 px).
+  Gun-03 (idle) is used at 1:1; gun-02 is scaled ×1.12 and gun-01 ×1.20 so the
+  gun comes closer to the face as the transition plays (2 first, 1 a little
+  more). Installed frames are PISG A 175×135, B 174×151, C 186×162, with
+  `grAb` (-14,-33), (-13,-17), (-12,-6); the tool scales in premultiplied alpha
+  with LANCZOS and takes `--left`, `--bottom`, `--scale3`, `--scale2`,
+  `--scale1`. The source PNGs stay `graphics/gun-03/02/01.png`. The old
+  high-res animation sets (`gun-0001..3.ase`, `PISG` D–H, `PISC`/`PISE`,
+  `install_gun_animations.py`) were removed from the repo on 2026-12-25; the
+  `.ase` originals are still in the owner's Brainstorming folder and in git
+  history.
 - **State wiring:** Ready, Select, Deselect and the shield states all use
   `PISG A`. `FireShoot` shows `PISG B` for 4 tics, then fires and shows
   `PISG C` (10 tics ordinary, 14 tics heavy) before the `A 5 A_ReFire` tail.
@@ -199,11 +206,12 @@ This is an angle test, not the final weapon: chunk 2 stays open.
 - **Bolt origin:** both player bolts still pass `spawnofs_xy:7.5`, unchanged
   from the previous test. In-flight bolt offsets are unchanged; enemy bolts and
   parried bolts are untouched.
-- **Verified:** compiles and loads clean. A game capture shows the idle pose (3)
-  as `PISG A`; a temporary tap-fire harness captured transition pose (2) and
-  firing pose (1), and the gun returns to 3 after the shot. The `Hold` refire
-  loop has not been exercised with a real held trigger (synthetic input cannot
-  focus the game window here); it needs an owner playtest.
+- **Verified:** compiles and loads clean. With the new left/scaled layout, game
+  captures show idle (3), transition (2) and firing (1); the gun's visible left
+  edge measured ~3 screen pixels clear of the health digits in the current
+  window, and 2/1 are visibly larger than 3. The `Hold` refire loop has not
+  been exercised with a real held trigger (synthetic input cannot focus the
+  game window here); it needs an owner playtest.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB

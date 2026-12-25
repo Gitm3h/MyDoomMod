@@ -91,12 +91,15 @@ Decided and shipped: our art lives in a `PLAYPAL` we author (roadmap decision 5)
 Our own weapon in place of `PISG`. Not final: chunk stays open.
 
 - **Current in-build test (2026-12-25):** the owner's three new angle frames are
-  installed 1:1 as `PISG` A–C: `graphics/gun-03.png` is the idle/running pose,
-  `gun-02.png` the transition, `gun-01.png` the firing pose. All three use
-  `grAb` (-82, -33) (left 82, top 33), resetting the 50-px-left experiment.
-  `tools/install_gun_frames.py` installs them; see feature-status.md for the
-  state wiring and playtest status. The old eight-frame animation sets
-  (`graphics/gun-0001..3.ase`, `PISG` D–H, `PISC`/`PISE`,
+  installed as `PISG` A–C: `graphics/gun-03.png` is the idle/running pose at
+  1:1, `gun-02.png` the transition at ×1.12, and `gun-01.png` the firing pose
+  at ×1.20. All three are anchored by their visible art, with the left edge at
+  x=18 in the 320×200 weapon field and the bottom at y=168; in the current
+  window that leaves about 3 screen pixels between the gun and the health
+  digits. The 2 and 1 scales pull the gun toward the viewer as the transition
+  plays. `tools/install_gun_frames.py` does the scaling and offsets; see
+  feature-status.md for state wiring and playtest status. The old eight-frame
+  animation sets (`graphics/gun-0001..3.ase`, `PISG` D–H, `PISC`/`PISE`,
   `tools/install_gun_animations.py`) were removed from the repo on 2026-12-25;
   the `.ase` sources are still in the owner's Brainstorming folder and in git
   history. The angle, hand and detail work is still being refined, and there is
@@ -106,8 +109,9 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   animation test (2026-12-22 to 25). `graphics/gun.png` currently equals
   `gun-03.png`.
 - **Bringing a drawing in:** `tools/install_gun_frames.py` copies the three
-  source PNGs into `mod/sprites` and writes the shared offset;
-  `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
+  source PNGs into `mod/sprites`, scales 2 and 1 by the `--scale2`/`--scale1`
+  factors, and writes offsets so all three share the `--left`/`--bottom`
+  anchors; `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
   made at the original frames can also be dropped into `mod/sprites/` and given
   offsets with `tools/fix_sprite_offsets.py`.
 - **Palette:** decision 5 expects paletted art. Truecolour drawings render, but

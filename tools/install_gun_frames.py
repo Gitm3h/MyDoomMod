@@ -5,25 +5,43 @@ Mapping (owner's numbers, which run in reverse):
     gun-02.png -> PISGB0   transition when firing starts
     gun-01.png -> PISGC0   firing
 
-The sources are 155x135 except gun-03 (175x135). They are used at 1:1, with the
-same left/top offset on all three so the hand and arm stay anchored through the
-angle change: left 82, top 33, bottom on the status bar at y=168.
+The art is anchored by its visible left edge and bottom edge, not by the PNG
+canvas: the sources have different widths and transparent margins. The idle
+frame is used at 1:1, while 2 and 1 are enlarged so the gun reads as coming
+closer to the face as the trigger is pulled (2 first, 1 a little more). All
+three put their visible left edge at `--left` virtual pixels and their visible
+bottom at `--bottom` (168 is the top of the status bar). The default left edge
+is just clear of the health count at 320x200.
 
 Usage:
     python tools/install_gun_frames.py
-    python tools/install_gun_frames.py --offset -82,-33
+    python tools/install_gun_frames.py --left 18 --scale2 1.12 --scale1 1.20
 """
 import argparse
 import os
-import shutil
 import sys
+
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 GRAPHICS = os.path.join(ROOT, "graphics")
 SPRITES = os.path.join(ROOT, "mod", "sprites")
 
-OFFSET = (-82, -33)
+# Virtual-screen placement. Measured against the health digits in game: with
+# the old left 82 a visible gap of ~215 px remained; with the visible left
+# edge at x=18 the gun's visible edge lands ~3 screen px clear of the health
+# digits (health ends ~251 px, gun starts ~254 px) at the current window size.
+LEFT = 18
+BOTTOM = 168
+
+# Depth pull: gun-03 idle is the baseline, gun-02 comes toward the viewer,
+# gun-01 a little further.
+SCALES = {
+    "gun-03.png": 1.0,
+    "gun-02.png": 1.12,
+    "gun-01.png": 1.20,
+}
 
 JOBS = [
     ("gun-03.png", "PISGA0"),   # idle / running
@@ -35,20 +53,43 @@ sys.path.insert(0, HERE)
 from set_sprite_offsets import with_grab  # noqa: E402
 
 
+def resize_premultiplied(im, size):
+    """Scale in premultiplied alpha so transparent black cannot darken edges."""
+    return im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--offset", default="%d,%d" % OFFSET)
+    ap.add_argument("--left", type=int, default=LEFT)
+    ap.add_argument("--bottom", type=int, default=BOTTOM)
+    ap.add_argument("--scale3", type=float, default=SCALES["gun-03.png"])
+    ap.add_argument("--scale2", type=float, default=SCALES["gun-02.png"])
+    ap.add_argument("--scale1", type=float, default=SCALES["gun-01.png"])
     args = ap.parse_args()
-    off = tuple(int(v) for v in args.offset.split(","))
+    scales = {"gun-03.png": args.scale3, "gun-02.png": args.scale2, "gun-01.png": args.scale1}
 
     for src_name, sprite in JOBS:
-        src = os.path.join(GRAPHICS, src_name)
-        if not os.path.exists(src):
-            raise SystemExit("missing source: " + src)
+        src_path = os.path.join(GRAPHICS, src_name)
+        if not os.path.exists(src_path):
+            raise SystemExit("missing source: " + src_path)
+        src = Image.open(src_path).convert("RGBA")
+        scale = scales[src_name]
+        if scale != 1.0:
+            size = (max(1, round(src.width * scale)), max(1, round(src.height * scale)))
+            out = resize_premultiplied(src, size)
+        else:
+            out = src
+        bbox = out.getchannel("A").getbbox()
+        if bbox is None:
+            raise SystemExit("blank source: " + src_path)
+        l, t, r, b = bbox
+        frame_left = args.left - l
+        frame_top = args.bottom - b
         dst = os.path.join(SPRITES, sprite + ".png")
-        shutil.copyfile(src, dst)
-        with_grab(dst, off[0], off[1])
-        print("%-8s <- %-12s" % (sprite, src_name))
+        out.save(dst)
+        with_grab(dst, -frame_left, -frame_top)
+        print("%-8s <- %-12s %dx%d  grAb (%d,%d)" % (
+            sprite, src_name, out.width, out.height, -frame_left, -frame_top))
 
 
 if __name__ == "__main__":
