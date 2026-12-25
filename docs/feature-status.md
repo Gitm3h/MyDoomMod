@@ -104,16 +104,15 @@ Last updated after installing the four-frame idle loop (chunk 2 still open).
   `PlasmaPlayer` drops the shield (`shieldHeld = false`, speed restored, parry
   window closed, pending parry dropped), gives the `ShieldBrokenToken` inventory
   marker and sets `shieldBrokenUntil = level.time + 105` — **3 seconds at 35
-  tics/second**. Once that time has passed the shield regenerates for **15
-  cells**, taken with `ScriptUtil.TakeInventory`; if fewer than 15 cells are held
-  it stays broken and tries again every tic until they are. While broken the
+  tics/second**. Once that time has passed the shield regenerates automatically;
+  the rebuild costs no cells and has no ammo requirement. While broken the
   shield cannot be raised and absorption, parry, blast, rush, melee blocking and
   the colour cue are all off; the damage gate blocks nothing. Weapon states test
   the marker with `A_JumpIfInventory`, since a state expression cannot read a
   player field. `ShieldBrokenTick()` runs the timer, called from `ShieldTick` and
   from the battery-gauge overlay so it also ticks while firing. Status messages
-  use `A_Print` ("Shield destroyed" / "Shield regenerated (-15 cells)"). Cleared
-  at level start.
+  use `A_Print` ("Shield destroyed" / "Shield regenerated"). Cleared at level
+  start.
 
 ### Shield explosion rush (built)
 

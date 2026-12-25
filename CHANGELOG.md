@@ -4,6 +4,14 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Shield regeneration cost removed (working, 2026-12-26)
+
+**Changed**
+
+- A broken shield still rebuilds after its 3-second downtime, but no longer
+  costs 15 cells. The "Shield regenerated" message no longer shows a cell
+  deduction.
+
 ## Refined pistol art and recoil (working, 2026-12-25)
 
 **Added**

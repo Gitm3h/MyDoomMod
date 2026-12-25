@@ -792,21 +792,19 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 	}
 
-	// Counts down a broken shield and rebuilds it for 15 cells once the three
-	// seconds are up. Called from the shield tick and from the gauge overlay, so
-	// it keeps running while the weapon is firing.
+	// Counts down a broken shield and rebuilds it once the three seconds are
+	// up. Called from the shield tick and from the gauge overlay, so it keeps
+	// running while the weapon is firing.
 	action void ShieldBrokenTick()
 	{
 		if (player == null || player.mo == null) { return; }
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
 		if (pp == null || pp.shieldBrokenUntil == 0) { return; }
 		if (level.time < pp.shieldBrokenUntil) { return; }
-		if (CountInv("Cell") < 15) { return; }		// waits until the cells are there
-		ScriptUtil.TakeInventory(player.mo, 'Cell', 15);
 		ScriptUtil.TakeInventory(player.mo, 'ShieldBrokenToken', 1);
 		pp.shieldBrokenUntil = 0;
 		if (Dbg()) { Console.Printf("DBG shield regenerated t=%d", level.time); }
-		A_Print("Shield regenerated (-15 cells)");
+		A_Print("Shield regenerated");
 	}
 
 	action void ShieldTick()
@@ -1333,8 +1331,8 @@ class PlasmaPlayer : DoomPlayer
 	int shieldBrokenUntil;
 
 	// An explosive bolt the shield stopped has destroyed it. The shield cannot be
-	// raised, blocks no damage, and stops the walking-speed penalty; it will be
-	// rebuilt for 15 cells once the timer runs out.
+	// raised, blocks no damage, and stops the walking-speed penalty; it rebuilds
+	// once the timer runs out.
 	void BreakShield()
 	{
 		if (shieldBrokenUntil != 0) { return; }
