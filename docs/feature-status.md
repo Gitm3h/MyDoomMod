@@ -219,20 +219,12 @@ This is an angle test, not the final weapon: chunk 2 stays open.
   appearing right of the pistol. In-flight bolt offsets are unchanged; enemy
   bolts and parried bolts are untouched. If the window or FOV changes a lot,
   this value may need retuning.
-- **Autoaim off for the pistol:** with monsters present, `A_FireProjectile`'s
-  autoaim was choosing targets at different heights and changing the shot's
-  pitch, so the first visible bolt frame moved vertically even though the spawn
-  point was identical in every state. All four player shot calls now pass
-  `flags:FPF_NOAUTOAIM` (Fire, Hold, normal and heavy): bolts follow the view
-  pitch and start in the same place. Vertical aim is manual for the pistol;
-  enemy shots and the engine's autoaim setting elsewhere are unchanged.
 - **Verified:** compiles and loads clean. Game captures show the current idle
   pose; the tap-fire harness was rerun after the return tail was added. A
   no-monster test at `i_timescale 0.3` shows the plasma bolt starting at the
-  gun instead of the crosshair. The autoaim-off change addresses the observed
-  spawn switching with monsters, but needs an owner playtest. The `Hold` refire
-  loop has not been exercised with a real held trigger (synthetic input cannot
-  focus the game window here); it needs an owner playtest.
+  gun instead of the crosshair. The `Hold` refire loop has not been exercised
+  with a real held trigger (synthetic input cannot focus the game window here);
+  it needs an owner playtest.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB

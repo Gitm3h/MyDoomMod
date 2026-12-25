@@ -8,10 +8,10 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests the pistol with autoaim off; chunk 2 remains open
+Next action: owner playtests muzzle-aligned bolts (fine-tuned to -12.5) and hold-fire; chunk 2 remains open
 Blocked on: nothing
-Last session: 2026-12-25, implementation chat, disabled autoaim for the player's
-              shots after the bolt's vertical spawn frame shifted between targets
+Last session: 2026-12-25, implementation chat, pulled the player bolt spawn back to
+              -12.5 after -13.6 looked slightly too far left
 
 ---
 

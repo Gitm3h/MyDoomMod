@@ -1139,7 +1139,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		// runs B 4 then A 5 so the sprite returns 1 -> 2 -> 3.
 		PISG B 4;
 		PISG B 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "HeavyShot");
-		PISG C 0 A_FireProjectile("FastPlasmaBall", spawnofs_xy:-12.5, flags:FPF_NOAUTOAIM);
+		PISG C 0 A_FireProjectile("FastPlasmaBall", spawnofs_xy:-12.5);
 		PISG C 0 A_GiveInventory("PlasmaPistolCharge", 1);
 		PISG C 0 UpdateBatteryBar();
 		PISG C 10;
@@ -1149,7 +1149,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		Goto Ready;
 	HeavyShot:
 		// the heavy shot uses the same transition pose; the shot uses pose 1.
-		PISG C 0 A_FireProjectile("HeavyPlasmaBall", spawnofs_xy:-12.5, flags:FPF_NOAUTOAIM);
+		PISG C 0 A_FireProjectile("HeavyPlasmaBall", spawnofs_xy:-12.5);
 		PISG C 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISG C 0 UpdateBatteryBar();
 		PISG C 14;
@@ -1166,7 +1166,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG C 0 ShieldCue();		// keep the cue running during held fire
 		PISG C 4;
 		PISG C 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "HeavyHold");
-		PISG C 0 A_FireProjectile("FastPlasmaBall", spawnofs_xy:-12.5, flags:FPF_NOAUTOAIM);
+		PISG C 0 A_FireProjectile("FastPlasmaBall", spawnofs_xy:-12.5);
 		PISG C 0 A_GiveInventory("PlasmaPistolCharge", 1);
 		PISG C 0 UpdateBatteryBar();
 		PISG C 10;
@@ -1175,7 +1175,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 5;			// then 2 -> 3 back to idle
 		Goto Ready;
 	HeavyHold:
-		PISG C 0 A_FireProjectile("HeavyPlasmaBall", spawnofs_xy:-12.5, flags:FPF_NOAUTOAIM);
+		PISG C 0 A_FireProjectile("HeavyPlasmaBall", spawnofs_xy:-12.5);
 		PISG C 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISG C 0 UpdateBatteryBar();
 		PISG C 14;
