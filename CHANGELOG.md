@@ -26,9 +26,6 @@ checkpoint carries its own tag.
   base: D's sight/flash axis is within about one weapon pixel of `C`
   horizontally. The recalibration was lateral only; the existing bob-only
   height term is unchanged.
-- The firing flash and peak frames were replaced with the owner's new versions
-  that move the wrist, glove and forearm armor more with the gun. `PISG D/E`
-  were regenerated with the same sizes and offsets.
 - The owner rejected the first authored `PLAYPAL` (2026-12-25). The override,
   generator, matching tool and the palette snaps on the gun and plasma art were
   removed: borrowed paletted assets use the stock Doom palette, and owner-made

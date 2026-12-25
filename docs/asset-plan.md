@@ -121,10 +121,6 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   the `.ase` sources are still in the owner's Brainstorming folder and in git
   history. There is still no charged-colour version of the new art; the owner
   will make new frames matching the current set, so chunk 2 stays open.
-- **Hand-mobility refresh (2026-12-25):** the owner replaced the flash and peak
-  raw frames (`2.png`, `1.png`) with versions that move the wrist, glove and
-  forearm armor further with the gun. The processed `gun-04/05.png` and
-  installed `PISG D/E` were regenerated; sizes and offsets are unchanged.
 - **Earlier attempts (removed):** the code-drawn set (2026-12-11), the
   `graphics/gun.png` interim (2026-12-14), and the high-res eight-frame
   animation test (2026-12-22 to 25). `graphics/gun.png` currently equals

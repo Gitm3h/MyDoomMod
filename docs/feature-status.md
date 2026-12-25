@@ -206,11 +206,6 @@ chunk 2 stays open.
   `install_gun_animations.py`) were removed from the repo on 2026-12-25; the
   `.ase` originals are still in the owner's Brainstorming folder and in git
   history. The new recoil frames reuse the PISG D–F letters.
-- **Hand-mobility refresh (2026-12-25):** the owner supplied new flash and peak
-  raw frames. They replaced raw `2.png` (flash) and `1.png` (peak); processed
-  `gun-04/05.png` and installed `PISG D/E` were regenerated. The 184×138 sizes,
-  `grAb (-4,-30)` offsets and the rest of the set are unchanged. The new frames
-  move the wrist, glove and forearm armor with the gun.
 - **State wiring (A–F):** Ready, Select, Deselect and the shield states use
   `PISG A`. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on `PISG D`
   with the charge change on the same zero-duration state, then shows `D` for 1
