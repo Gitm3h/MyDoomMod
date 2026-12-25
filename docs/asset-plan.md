@@ -101,8 +101,12 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   feature-status.md for state wiring and playtest status. `gun-03.png` is the
   refined owner export from 2026-12-25 (raw 1152×888 as
   `graphics/gun-03-hires.png`, resampled with premultiplied LANCZOS to
-  175×135); `graphics/gun.png` equals it. Poses 2 and 1 are still the earlier
-  art. The old eight-frame animation sets (`graphics/gun-0001..3.ase`, `PISG`
+  175×135); `graphics/gun.png` equals it. The owner has since supplied refined
+  high-res exports of the other two poses: `graphics/2.png` (transition) and
+  `graphics/1.png` (firing), both 1152×864, plus `graphics/3.png`, byte-identical
+  to `graphics/gun-03-hires.png`. Those raw sources are committed but have not
+  been resampled, offset or installed, so the firing sprites are still the
+  earlier art. The old eight-frame animation sets (`graphics/gun-0001..3.ase`, `PISG`
   D–H, `PISC`/`PISE`, `tools/install_gun_animations.py`) were removed from the
   repo on 2026-12-25; the `.ase` sources are still in the owner's Brainstorming
   folder and in git history. The angle, hand and detail work is still being
