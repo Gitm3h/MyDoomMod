@@ -1,4 +1,4 @@
-"""Prepare the owner's raw gun exports as the six installer sources.
+"""Prepare the owner's raw gun exports as the installer sources.
 
 Mapping (owner's files, in current numbering):
     4.png (aim / firing base) -> gun-01.png
@@ -7,10 +7,12 @@ Mapping (owner's files, in current numbering):
     2.png (firing flash)      -> gun-04.png
     1.png (recoil peak)       -> gun-05.png
     3.png (recovery)          -> gun-06.png
+    idle.1.png .. idle.4.png  -> gun-idle-01..04.png  (idle animation)
 
-The six frames are all resampled to 135 px tall; width follows each raw image's
+The frames are all resampled to 135 px tall; width follows each raw image's
 aspect. That keeps the 135-px-tall source convention and the installer mapping
-(gun-01/02/03 -> PISG C/B/A; gun-04/05/06 -> PISG D/E/F).
+(gun-01/02/03 -> PISG C/B/A; gun-04/05/06 -> PISG D/E/F; gun-idle-01..04 ->
+PISG G/H/I/J).
 
 The Gemini exports carry faint alpha dust well outside the art. Left alone it
 survives resampling and makes install_gun_frames.py anchor on invisible pixels
@@ -33,6 +35,10 @@ JOBS = [
     ("2.png", "gun-04.png"),
     ("1.png", "gun-05.png"),
     ("3.png", "gun-06.png"),
+    ("idle.1.png", "gun-idle-01.png"),
+    ("idle.2.png", "gun-idle-02.png"),
+    ("idle.3.png", "gun-idle-03.png"),
+    ("idle.4.png", "gun-idle-04.png"),
 ]
 TARGET_HEIGHT = 135
 ALPHA_FLOOR = 8

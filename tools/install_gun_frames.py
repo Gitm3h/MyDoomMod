@@ -7,10 +7,14 @@ Mapping (source frames -> sprites):
     gun-04.png -> PISGD0   firing flash
     gun-05.png -> PISGE0   recoil peak
     gun-06.png -> PISGF0   recovery
+    gun-idle-01.png -> PISGG0   idle loop frame 1
+    gun-idle-02.png -> PISGH0   idle loop frame 2
+    gun-idle-03.png -> PISGI0   idle loop frame 3
+    gun-idle-04.png -> PISGJ0   idle loop frame 4
 
 The art is anchored by its visible left edge and bottom edge, not by the PNG
 canvas: the sources have different widths and transparent margins. BASE sets
-the overall size; the idle frame is BASE, the transition is enlarged relative
+the overall size; the idle frames are BASE, the transition is enlarged relative
 to it, and all four firing frames (C-F) use the firing pull. All put their
 visible left edge at `--left` virtual pixels and their visible bottom at
 `--bottom` (168 is the top of the status bar). The default left edge is just
@@ -63,6 +67,10 @@ SCALES = {
     "gun-04.png": 1.20,
     "gun-05.png": 1.20,
     "gun-06.png": 1.20,
+    "gun-idle-01.png": 1.0,
+    "gun-idle-02.png": 1.0,
+    "gun-idle-03.png": 1.0,
+    "gun-idle-04.png": 1.0,
 }
 
 JOBS = [
@@ -72,6 +80,10 @@ JOBS = [
     ("gun-04.png", "PISGD0"),   # firing flash
     ("gun-05.png", "PISGE0"),   # recoil peak
     ("gun-06.png", "PISGF0"),   # recovery
+    ("gun-idle-01.png", "PISGG0"),   # idle loop 1
+    ("gun-idle-02.png", "PISGH0"),   # idle loop 2
+    ("gun-idle-03.png", "PISGI0"),   # idle loop 3
+    ("gun-idle-04.png", "PISGJ0"),   # idle loop 4
 ]
 
 sys.path.insert(0, HERE)
@@ -101,6 +113,10 @@ def main():
         "gun-04.png": args.base * args.depth1,
         "gun-05.png": args.base * args.depth1,
         "gun-06.png": args.base * args.depth1,
+        "gun-idle-01.png": args.base * args.depth3,
+        "gun-idle-02.png": args.base * args.depth3,
+        "gun-idle-03.png": args.base * args.depth3,
+        "gun-idle-04.png": args.base * args.depth3,
     }
 
     for src_name, sprite in JOBS:

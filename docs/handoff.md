@@ -8,9 +8,10 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtest the 4 px D/E/F recoil drop (reset at C), plus recoil/bob/Hold; the replacement palette and charged-colour art are owner-led and deferred
+Next action: owner playtest the new four-frame idle loop, plus the 4 px D/E/F recoil drop (reset at C) and recoil/bob/Hold; the replacement palette and charged-colour art are owner-led and deferred
 Blocked on: nothing
-Last session: 2026-12-25, implementation chat, reverted the glove-mismatched
+Last session: 2026-12-25, implementation chat, added the four-frame idle loop
+              (PISG G–J on a 4-tic Ready cycle); reverted the glove-mismatched
               replacement frames; pulled firing frames D/E/F down 4 virtual pixels
               (C resets); earlier removed the rejected authored PLAYPAL and
               restored truecolor gun/bolt art; owner confirmed the D-frame

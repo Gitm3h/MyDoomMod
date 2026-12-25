@@ -433,6 +433,16 @@ class PlasmaPistol : Pistol replaces Pistol
 		A_OverlayFlags(10, PSPF_ADDBOB, false);
 		A_OverlayFlags(10, PSPF_ADDWEAPON, false);
 	}
+	// Which of the four idle-loop frames (PISG G-J) is showing, picked from the
+	// level clock. Every idle frame state is one tic and returns through Ready,
+	// so the per-tic shield work still runs. A cvar because state jumps can read
+	// it; the value is only ever used by ReadyIdle.
+	action void UpdateGunIdleFrame()
+	{
+		if (player == null) { return; }
+		CVar gf = CVar.GetCVar("plp_gunframe", player);
+		if (gf != null) { gf.SetInt((level.time / 4) % 4); }
+	}
 	// The gun layer bobs independently of the world spawn. When a burst starts
 	// A_WeaponReady stops being called, so the layer's bob decays to centre over
 	// several tics; the bolt still leaves the fixed spawn, so the two drift apart
@@ -1128,7 +1138,21 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 0 A_JumpIfInventory("ShieldBrokenToken", 1, "ReadyIdle");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() != 0, "ShieldOn");
 	ReadyIdle:
-		PISG A 1 A_WeaponReady;
+		PISG A 0 UpdateGunIdleFrame();
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_gunframe", player).GetInt() == 0, "IdleFrameG");
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_gunframe", player).GetInt() == 1, "IdleFrameH");
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_gunframe", player).GetInt() == 2, "IdleFrameI");
+	IdleFrameJ:
+		PISG J 1 A_WeaponReady;
+		Goto Ready;
+	IdleFrameG:
+		PISG G 1 A_WeaponReady;
+		Goto Ready;
+	IdleFrameH:
+		PISG H 1 A_WeaponReady;
+		Goto Ready;
+	IdleFrameI:
+		PISG I 1 A_WeaponReady;
 		Goto Ready;
 	// Shield, stage 1: the state machine only. AltFire records that the button
 	// is down and starts the deflect window; AltHold loops while it is held;

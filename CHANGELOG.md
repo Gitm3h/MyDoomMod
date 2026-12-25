@@ -16,10 +16,15 @@ checkpoint carries its own tag.
   the shot on the flash frame `D`: flash 1 tic, peak 2 tics (3 tics heavy),
   recovery 2 tics (3 tics heavy), then the aim pose for the rest of the hold.
   The existing 14/18-tic held-fire intervals are unchanged.
+- Four idle-loop frames based on `6.png` are installed as `PISG G–J`. The
+  `Ready` state cycles `G → H → I → J` on a 4-tic clock, animating the blue
+  energy glow, the revolver cylinder and the beam while the gun, glove, armor
+  and framing stay put. Each frame is a one-tic `A_WeaponReady` state so the
+  per-tic shield work still runs.
 
 **Changed**
 
-- All six frames are anchored by visible art at left 18 / bottom 168 and
+- All ten frames are anchored by visible art at left 18 / bottom 168 and
   installed behind the same `0.85` base scale; the four firing frames share the
   `1.20` pull.
 - The firing frames D/E/F are pulled down 4 virtual pixels for extra recoil and
@@ -36,12 +41,12 @@ checkpoint carries its own tag.
   owner-led; the rejected design remains only in git history.
 - Removed obsolete gun studies `draft-0008.aseprite` and
   `graphics/Sprite-0001.aseprite`. The old charged-shot (`PISC`/`PISE`) art was
-  already gone; new charged frames will match the current six-frame set.
+  already gone; new charged frames will match the current set.
 
 **Open**
 
-- Owner playtest of the recoil/bob behavior and the `Hold`/`HeavyHold` loops
-  with a real held trigger.
+- Owner playtest of the idle loop, recoil/bob behavior and the
+  `Hold`/`HeavyHold` loops with a real held trigger.
 - No charged-colour version of the new art yet; the owner will make new charged
   frames matching the current set, and chunk 2 remains open.
 - Replacement palette is wanted but owner-led and deferred; the stock Doom
