@@ -87,31 +87,33 @@ Decided and shipped: our art lives in a `PLAYPAL` we author (roadmap decision 5)
   is really being loaded; `test.ps1` starts MAP01 clean with it; MAP01 renders in
   our colours.
 
-### 2. Weapon sprite set — M *(open; 2026-12-22 high-res animation test in the build)*
+### 2. Weapon sprite set — M *(open; 2026-12-25 refined three-frame set in the build)*
 Our own weapon in place of `PISG`. Not final: chunk stays open.
 
-- **Current in-build test (2026-12-25):** the owner's three new angle frames are
-  installed as `PISG` A–C at `BASE = 0.85`: `graphics/gun-03.png` is the
-  idle/running pose (0.85× source), `gun-02.png` the transition and `gun-01.png`
-  the firing pose, still pulled toward the viewer at ×1.12 and ×1.20 of the idle
-  frame. All three are anchored by their visible art, with the left edge at
-  x=18 in the 320×200 weapon field and the bottom at y=168; in the current
-  window that leaves about 3 screen pixels between the gun and the health
-  digits. `tools/install_gun_frames.py` does the scaling and offsets; see
-  feature-status.md for state wiring and playtest status. `gun-03.png` is the
-  refined owner export from 2026-12-25 (raw 1152×888 as
-  `graphics/gun-03-hires.png`, resampled with premultiplied LANCZOS to
-  175×135); `graphics/gun.png` equals it. The owner has since supplied refined
-  high-res exports of the other two poses: `graphics/2.png` (transition) and
-  `graphics/1.png` (firing), both 1152×864, plus `graphics/3.png`, byte-identical
-  to `graphics/gun-03-hires.png`. Those raw sources are committed but have not
-  been resampled, offset or installed, so the firing sprites are still the
-  earlier art. The old eight-frame animation sets (`graphics/gun-0001..3.ase`, `PISG`
-  D–H, `PISC`/`PISE`, `tools/install_gun_animations.py`) were removed from the
-  repo on 2026-12-25; the `.ase` sources are still in the owner's Brainstorming
-  folder and in git history. The angle, hand and detail work is still being
-  refined, and there is no charged-colour version of the new art yet, so chunk
-  2 stays open.
+- **Current in-build set (2026-12-25):** the owner's refined three-frame set is
+  installed as `PISG` A–C at `BASE = 0.85`: `gun-03.png` is the idle/running
+  pose, `gun-02.png` the transition and `gun-01.png` the firing pose, pulled
+  toward the viewer at ×1.12 and ×1.20 of the idle frame. All three are anchored
+  by their visible art, with the left edge at x=18 in the 320×200 weapon field
+  and the bottom at y=168; in the current window that leaves about 3 screen
+  pixels between the gun and the health digits. `tools/install_gun_frames.py`
+  does the scaling and offsets; installed frames are A 149×115 (`grAb -10,-53`),
+  B 171×129 (`-5,-39`) and C 184×138 (`-4,-30`); see feature-status.md for state
+  wiring and playtest status. The raw owner exports are `graphics/3.png` (idle,
+  1152×888, gloves now matching the other poses), `graphics/2.png` (transition,
+  1152×864) and `graphics/1.png` (firing, 1152×864).
+  `tools/process_gun_raw.py` clears faint alpha dust and resamples them to
+  135 px tall in premultiplied alpha with LANCZOS, producing
+  `gun-03/02/01.png` (widths 175, 180, 180); `graphics/gun.png` equals
+  `gun-03.png`. The older raw idle export `graphics/gun-03-hires.png` is retained
+  only as history. The refined firing frame's sight/bore sits about 4.9 weapon
+  pixels right of the old one relative to the health-edge anchor, so the bolt
+  base offset moved from -12.0 to -10.5. The old eight-frame animation sets
+  (`graphics/gun-0001..3.ase`, `PISG` D–H, `PISC`/`PISE`,
+  `tools/install_gun_animations.py`) were removed from the repo on 2026-12-25;
+  the `.ase` sources are still in the owner's Brainstorming folder and in git
+  history. There is still no charged-colour version of the new art, so chunk 2
+  stays open.
 - **Earlier attempts (removed):** the code-drawn set (2026-12-11), the
   `graphics/gun.png` interim (2026-12-14), and the high-res eight-frame
   animation test (2026-12-22 to 25). `graphics/gun.png` currently equals

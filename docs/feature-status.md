@@ -164,32 +164,37 @@ the backblast.
 - Additive render style switched on only at the burst, so bolts in flight look
   normal. `PlasmaBloom` carries the same orange translation.
 
-### Weapon sprite set (asset-plan chunk 2) — owner's 3-frame angle test (2026-12-25)
-The pistol now uses the owner's three new angle frames, numbered in reverse.
+### Weapon sprite set (asset-plan chunk 2) — owner's refined 3-frame angle set (2026-12-25)
+The pistol now uses the owner's three refined angle frames, numbered in reverse.
 This is an angle test, not the final weapon: chunk 2 stays open.
 
 | Source (`graphics/`) | Sprite frame | Source size | Role |
 |---|---|---|---|
-| `gun-03.png` | `PISG A` | 175×135 | idle / running (default) |
-| `gun-02.png` | `PISG B` | 155×135 | transition when firing starts |
-| `gun-01.png` | `PISG C` | 155×135 | firing |
+| `gun-03.png` | `PISG A` | 175×135 | idle / running (default), from raw `3.png` |
+| `gun-02.png` | `PISG B` | 180×135 | transition when firing starts, from raw `2.png` |
+| `gun-01.png` | `PISG C` | 180×135 | firing, from raw `1.png` |
 
 - **Install (2026-12-25):** `tools/install_gun_frames.py` anchors the frames by
   their visible art, not by the PNG canvas: all three put their visible left
   edge at x=18 in the 320x200 weapon field and their visible bottom at y=168.
   In the current window that leaves about 3 screen pixels between the gun and
   the health digits (health digits end at ~251 px, gun starts at ~254 px).
-  The set now uses `BASE = 0.85` (about 15% smaller than the previous test);
+  The set uses `BASE = 0.85` (about 15% smaller than the previous test);
   gun-02 and gun-01 keep their pull toward the viewer at ×1.12 and ×1.20 of the
-  idle frame. Installed frames are PISG A 149×115, B 148×129, C 158×138, with
-  `grAb` (-17,-53), (-14,-39), (-13,-30). The tool scales in premultiplied
-  alpha with LANCZOS and takes `--base`, `--left`, `--bottom`, `--depth2` and
+  idle frame. Installed frames are PISG A 149×115, B 171×129, C 184×138, with
+  `grAb` (-10,-53), (-5,-39), (-4,-30). The tool scales in premultiplied alpha
+  with LANCZOS and takes `--base`, `--left`, `--bottom`, `--depth2` and
   `--depth1` (the old `--scale2`/`--scale1` names still work); the source PNGs
-  stay `graphics/gun-03/02/01.png`. `gun-03.png` is the refined owner export
-  from 2026-12-25: the raw Gemini image (1152×888, transparent) is saved as
-  `graphics/gun-03-hires.png` and was resampled to 175×135 in premultiplied
-  alpha with LANCZOS; `graphics/gun.png` equals it. Poses 2 and 1 are still the
-  earlier art. The old high-res animation sets (`gun-0001..3.ase`, `PISG` D–H,
+  stay `graphics/gun-03/02/01.png`.
+- **Raw sources and processing (2026-12-25):** the owner's high-res exports are
+  `graphics/3.png` (idle, 1152×888, gloves fixed), `graphics/2.png` (transition,
+  1152×864) and `graphics/1.png` (firing, 1152×864). `tools/process_gun_raw.py`
+  clears the faint alpha dust below 8, resamples each to 135 px tall in
+  premultiplied alpha with LANCZOS (width follows the source aspect: 175 for
+  pose 3, 180 for poses 2 and 1), and writes `gun-03/02/01.png`; `gun.png`
+  equals `gun-03.png`. The previous raw idle export
+  `graphics/gun-03-hires.png` is still in the tree for history but is superseded
+  by `3.png`. The old high-res animation sets (`gun-0001..3.ase`, `PISG` D–H,
   `PISC`/`PISE`, `install_gun_animations.py`) were removed from the repo on
   2026-12-25; the `.ase` originals are still in the owner's Brainstorming
   folder and in git history.
@@ -210,15 +215,17 @@ This is an angle test, not the final weapon: chunk 2 stays open.
   fires on the same tick, C 14, then on release B 4 and A 5; held interval
   stays 18 tics. The return transition adds 4 tics to the single-shot
   recovery.
-- **Bolt origin:** both player bolts now pass `spawnofs_xy:-12.0` (played with
-  -13.6, then -12.5, and moved 5 screen pixels further right at the owner's
-  request). The firing-pose bore sits left of the aim point; at the bolt's
-  first visible frame (about 50 units out, FOV 90) half a world unit is about
-  five screen pixels, so -12.5 to -12.0 is the requested nudge. The old +7.5
-  value (meant for an earlier gun position) was the cause of the bolts
-  appearing right of the pistol. In-flight bolt offsets are unchanged; enemy
-  bolts and parried bolts are untouched. If the window or FOV changes a lot,
-  this value may need retuning.
+- **Bolt origin:** the firing helper's base lateral offset is now -10.5. It was
+  -13.6, then -12.5, then -12.0 after the owner asked for 5 screen pixels right.
+  The refined firing frame (raw `1.png`) puts its sight/bore about 4.9 weapon
+  pixels further right relative to the visible-left anchor than the earlier
+  firing frame, because the longer arm stays pinned at the health edge. At the
+  bolt's first visible frame (about 50 units out, FOV 90) one weapon-layer x
+  unit is 0.3125 world units, so that new-art shift adds about 1.5 world units
+  and moves the base to -10.5. The old +7.5 value (meant for an earlier gun
+  position) was the cause of the bolts appearing right of the pistol. In-flight
+  offsets are unchanged; enemy bolts and parried bolts are untouched. If the
+  window or FOV changes a lot, this value may need retuning.
 - **Bolt follows the gun bob:** the weapon layer's bob is a render-time offset;
   it does not move the world spawn. When a burst starts `A_WeaponReady` stops
   being called, so the layer's bob decays to centre over several tics while the
@@ -230,12 +237,12 @@ This is an angle test, not the final weapon: chunk 2 stays open.
   0.3125 world units and one y unit is 0.375; the ratios are independent of
   resolution and aspect. Enemy and parried bolts are untouched. Autoaim is
   unchanged.
-- **Verified:** compiles and loads clean. Game captures show the current idle
-  pose; the tap-fire harness was rerun after the return tail was added. A
-  no-monster capture shows the plasma bolt starting at the gun instead of the
-  crosshair. The bob-following shot helper needs an owner playtest while moving
-  (walk and fire); synthetic input cannot hold the game window reliably here.
-  The `Hold` refire loop has not been exercised with a real held trigger; it
+- **Verified:** the refined A/B/C set compiles and loads clean. The new firing
+  frame's sight/bore was compared against the previous frame by sprite
+  geometry, and the spawn base follows it, but the result needs an owner
+  playtest (walk and fire) for muzzle alignment and for the bob-following shot
+  helper. Synthetic input cannot hold the game window reliably here. The
+  `Hold` refire loop has also not been exercised with a real held trigger; it
   needs an owner playtest.
 
 ### Palette (asset-plan chunk 1)
@@ -402,6 +409,7 @@ own events.
 | `mod/PLAYPAL` | Our 256-colour palette, 768 bytes at the PK3 root (chunk 1). |
 | `graphics/gun.png` | Same frame as `gun-03.png` (the idle source); not itself in the build. |
 | `tools/palette/make-playpal.py` | Generates and validates `mod/PLAYPAL`. |
+| `tools/process_gun_raw.py` | Cleans/resamples raw `1/2/3.png` into `gun-01/02/03.png` sources. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
 | `tools/install_gun_frames.py` | Installs `gun-03/02/01.png` as `PISG` A/B/C with offsets. |
 | `docs/feature-status.md` | This file. |

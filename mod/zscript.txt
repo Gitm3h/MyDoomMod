@@ -447,7 +447,11 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (player == null || player.mo == null) { return; }
 
 		Vector2 bob = player.mo.BobWeapon(0.0);
-		double lateral = -12.0 + bob.x * 0.3125;
+		// The refined firing frame sits about 4.9 weapon pixels further right
+		// relative to the health-edge anchor than the earlier firing frame.
+		// That is 4.9 * 0.3125 = about 1.5 world units at the bolt's first visible
+		// frame, so the bore offset moved from -12.0 to -10.5.
+		double lateral = -10.5 + bob.x * 0.3125;
 		double height = -bob.y * 0.375;
 
 		if (heavy)

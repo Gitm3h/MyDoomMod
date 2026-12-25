@@ -1,4 +1,4 @@
-﻿# Handoff
+# Handoff
 
 What is **in the air**, and who has it. One question, this file.
 
@@ -8,10 +8,10 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests the -12.0 bolt spawn and the bob-following bolt while walking and firing; if the two positions remain, autoaim is the next suspect; chunk 2 remains open
+Next action: owner playtests the refined A/B/C gun frames, the -10.5 bolt origin and the bob-following shot helper; if the two positions remain, autoaim is the next suspect; chunk 2 remains open
 Blocked on: nothing
-Last session: 2026-12-25, implementation chat, moved the player bolt 5 screen pixels
-              right to -12.0 and made player shots follow the weapon bob
+Last session: 2026-12-25, implementation chat, processed and installed the refined gun
+              poses 3/2/1 and retuned the bolt base from -12.0 to -10.5
 
 ---
 
