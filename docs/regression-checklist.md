@@ -49,6 +49,10 @@ Mark each ✔ / ✘ and file a known issue for anything ✘.
 - [ ] Lunge stops at ~384 units with nothing in the way.
 - [ ] Lunge stops on an enemy, and on a wall.
 - [ ] The gauge is emptied every time.
+- [ ] A rush with the shield still up does not hurt the player.
+- [ ] Release the shield mid-lunge, or have it break during the lunge, and the
+      detonation hurts the player; no new shield-break timer starts from that
+      blast if the shield was merely released.
 
 ## Engine
 

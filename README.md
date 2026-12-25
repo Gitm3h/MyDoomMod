@@ -284,10 +284,12 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
 - **Explosion rush** — its own key, pressed while the shield is up and the gauge
   full: the player lunges up to **384 units** and the charge goes off on the
   first enemy reached, on a wall, or at the end of the lunge. The enemy hit takes
-  a heavy direct hit, everything nearby takes the splash, and the shield takes
-  the backblast so the player takes none. The blast shatters the shield and
-  starts its 3-second rebuild. The press is buffered for about a second, so the
-  shield and rush keys do not need to be pressed together.
+  a heavy direct hit and everything nearby takes the splash. If the shield is
+  still up at detonation it takes the backblast, the player takes none, and the
+  blast shatters it for the 3-second rebuild. If the shield was released or broke
+  during the lunge, the player takes the splash instead and there is no shield to
+  shatter. The press is buffered for about a second, so the shield and rush keys
+  do not need to be pressed together.
 
 ### One-time setup
 

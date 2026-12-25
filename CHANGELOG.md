@@ -4,6 +4,14 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Rush backblast when the shield is down (working, 2026-12-26)
+
+**Changed**
+
+- If the shield is released or breaks during a rush, the detonation now damages
+  the player with the same 64/112 splash and there is no shield left to shatter.
+  A rush with the shield still up is unchanged.
+
 ## Parry timing window (working, 2026-12-26)
 
 **Changed**
@@ -22,8 +30,8 @@ checkpoint carries its own tag.
 - A broken shield still rebuilds after its 3-second downtime, but no longer
   costs 15 cells. The "Shield regenerated" message no longer shows a cell
   deduction.
-- The player's own shield blast and rush now also shatter the shield and start
-  its 3-second rebuild timer.
+- The player's own shield blast, and a rush with the shield still up, now also
+  shatter the shield and start its 3-second rebuild timer.
 - A successful shield blast now has an 18-tic (~0.51 s) no-fire window before
   the weapon can enter its normal firing states again; firing with a non-full
   gauge does not enter the cooldown.
