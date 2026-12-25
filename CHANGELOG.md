@@ -4,6 +4,17 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Shield rush running feel (working, 2026-12-26)
+
+**Added**
+
+- The lunge now simulates running with up to three visual steps: a
+  running-strength weapon bob, a ±3-unit view bob per step, and a short
+  1.5-intensity quake at each footfall. The stepping continues while the rush
+  moves, until the enemy, wall or 384-unit ending stops it. A `rushDoneTic`
+  guard keeps it to one 32-unit step per tic even when `ShieldTick` is called
+  twice in one tic; no new sprites yet.
+
 ## Parry timing window (working, 2026-12-26)
 
 **Changed**

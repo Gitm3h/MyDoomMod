@@ -286,8 +286,10 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   first enemy reached, on a wall, or at the end of the lunge. The enemy hit takes
   a heavy direct hit, everything nearby takes the splash, and the shield takes
   the backblast so the player takes none. The blast shatters the shield and
-  starts its 3-second rebuild. The press is buffered for about a second, so the
-  shield and rush keys do not need to be pressed together.
+  starts its 3-second rebuild. While the lunge runs, the view and weapon bob and
+  up to three steps each add a short screen shake; sprites to sell the speed are
+  still future. The press is buffered for about a second, so the shield and rush
+  keys do not need to be pressed together.
 
 ### One-time setup
 

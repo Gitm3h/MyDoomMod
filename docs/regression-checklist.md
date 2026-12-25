@@ -49,6 +49,8 @@ Mark each ✔ / ✘ and file a known issue for anything ✘.
 - [ ] Lunge stops at ~384 units with nothing in the way.
 - [ ] Lunge stops on an enemy, and on a wall.
 - [ ] The gauge is emptied every time.
+- [ ] During a full-length rush the view and weapon bob in three steps and the
+      screen shakes at each footfall; the effects stop when the rush detonates.
 
 ## Engine
 

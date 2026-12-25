@@ -139,6 +139,16 @@ declares the action and sets no binds).
   (`CheckMove` then `SetOrigin`), 12 steps to a cap of **384 units**. Velocity
   writes lose to movement input and `A_Warp` will not move a player at all; a
   checked teleport is the only method here that actually goes where it says.
+  A `rushDoneTic` guard ensures one 32-unit step per tic even if two
+  zero-duration `ShieldTick` calls land in the same game tic.
+- **Running feel (no sprites yet, 2026-12-26):** the 12 microsteps are grouped
+  into three visual steps of four (128 units each). Each step sets a
+  running-strength engine weapon bob (`player.bob`), shifts the view position by
+  ±3 map units (0, −3, 0, +3 over the four tics), and starts a short
+  **1.5**-intensity, 4-tic quake at the footfall. The effects are applied after
+  every successful microstep and continue until the enemy, wall or 384-unit
+  ending stops the lunge. Sprites for the later animation pass are still future
+  work.
 - **Endings**, all three verified in the console log:
   - nothing reached → full **384 units** travelled, then the charge goes off;
   - enemy in reach (72 units, front arc) → stop and detonate on it;
@@ -163,7 +173,9 @@ being up and swinging. The lunge is 12 teleport steps of 32 units, so one sprite
 frame per step lines up with the movement without any extra timing code. The three
 endings (distance, enemy, wall) all detonate at the same point in the sequence, so
 the same frames serve all three: shield up, steps, gun up, shield turns to take
-the backblast.
+the backblast. The current no-sprite running pass groups those 12 microsteps
+into three visual steps of four (see Running feel above); a later sprite pass
+can still animate each 32-unit microstep if that reads better.
 
 - **Cost**: the full 4 charge, taken with `ScriptUtil.TakeInventory` (the action
   function `A_TakeInventory` silently failed outside an action context, which

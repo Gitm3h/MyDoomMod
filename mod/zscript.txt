@@ -597,6 +597,8 @@ class PlasmaPistol : Pistol replaces Pistol
 		pp.rushStart = me.pos;
 		pp.rushLastPos = me.pos;
 		pp.rushStartTic = level.time;
+		pp.rushSteps = 0;
+		pp.rushDoneTic = level.time;	// first 32-unit step is on the next tic
 		pp.rushUntil = level.time + 20;		// hard cap on the lunge
 		pp.rushHit = null;
 		ScriptUtil.TakeInventory(player.mo, 'PlasmaPistolCharge', 4);
@@ -654,9 +656,39 @@ class PlasmaPistol : Pistol replaces Pistol
 		A_Print("Shield destroyed");
 	}
 
+	// No-sprites running feel for the lunge. One visual stride is four of the
+	// 32-unit microsteps, so the 384-unit cap is three strides. The teleport
+	// leaves the engine no velocity to drive its own running bob, so feed it a
+	// running-strength bob, bounce the view position directly, and add a short
+	// quake at each footfall. Called after every successful microstep.
+	action void RushRunningFx(PlasmaPlayer pp)
+	{
+		if (player == null || pp.rushSteps <= 0) { return; }
+		int index = pp.rushSteps - 1;
+		int phase = index % 4;
+		if (index / 4 > 2) { return; }	// three visual steps at most
+
+		// Engine weapon bob. The engine clears player.bob from velocity each tic,
+		// so this has to be refreshed every rush tic.
+		player.bob = 16.0;
+
+		// Camera bob: 0, down, 0, up across the four tics of a stride. Changing
+		// the view height directly affects the camera, not just the weapon.
+		if (phase == 1) { player.viewz -= 3.0; }
+		else if (phase == 3) { player.viewz += 3.0; }
+
+		// The footfall lands at the start of each visual stride.
+		if (phase == 0) { A_Quake(1.5, 4, 0, 0); }
+	}
+
 	// One tic of the lunge. Returns true while it should continue.
 	action bool RushStep(PlasmaPlayer pp, Actor me)
 	{
+		// Weapon zero-duration frames can call ShieldTick twice in one tic.
+		// A step is one 32-unit move; do not double-move or double-apply the bob.
+		if (pp.rushDoneTic == level.time) { return true; }
+		pp.rushDoneTic = level.time;
+
 		double fx = cos(me.angle);
 		double fy = sin(me.angle);
 
@@ -673,6 +705,9 @@ class PlasmaPistol : Pistol replaces Pistol
 		{
 			return false;
 		}
+
+		pp.rushSteps++;
+		RushRunningFx(pp);
 
 		// Anything alive in front, close enough to be reached.
 		ThinkerIterator it = ThinkerIterator.Create("Actor");
@@ -1362,7 +1397,8 @@ class PlasmaPlayer : DoomPlayer
 	int parryWindowEnd;
 	int godUntil;
 	int rushUntil;
-	int rushDoneTic;
+	int rushDoneTic;	// tic whose single 32-unit step has already been applied
+	int rushSteps;		// successful 32-unit steps in this lunge
 	bool rushActive;
 	bool rushHeldPrev;
 	Actor rushHit;
