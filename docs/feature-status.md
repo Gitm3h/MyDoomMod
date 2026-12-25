@@ -210,14 +210,15 @@ This is an angle test, not the final weapon: chunk 2 stays open.
   fires on the same tick, C 14, then on release B 4 and A 5; held interval
   stays 18 tics. The return transition adds 4 tics to the single-shot
   recovery.
-- **Bolt origin:** both player bolts now pass `spawnofs_xy:-13.6`. The
-  firing-pose bore sits around x=546 in the current 1364×749 window, left of
-  the aim point; at FOV 90 this offset puts the first visible projectile frame
-  back on the bore instead of to its right. The old +7.5 value (meant for an
-  earlier gun position) was the cause of the bolts appearing right of the
-  pistol. In-flight bolt offsets are unchanged; enemy bolts and parried bolts
-  are untouched. If the window or FOV changes a lot, this value may need
-  retuning.
+- **Bolt origin:** both player bolts now pass `spawnofs_xy:-12.5` (played with
+  -13.6 and pulled back slightly because that left the bolt a little too far
+  left). The firing-pose bore sits around x=546 in the current 1364×749
+  window, left of the aim point; at FOV 90 this offset puts the first visible
+  projectile frame back on the bore instead of to its right. The old +7.5
+  value (meant for an earlier gun position) was the cause of the bolts
+  appearing right of the pistol. In-flight bolt offsets are unchanged; enemy
+  bolts and parried bolts are untouched. If the window or FOV changes a lot,
+  this value may need retuning.
 - **Verified:** compiles and loads clean. Game captures show the current idle
   pose; the tap-fire harness was rerun after the return tail was added. A
   no-monster test at `i_timescale 0.3` shows the plasma bolt starting at the
