@@ -210,11 +210,11 @@ This is an angle test, not the final weapon: chunk 2 stays open.
   fires on the same tick, C 14, then on release B 4 and A 5; held interval
   stays 18 tics. The return transition adds 4 tics to the single-shot
   recovery.
-- **Bolt origin:** both player bolts now pass `spawnofs_xy:-12.5` (played with
-  -13.6 and pulled back slightly because that left the bolt a little too far
-  left). The firing-pose bore sits around x=546 in the current 1364×749
-  window, left of the aim point; at FOV 90 this offset puts the first visible
-  projectile frame back on the bore instead of to its right. The old +7.5
+- **Bolt origin:** both player bolts now pass `spawnofs_xy:-12.0` (played with
+  -13.6, then -12.5, and moved 5 screen pixels further right at the owner's
+  request). The firing-pose bore sits left of the aim point; at the bolt's
+  first visible frame (about 50 units out, FOV 90) half a world unit is about
+  five screen pixels, so -12.5 to -12.0 is the requested nudge. The old +7.5
   value (meant for an earlier gun position) was the cause of the bolts
   appearing right of the pistol. In-flight bolt offsets are unchanged; enemy
   bolts and parried bolts are untouched. If the window or FOV changes a lot,
