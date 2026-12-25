@@ -8,10 +8,10 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests the -12.0 bolt spawn; spawn-switching bug still open; chunk 2 remains open
+Next action: owner playtests the -12.0 bolt spawn and the bob-following bolt while walking and firing; if the two positions remain, autoaim is the next suspect; chunk 2 remains open
 Blocked on: nothing
-Last session: 2026-12-25, implementation chat, moved the player bolt spawn
-              5 screen pixels right to -12.0; spawn-switching bug still open
+Last session: 2026-12-25, implementation chat, moved the player bolt 5 screen pixels
+              right to -12.0 and made player shots follow the weapon bob
 
 ---
 

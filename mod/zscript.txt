@@ -433,6 +433,32 @@ class PlasmaPistol : Pistol replaces Pistol
 		A_OverlayFlags(10, PSPF_ADDBOB, false);
 		A_OverlayFlags(10, PSPF_ADDWEAPON, false);
 	}
+	// The gun layer bobs independently of the world spawn. When a burst starts
+	// A_WeaponReady stops being called, so the layer's bob decays to centre over
+	// several tics; the bolt still leaves the fixed spawn, so the two drift apart
+	// and the bolt appears to come from two places. Offset the spawn by the
+	// current weapon bob so it stays on the gun while that settles.
+	//
+	// At the bolt's first visible frame (speed 50, one tic out, FOV 90) one
+	// weapon-layer x unit is 0.3125 world units and one y unit is 0.375. These
+	// ratios are independent of resolution and aspect; see feature-status.md.
+	action void FirePlayerBolt(bool heavy)
+	{
+		if (player == null || player.mo == null) { return; }
+
+		Vector2 bob = player.mo.BobWeapon(0.0);
+		double lateral = -12.0 + bob.x * 0.3125;
+		double height = -bob.y * 0.375;
+
+		if (heavy)
+		{
+			A_FireProjectile("HeavyPlasmaBall", spawnofs_xy:lateral, spawnheight:height);
+		}
+		else
+		{
+			A_FireProjectile("FastPlasmaBall", spawnofs_xy:lateral, spawnheight:height);
+		}
+	}
 	// The shot counter lives in the player's inventory and inventory survives a
 	// level change, so the 5th shot would follow the player into the next map
 	// (and could set off a rocket-strength blast in a corridor they just walked
@@ -1139,7 +1165,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		// runs B 4 then A 5 so the sprite returns 1 -> 2 -> 3.
 		PISG B 4;
 		PISG B 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "HeavyShot");
-		PISG C 0 A_FireProjectile("FastPlasmaBall", spawnofs_xy:-12.0);
+		PISG C 0 FirePlayerBolt(false);
 		PISG C 0 A_GiveInventory("PlasmaPistolCharge", 1);
 		PISG C 0 UpdateBatteryBar();
 		PISG C 10;
@@ -1149,7 +1175,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		Goto Ready;
 	HeavyShot:
 		// the heavy shot uses the same transition pose; the shot uses pose 1.
-		PISG C 0 A_FireProjectile("HeavyPlasmaBall", spawnofs_xy:-12.0);
+		PISG C 0 FirePlayerBolt(true);
 		PISG C 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISG C 0 UpdateBatteryBar();
 		PISG C 14;
@@ -1166,7 +1192,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG C 0 ShieldCue();		// keep the cue running during held fire
 		PISG C 4;
 		PISG C 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "HeavyHold");
-		PISG C 0 A_FireProjectile("FastPlasmaBall", spawnofs_xy:-12.0);
+		PISG C 0 FirePlayerBolt(false);
 		PISG C 0 A_GiveInventory("PlasmaPistolCharge", 1);
 		PISG C 0 UpdateBatteryBar();
 		PISG C 10;
@@ -1175,7 +1201,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 5;			// then 2 -> 3 back to idle
 		Goto Ready;
 	HeavyHold:
-		PISG C 0 A_FireProjectile("HeavyPlasmaBall", spawnofs_xy:-12.0);
+		PISG C 0 FirePlayerBolt(true);
 		PISG C 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISG C 0 UpdateBatteryBar();
 		PISG C 14;

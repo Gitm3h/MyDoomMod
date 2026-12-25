@@ -219,12 +219,24 @@ This is an angle test, not the final weapon: chunk 2 stays open.
   appearing right of the pistol. In-flight bolt offsets are unchanged; enemy
   bolts and parried bolts are untouched. If the window or FOV changes a lot,
   this value may need retuning.
+- **Bolt follows the gun bob:** the weapon layer's bob is a render-time offset;
+  it does not move the world spawn. When a burst starts `A_WeaponReady` stops
+  being called, so the layer's bob decays to centre over several tics while the
+  bolt still leaves the fixed spawn. The first shots of a burst can therefore
+  sit at a different spot relative to the pistol than later shots. The new
+  `FirePlayerBolt` helper reads `PlayerPawn.BobWeapon(0)` at each shot and
+  offsets `spawnofs_xy` and `spawnheight` by the current bob. At the bolt's
+  first visible frame (about 50 units out, FOV 90), one weapon-layer x unit is
+  0.3125 world units and one y unit is 0.375; the ratios are independent of
+  resolution and aspect. Enemy and parried bolts are untouched. Autoaim is
+  unchanged.
 - **Verified:** compiles and loads clean. Game captures show the current idle
   pose; the tap-fire harness was rerun after the return tail was added. A
-  no-monster test at `i_timescale 0.3` shows the plasma bolt starting at the
-  gun instead of the crosshair. The `Hold` refire loop has not been exercised
-  with a real held trigger (synthetic input cannot focus the game window here);
-  it needs an owner playtest.
+  no-monster capture shows the plasma bolt starting at the gun instead of the
+  crosshair. The bob-following shot helper needs an owner playtest while moving
+  (walk and fire); synthetic input cannot hold the game window reliably here.
+  The `Hold` refire loop has not been exercised with a real held trigger; it
+  needs an owner playtest.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB
