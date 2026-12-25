@@ -609,10 +609,9 @@ class PlasmaPistol : Pistol replaces Pistol
 		double fy = sin(me.angle);
 		Vector3 at = me.pos + (fx * 32, fy * 32, 0);
 
-		// The gun goes off. If the shield is still actually up it takes the
-		// backblast; if it was released or broke during the lunge, the player is
-		// caught in the same close-range splash instead.
-		bool shieldUp = pp.shieldHeld && pp.shieldBrokenUntil == 0;
+		// The gun goes off and the shield takes the backblast: the enemy reached
+		// takes a heavy direct hit, everything else takes the splash, and the
+		// player takes nothing.
 		Actor victim = pp.rushHit;
 		pp.rushHit = null;
 		pp.rushActive = false;
@@ -629,23 +628,6 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 		ShieldBurstAt(at, me);
 
-		// ShieldBurstAt deliberately exempts its owner. With the shield no longer
-		// up there is nothing to exempt, so apply the same 64/112 splash to the
-		// player at their distance from the blast.
-		if (!shieldUp)
-		{
-			Vector3 self = me.pos - at;
-			double selfD2 = self dot self;
-			if (selfD2 < 112.0 * 112.0)
-			{
-				int dmg = int(64.0 * (1.0 - selfD2 / (112.0 * 112.0)));
-				if (dmg > 0)
-				{
-					me.DamageMobj(me, me, dmg, 'PlasmaSplash', 0, 0);
-				}
-			}
-		}
-
 		// The burst helper spawns a small bloom; a rush deserves a real one.
 		Actor big = Spawn("PlasmaBloom", at, ALLOW_REPLACE);
 		if (big != null)
@@ -655,7 +637,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 		A_StartSound("weapons/rocklx", CHAN_WEAPON);
 		A_Quake(6, 10, 0, 0);
-		if (shieldUp) { BreakOwnShield(); }
+		BreakOwnShield();
 	}
 
 	// The shield's own blast and rush are explosions too, so they shatter the

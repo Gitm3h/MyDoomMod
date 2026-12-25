@@ -109,8 +109,7 @@ Last updated after installing the four-frame idle loop (chunk 2 still open).
   `A_WeaponReady`, and the `Fire` state diverts to `ShieldBlastFire` when the
   shield is up. Nothing reads buttons any more.
 - **Breaking and regeneration**: an explosive bolt (`HeavyPlasmaBall`) stopped by
-  the shield destroys it; the shield's own blast, and a rush detonating while
-  the shield is still up, do the same. The
+  the shield destroys it; the shield's own blast and rush do the same. The
   enemy-bolt case is caught in two places: the shield scan bursting the bolt, and
   the damage gate blocking explosive damage. `BreakShield()` on
   `PlasmaPlayer` drops the shield (`shieldHeld = false`, speed restored, parry
@@ -145,13 +144,11 @@ declares the action and sets no binds).
   - enemy in reach (72 units, front arc) → stop and detonate on it;
   - something solid → `CheckMove` refuses the step, which counts as reaching a
     wall: stop and detonate.
-- **Impact**: the reached enemy takes a **100 damage direct hit** and everything
-  nearby takes the normal splash (64 within 112). If the shield is still up at
-  detonation, it takes the backblast, the player takes nothing, and the shield
-  shatters and starts its 3-second rebuild timer. If the shield was released or
-  broken during the lunge, the player is caught in the same 64/112 splash and
-  there is no shield left to shatter. A 3× bloom, the rocket crack and a shake
-  play at the point of impact.
+- **Impact**: the reached enemy takes a **100 damage direct hit**, everything
+  nearby takes the normal splash (64 within 112), and the player takes nothing —
+  the shield is held up to take the backblast. The detonation also shatters the
+  shield and starts its 3-second rebuild timer. A 3× bloom, the rocket crack and
+  a shake play at the point of impact.
 - **Order of the press**: the rush key **first**, then the shield. That is the
   order that works in play (verified by the player), and the 40-tic buffer is
   what makes it possible: the press is remembered while the shield comes up.
