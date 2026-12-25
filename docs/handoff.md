@@ -8,11 +8,12 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtest of the D-frame shot/bolt alignment, recoil, bob and Hold; then plan the charged-colour weapon art
+Next action: plan/implement the charged-colour weapon art (the remaining chunk 2 item); owner playtest of recoil/bob/Hold is still pending
 Blocked on: nothing
 Last session: 2026-12-25, implementation chat, installed/wired the six-frame recoil
               set, snapped the installed frames to PLAYPAL, and moved the shot
-              onto flash frame D (lateral base -10.5 retained)
+              onto flash frame D (lateral base -10.5 retained); owner confirmed
+              the D-frame projectile looks right
 
 ---
 

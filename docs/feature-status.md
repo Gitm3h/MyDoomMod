@@ -260,8 +260,9 @@ chunk 2 stays open.
   clean. All visible pixels in the six installed frames were checked as exact
   PLAYPAL colors; the sizes and offsets still match the install. The shot now
   resolves on D, and D's muzzle/flash axis was compared with C before retaining
-  the -10.5 lateral base. An owner playtest of the recoil/bob/Hold behavior and
-  bolt alignment with a real held trigger remains open.
+  the -10.5 lateral base. The owner playtest confirmed the D-frame projectile
+  looks right (2026-12-25); the recoil/bob/Hold behavior with a real held
+  trigger and the bob-following helper still need confirmation.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB
