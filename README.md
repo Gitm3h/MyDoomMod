@@ -278,7 +278,8 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   anyway, the parry is silently discarded.
 - **Shield blast** — with the battery full, primary fire while the shield is up
   detonates a bolt just in front of you. Short range, no self-damage, costs the
-  four charge, and shatters the shield.
+  four charge, and shatters the shield. A successful blast has a half-second
+  firing lockout, so the trigger pull cannot become an immediate normal shot.
 - **Explosion rush** — its own key, pressed while the shield is up and the gauge
   full: the player lunges up to **384 units** and the charge goes off on the
   first enemy reached, on a wall, or at the end of the lunge. The enemy hit takes

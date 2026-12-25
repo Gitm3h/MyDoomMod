@@ -13,6 +13,9 @@ checkpoint carries its own tag.
   deduction.
 - The player's own shield blast and rush now also shatter the shield and start
   its 3-second rebuild timer.
+- A successful shield blast now has an 18-tic (~0.51 s) no-fire window before
+  the weapon can enter its normal firing states again; firing with a non-full
+  gauge does not enter the cooldown.
 
 ## Refined pistol art and recoil (working, 2026-12-25)
 

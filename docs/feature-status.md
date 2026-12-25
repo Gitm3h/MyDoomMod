@@ -96,9 +96,14 @@ Last updated after installing the four-frame idle loop (chunk 2 still open).
 - **Shield blast**: with the gauge full, primary fire while raised detonates a
   bolt 56 units in front. Short range, no self-damage, shove backwards, splash to
   enemies, costs the 4 charge. The detonation also shatters the shield and starts
-  its 3-second rebuild timer. Delivered by the **engine's fire event**, not by
-  polling: `ShieldHold` carries `A_WeaponReady`, and the `Fire` state diverts to
-  `ShieldBlastFire` when the shield is up. Nothing reads buttons any more.
+  its 3-second rebuild timer. A successful blast then sits in an 18-tic (~0.51 s
+  at 35 tics/second) no-`A_WeaponReady` cooldown, so the trigger pull that fired
+  the blast cannot launch an immediate normal bolt once the shield drops. The
+  cooldown is only entered when the blast actually fires; a fire press with a
+  non-full gauge falls back to `ShieldHold` with the shield still up. Delivered by
+  the **engine's fire event**, not by polling: `ShieldHold` carries
+  `A_WeaponReady`, and the `Fire` state diverts to `ShieldBlastFire` when the
+  shield is up. Nothing reads buttons any more.
 - **Breaking and regeneration**: an explosive bolt (`HeavyPlasmaBall`) stopped by
   the shield destroys it; the shield's own blast and rush do the same. The
   enemy-bolt case is caught in two places: the shield scan bursting the bolt, and

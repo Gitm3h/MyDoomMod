@@ -1197,7 +1197,16 @@ class PlasmaPistol : Pistol replaces Pistol
 		Goto Ready;
 	ShieldBlastFire:
 		PISG A 0 { ShieldBlastNow(); }
+		PISG A 0 A_JumpIfInventory("ShieldBrokenToken", 1, "ShieldBlastCooldown");
 		Goto ShieldHold;
+	// 18 tics at 35 tics/second is about half a second. There is deliberately no
+	// A_WeaponReady in this state, so the fire button that triggered the blast
+	// cannot start a normal shot the moment the shield drops. Only a successful
+	// blast reaches this: the token check above falls back to ShieldHold when the
+	// gauge was not full.
+	ShieldBlastCooldown:
+		PISG A 18;
+		Goto ShieldOff;
 	Fire:
 		PISG A 0 ShieldCue();		// bolts arrive while shooting too
 		PISG A 0 A_JumpIfInventory("ShieldBrokenToken", 1, "FireShoot");
