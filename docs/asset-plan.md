@@ -97,10 +97,10 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   four firing frames C–F use ×1.20. All six are anchored by their visible art,
   with the left edge at x=18 in the 320×200 weapon field and the bottom at
   y=168; in the current window that leaves about 3 screen pixels between the gun
-  and the health digits. `tools/install_gun_frames.py` does the scaling and
-  offsets; installed frames are A 149×115 (`grAb -10,-53`), B 171×129
-  (`-5,-39`) and C/D/E/F 184×138 (`-4,-30`); see feature-status.md for state
-  wiring and playtest status. The raw owner exports are `graphics/4.png` (aim,
+  and the health digits. `tools/install_gun_frames.py` does the scaling, offsets
+  and palette matching; installed frames are A 149×115 (`grAb -10,-53`),
+  B 171×129 (`-5,-39`) and C/D/E/F 184×138 (`-4,-30`); see feature-status.md
+  for state wiring and playtest status. The raw owner exports are `graphics/4.png` (aim,
   1152×864), `graphics/5.png` (transition, 1152×864), `graphics/6.png` (idle,
   1152×888), `graphics/2.png` (flash, 1152×864), `graphics/1.png` (peak,
   1152×864) and `graphics/3.png` (recovery, 1152×864). The numbers are not
@@ -128,13 +128,17 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   resamples the raw exports into `gun-03/02/01/04/05/06.png`; then
   `tools/install_gun_frames.py` copies those source PNGs into `mod/sprites`,
   scales the set by `--base`, pulls the transition and firing frames with
-  `--depth2`/`--depth1`, and writes offsets so all six share the
-  `--left`/`--bottom` anchors. `tools/install_gun_sprite.py` remains for a
-  single-drawing install. A drawing made at the original frames can also be
-  dropped into `mod/sprites/` and given offsets with
-  `tools/fix_sprite_offsets.py`.
-- **Palette:** decision 5 expects paletted art. Truecolour drawings render, but
-  the choice is the owner's to make and record.
+  `--depth2`/`--depth1`, snaps every visible pixel to the nearest `PLAYPAL`
+  entry (alpha preserved, no dithering) through
+  `tools/palette/match_palette.py`, and writes offsets so all six share the
+  `--left`/`--bottom` anchors. The raw and processed sources stay full-colour.
+  `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
+  made at the original frames can also be dropped into `mod/sprites/` and given
+  offsets with `tools/fix_sprite_offsets.py`.
+- **Palette:** decision 5 expects paletted art. The installed gun frames are now
+  palette-constrained RGBA (exact `PLAYPAL` RGB, soft alpha kept, not indexed);
+  truecolour still doesn't support engine translations. The battery gauge and
+  bolt set remain RGBA with colours sampled from the palette for now.
 - **Done when:** the pistol never appears in play, and the art is the owner's.
 
 ### 3. Bolt and explosion — S **done**

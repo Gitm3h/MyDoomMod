@@ -25,6 +25,10 @@ checkpoint carries its own tag.
 - The bolt lateral base offset was retuned to `-10.5` for the current aim/firing
   base frame. The shot action still resolves on that frame; moving it to the
   flash frame and calibrating that frame's muzzle is still open.
+- The six installed gun frames are now snapped to exact `PLAYPAL` colours after
+  resampling, with alpha preserved and no dithering. The raw exports and
+  processed sources stay full-colour; the installed frames remain RGBA, not
+  indexed, so engine translations still do not apply.
 
 **Open**
 
