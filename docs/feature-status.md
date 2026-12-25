@@ -179,16 +179,16 @@ This is an angle test, not the final weapon: chunk 2 stays open.
   edge at x=18 in the 320x200 weapon field and their visible bottom at y=168.
   In the current window that leaves about 3 screen pixels between the gun and
   the health digits (health digits end at ~251 px, gun starts at ~254 px).
-  Gun-03 (idle) is used at 1:1; gun-02 is scaled ×1.12 and gun-01 ×1.20 so the
-  gun comes closer to the face as the transition plays (2 first, 1 a little
-  more). Installed frames are PISG A 175×135, B 174×151, C 186×162, with
-  `grAb` (-14,-33), (-13,-17), (-12,-6); the tool scales in premultiplied alpha
-  with LANCZOS and takes `--left`, `--bottom`, `--scale3`, `--scale2`,
-  `--scale1`. The source PNGs stay `graphics/gun-03/02/01.png`. The old
-  high-res animation sets (`gun-0001..3.ase`, `PISG` D–H, `PISC`/`PISE`,
-  `install_gun_animations.py`) were removed from the repo on 2026-12-25; the
-  `.ase` originals are still in the owner's Brainstorming folder and in git
-  history.
+  The set now uses `BASE = 0.85` (about 15% smaller than the previous test);
+  gun-02 and gun-01 keep their pull toward the viewer at ×1.12 and ×1.20 of the
+  idle frame. Installed frames are PISG A 149×115, B 148×129, C 158×138, with
+  `grAb` (-17,-53), (-14,-39), (-13,-30). The tool scales in premultiplied
+  alpha with LANCZOS and takes `--base`, `--left`, `--bottom`, `--depth2` and
+  `--depth1` (the old `--scale2`/`--scale1` names still work); the source PNGs
+  stay `graphics/gun-03/02/01.png`. The old high-res animation sets
+  (`gun-0001..3.ase`, `PISG` D–H, `PISC`/`PISE`, `install_gun_animations.py`)
+  were removed from the repo on 2026-12-25; the `.ase` originals are still in
+  the owner's Brainstorming folder and in git history.
 - **State wiring:** Ready, Select, Deselect and the shield states all use
   `PISG A`. `FireShoot` shows `PISG B` for 4 tics, then fires and shows
   `PISG C` (10 tics ordinary, 14 tics heavy) before the `A 5 A_ReFire` tail.
@@ -206,12 +206,11 @@ This is an angle test, not the final weapon: chunk 2 stays open.
 - **Bolt origin:** both player bolts still pass `spawnofs_xy:7.5`, unchanged
   from the previous test. In-flight bolt offsets are unchanged; enemy bolts and
   parried bolts are untouched.
-- **Verified:** compiles and loads clean. With the new left/scaled layout, game
-  captures show idle (3), transition (2) and firing (1); the gun's visible left
-  edge measured ~3 screen pixels clear of the health digits in the current
-  window, and 2/1 are visibly larger than 3. The `Hold` refire loop has not
-  been exercised with a real held trigger (synthetic input cannot focus the
-  game window here); it needs an owner playtest.
+- **Verified:** compiles and loads clean. With the current 0.85 layout, a game
+  capture shows the idle pose and the left edge stays anchored at x=18; a
+  tap-fire run still completes through the 2/1 poses. The `Hold` refire loop
+  has not been exercised with a real held trigger (synthetic input cannot focus
+  the game window here); it needs an owner playtest.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB

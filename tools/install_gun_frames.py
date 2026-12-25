@@ -6,16 +6,18 @@ Mapping (owner's numbers, which run in reverse):
     gun-01.png -> PISGC0   firing
 
 The art is anchored by its visible left edge and bottom edge, not by the PNG
-canvas: the sources have different widths and transparent margins. The idle
-frame is used at 1:1, while 2 and 1 are enlarged so the gun reads as coming
-closer to the face as the trigger is pulled (2 first, 1 a little more). All
-three put their visible left edge at `--left` virtual pixels and their visible
-bottom at `--bottom` (168 is the top of the status bar). The default left edge
-is just clear of the health count at 320x200.
+canvas: the sources have different widths and transparent margins. BASE sets
+the overall size; the idle frame is BASE, while 2 and 1 are enlarged relative
+to it so the gun reads as coming closer to the face as the trigger is pulled
+(2 first, 1 a little more). All three put their visible left edge at `--left`
+virtual pixels and their visible bottom at `--bottom` (168 is the top of the
+status bar). The default left edge is just clear of the health count at
+320x200.
 
 Usage:
     python tools/install_gun_frames.py
-    python tools/install_gun_frames.py --left 18 --scale2 1.12 --scale1 1.20
+    python tools/install_gun_frames.py --base 0.8
+    python tools/install_gun_frames.py --left 18 --depth2 1.12 --depth1 1.20
 """
 import argparse
 import os
@@ -35,8 +37,12 @@ SPRITES = os.path.join(ROOT, "mod", "sprites")
 LEFT = 18
 BOTTOM = 168
 
-# Depth pull: gun-03 idle is the baseline, gun-02 comes toward the viewer,
-# gun-01 a little further.
+# Overall size of the installed set relative to the source PNGs. 0.85 is ~15%
+# smaller than the previous full-size placement.
+BASE = 0.85
+
+# Depth pull relative to BASE: gun-03 idle is the baseline, gun-02 comes toward
+# the viewer, gun-01 a little further.
 SCALES = {
     "gun-03.png": 1.0,
     "gun-02.png": 1.12,
@@ -62,11 +68,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--left", type=int, default=LEFT)
     ap.add_argument("--bottom", type=int, default=BOTTOM)
-    ap.add_argument("--scale3", type=float, default=SCALES["gun-03.png"])
-    ap.add_argument("--scale2", type=float, default=SCALES["gun-02.png"])
-    ap.add_argument("--scale1", type=float, default=SCALES["gun-01.png"])
+    ap.add_argument("--base", type=float, default=BASE)
+    ap.add_argument("--depth3", "--scale3", dest="depth3", type=float, default=SCALES["gun-03.png"])
+    ap.add_argument("--depth2", "--scale2", dest="depth2", type=float, default=SCALES["gun-02.png"])
+    ap.add_argument("--depth1", "--scale1", dest="depth1", type=float, default=SCALES["gun-01.png"])
     args = ap.parse_args()
-    scales = {"gun-03.png": args.scale3, "gun-02.png": args.scale2, "gun-01.png": args.scale1}
+    scales = {
+        "gun-03.png": args.base * args.depth3,
+        "gun-02.png": args.base * args.depth2,
+        "gun-01.png": args.base * args.depth1,
+    }
 
     for src_name, sprite in JOBS:
         src_path = os.path.join(GRAPHICS, src_name)
