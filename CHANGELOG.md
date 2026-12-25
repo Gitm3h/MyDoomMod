@@ -12,19 +12,20 @@ checkpoint carries its own tag.
   aim/firing base, firing flash, recoil peak and recovery. The blue-white muzzle
   flash and its glow on the gun, glove and forearm are baked into the firing
   frames rather than drawn as a separate sprite.
-- The firing states now play the recoil cycle `C → D → E → F → C`: flash 1 tic,
-  peak 2 tics (3 tics heavy), recovery 2 tics (3 tics heavy), then the aim pose
-  for the rest of the hold. The existing 14/18-tic held-fire intervals are
-  unchanged.
+- The firing states now play the recoil cycle `C → D → E → F → C` and resolve
+  the shot on the flash frame `D`: flash 1 tic, peak 2 tics (3 tics heavy),
+  recovery 2 tics (3 tics heavy), then the aim pose for the rest of the hold.
+  The existing 14/18-tic held-fire intervals are unchanged.
 
 **Changed**
 
 - All six frames are anchored by visible art at left 18 / bottom 168 and
   installed behind the same `0.85` base scale; the four firing frames share the
   `1.20` pull.
-- The bolt lateral base offset was retuned to `-10.5` for the current aim/firing
-  base frame. The shot action still resolves on that frame; moving it to the
-  flash frame and calibrating that frame's muzzle is still open.
+- The bolt now resolves on the flash frame `D` and keeps the `-10.5` lateral
+  base: D's sight/flash axis is within about one weapon pixel of `C`
+  horizontally. The recalibration was lateral only; the existing bob-only
+  height term is unchanged.
 - The six installed gun frames are now snapped to exact `PLAYPAL` colours after
   resampling, with alpha preserved and no dithering. The raw exports and
   processed sources stay full-colour; the installed frames remain RGBA, not

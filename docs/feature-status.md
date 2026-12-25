@@ -167,8 +167,7 @@ the backblast.
 ### Weapon sprite set (asset-plan chunk 2) — owner's refined six-frame set (2026-12-25)
 The pistol has six installed frames: idle, transition and aim/firing base, plus
 three recoil frames (flash, peak, recovery) that are now part of the firing
-cycle. The shot still resolves on the aim frame C; moving it to the flash frame
-and retuning the bolt origin is the next step. This is not the final weapon:
+cycle. The shot now resolves on the flash frame D. This is not the final weapon:
 chunk 2 stays open.
 
 | Raw (`graphics/`) | Source | Sprite frame | Source size | Role |
@@ -216,36 +215,35 @@ chunk 2 stays open.
   `.ase` originals are still in the owner's Brainstorming folder and in git
   history. The new recoil frames reuse the PISG D–F letters.
 - **State wiring (A–F):** Ready, Select, Deselect and the shield states use
-  `PISG A`. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on `PISG C`,
-  then plays the recoil cycle `D 1, E 2, F 2, C 5` ordinary or `D 1, E 3, F 3,
-  C 7` heavy. At the end of the final C, `A_ReFire` is checked on a zero-duration
-  state: if the trigger is held it enters `Hold`/`HeavyHold`; if released the
-  tail plays `PISG B` for 4 tics then `PISG A` for 5 tics. `Hold` waits `C 4`,
-  resolves its shot on `C`, and runs the same D/E/F/C cycle; `HeavyHold` does the
-  same without the wait. The shot action is still on `C`, so D–F are display-only
-  frames for now; moving the shot to `D` and recalibrating the bolt origin is the
-  next step. `A_GunFlash` is not used; the flash is baked into D, with fading
+  `PISG A`. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on `PISG D`
+  with the charge change on the same zero-duration state, then shows `D` for 1
+  tic, `E` for 2 (3 heavy), `F` for 2 (3 heavy) and `C` for 5 (7 heavy). At the
+  end of the final C, `A_ReFire` is checked on a zero-duration state: if the
+  trigger is held it enters `Hold`/`HeavyHold`; if released the tail plays
+  `PISG B` for 4 tics then `PISG A` for 5 tics. `Hold` waits `C 4`, resolves its
+  shot on `D`, and runs the same D/E/F/C cycle; `HeavyHold` does the same without
+  the wait. `A_GunFlash` is not used; the flash is baked into D, with fading
   smoke/sparks in E and a clean F.
 - **Charged gun:** the old orange charged idle loop is gone with
   `PISC`/`plp_gunframe`. The gun stays blue at every charge; the battery gauge
   still shows the charge. A charged version of the new art is not in yet.
-- **Timing:** ordinary: B 4 lead-in, the shot resolves on C0, then D 1, E 2,
+- **Timing:** ordinary: B 4 lead-in, the shot resolves on D0, then D 1, E 2,
   F 2, C 5, then `A_ReFire`; on release B 4 and A 5 follow. The held-fire
   interval stays 14 tics (Hold's C 4 wait plus the 10-tic D/E/F/C cycle).
-  Explosive: B 4 lead-in, the shot resolves on C0, then D 1, E 3, F 3, C 7,
+  Explosive: B 4 lead-in, the shot resolves on D0, then D 1, E 3, F 3, C 7,
   then `A_ReFire`; on release B 4 and A 5. The held interval stays 18 tics.
-- **Bolt origin:** the firing helper's base lateral offset is now -10.5. It was
-  -13.6, then -12.5, then -12.0 after the owner asked for 5 screen pixels right.
-  The current aim/firing base frame (raw `4.png`) puts its sight/bore about 4.9
-  weapon pixels further right relative to the visible-left anchor than the
-  earlier firing frame, because the longer arm stays pinned at the health edge.
-  At the bolt's first visible frame (about 50 units out, FOV 90) one weapon-layer
-  x unit is 0.3125 world units, so that new-art shift adds about 1.5 world units
-  and moves the base to -10.5. The old +7.5 value (meant for an earlier gun
-  position) was the cause of the bolts appearing right of the pistol. The recoil
-  frames D–F are wired for display, but the shot still resolves on C; moving the
-  shot to the flash frame D (raw `2.png`) will require a fresh calibration for
-  that frame. In-flight offsets are unchanged; enemy bolts and parried bolts are
+- **Bolt origin:** the firing helper's base lateral offset stays -10.5 now that
+  the shot resolves on the flash frame D (raw `2.png`). D's sight/flash axis is
+  within about one weapon pixel of C (raw `4.png`) left-to-right, so the lateral
+  base did not move. The history of the base: -13.6, then -12.5, then -12.0 after
+  the owner asked for 5 screen pixels right, then -10.5 when C's art put its
+  sight/bore about 4.9 weapon pixels further right relative to the visible-left
+  anchor than the earlier firing frame. At the bolt's first visible frame (about
+  50 units out, FOV 90) one weapon-layer x unit is 0.3125 world units, so that
+  art shift adds about 1.5 world units. The recalibration here was lateral only;
+  the existing bob-only height term is unchanged. The old +7.5 value (meant for
+  an earlier gun position) was the cause of the bolts appearing right of the
+  pistol. In-flight offsets are unchanged; enemy bolts and parried bolts are
   untouched. If the window or FOV changes a lot, this value may need retuning.
 - **Bolt follows the gun bob:** the weapon layer's bob is a render-time offset;
   it does not move the world spawn. When a burst starts `A_WeaponReady` stops
@@ -260,14 +258,10 @@ chunk 2 stays open.
   unchanged.
 - **Verified:** the six-frame set and the A–F firing wiring compile and load
   clean. All visible pixels in the six installed frames were checked as exact
-  PLAYPAL colors; the sizes and offsets still match the install. The recoil
-  cycle is now referenced by the four firing paths, with the shot still on C.
-  Retuning the bolt origin for the eventual flash-frame shot, and an owner
-  playtest of the recoil/bob/Hold behavior with a real held trigger, remain
-  open.
-- **Pause (2026-12-25):** the owner accepted the installed six-frame set and the
-  recoil wiring as satisfactory for this session. The open items above and the
-  next action in handoff.md remain.
+  PLAYPAL colors; the sizes and offsets still match the install. The shot now
+  resolves on D, and D's muzzle/flash axis was compared with C before retaining
+  the -10.5 lateral base. An owner playtest of the recoil/bob/Hold behavior and
+  bolt alignment with a real held trigger remains open.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB

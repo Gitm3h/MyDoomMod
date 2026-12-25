@@ -110,11 +110,10 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   `gun-03/02/01/04/05/06.png` (widths 175 for idle, 180 for the rest);
   `graphics/gun.png` equals `gun-03.png`. The older raw idle export
   `graphics/gun-03-hires.png` was removed from the working tree (it remains in
-  git history). The firing paths now play C → D → E → F → C, but the shot action
-  is still on C. The aim base's
-  sight/bore put the current bolt offset at -10.5; if the shot moves to the
-  flash frame D, that offset will need recalibration. The old eight-frame
-  animation sets
+  git history). The firing paths play C → D → E → F → C, and the shot action now
+  resolves on D (flash). D's sight/flash axis is within about one weapon pixel
+  of C horizontally, so the bolt lateral base stays -10.5; the recalibration was
+  lateral only. The old eight-frame animation sets
   (`graphics/gun-0001..3.ase`, `PISC`/`PISE`,
   `tools/install_gun_animations.py`) were removed from the repo on 2026-12-25;
   the `.ase` sources are still in the owner's Brainstorming folder and in git
