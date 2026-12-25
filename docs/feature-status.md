@@ -216,9 +216,10 @@ chunk 2 stays open.
   shot on `D`, and runs the same D/E/F/C cycle; `HeavyHold` does the same without
   the wait. `A_GunFlash` is not used; the flash is baked into D, with fading
   smoke/sparks in E and a clean F.
-- **Charged gun:** the old orange charged idle loop is gone with
-  `PISC`/`plp_gunframe`. The gun stays blue at every charge; the battery gauge
-  still shows the charge. A charged version of the new art is not in yet.
+- **Charged gun:** the old orange charged idle loop and its `PISC`/`PISE` art
+  are gone, along with `plp_gunframe`. The gun stays blue at every charge; the
+  battery gauge still shows the charge. The owner will make new charged frames
+  matching the current six-frame set when the charged look returns.
 - **Timing:** ordinary: B 4 lead-in, the shot resolves on D0, then D 1, E 2,
   F 2, C 5, then `A_ReFire`; on release B 4 and A 5 follow. The held-fire
   interval stays 14 tics (Hold's C 4 wait plus the 10-tic D/E/F/C cycle).

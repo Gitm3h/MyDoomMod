@@ -119,12 +119,16 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   (`graphics/gun-0001..3.ase`, `PISC`/`PISE`,
   `tools/install_gun_animations.py`) were removed from the repo on 2026-12-25;
   the `.ase` sources are still in the owner's Brainstorming folder and in git
-  history. There is still no charged-colour version of the new art, so chunk 2
-  stays open.
+  history. There is still no charged-colour version of the new art; the owner
+  will make new frames matching the current set, so chunk 2 stays open.
 - **Earlier attempts (removed):** the code-drawn set (2026-12-11), the
   `graphics/gun.png` interim (2026-12-14), and the high-res eight-frame
   animation test (2026-12-22 to 25). `graphics/gun.png` currently equals
-  `gun-03.png`.
+  `gun-03.png`. Obsolete gun studies `draft-0008.aseprite` (root) and
+  `graphics/Sprite-0001.aseprite` were removed from the working tree on
+  2026-12-25; they remain in git history. The old charged-shot art
+  (`PISC`/`PISE`) and old animation sets were already gone. The owner will make
+  new charged frames matching the current set when that version is wanted.
 - **Bringing a drawing in:** `tools/process_gun_raw.py` first cleans and
   resamples the raw exports into `gun-03/02/01/04/05/06.png`; then
   `tools/install_gun_frames.py` copies those source PNGs into `mod/sprites`,

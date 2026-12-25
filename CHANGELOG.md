@@ -31,12 +31,16 @@ checkpoint carries its own tag.
   removed: borrowed paletted assets use the stock Doom palette, and owner-made
   gun/bolt art is truecolor again. The palette decision is reopened as
   owner-led; the rejected design remains only in git history.
+- Removed obsolete gun studies `draft-0008.aseprite` and
+  `graphics/Sprite-0001.aseprite`. The old charged-shot (`PISC`/`PISE`) art was
+  already gone; new charged frames will match the current six-frame set.
 
 **Open**
 
 - Owner playtest of the recoil/bob behavior and the `Hold`/`HeavyHold` loops
   with a real held trigger.
-- No charged-colour version of the new art yet; chunk 2 remains open.
+- No charged-colour version of the new art yet; the owner will make new charged
+  frames matching the current set, and chunk 2 remains open.
 - Replacement palette is wanted but owner-led and deferred; the stock Doom
   palette is the interim fallback for borrowed art.
 
