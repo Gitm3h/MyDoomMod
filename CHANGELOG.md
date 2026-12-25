@@ -30,6 +30,11 @@ checkpoint carries its own tag.
   resampling, with alpha preserved and no dithering. The raw exports and
   processed sources stay full-colour; the installed frames remain RGBA, not
   indexed, so engine translations still do not apply.
+- The five plasma sprite sets (blue bolt/explosion, red cue, orange bolt and
+  orange explosion) now snap to their matching palette energy ramps plus
+  white/black. All 30 frames are exact `PLAYPAL` colours; alpha and offsets are
+  unchanged, and the separate colour sets remain because the sprites are still
+  RGBA, not indexed.
 
 **Open**
 

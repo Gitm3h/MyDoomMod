@@ -184,12 +184,12 @@ desaturated rusts and ochres, energy the only saturated thing in the set.
 
 ### Rules for later chunks
 
-- Sprites are **RGBA PNGs with colours from this palette**: the bolt set uses
-  sampled colours, and the installed gun frames (`PISG A–F`) are snapped by
-  their installer to exact `PLAYPAL` entries with alpha preserved. A palette
-  `Translation` only works on palette indices, so a sprite that needs one has to
-  be 8-bit indexed with this exact palette embedded; nothing we ship needs that
-  yet.
+- Sprites are **RGBA PNGs with colours from this palette**: the installed gun
+  frames (`PISG A–F`) and the five plasma bolt/explosion sets (`PLSS`, `PLSE`,
+  `PLSR`, `PLSH`, `PLSO`) are snapped by their installers/generators to exact
+  `PLAYPAL` entries with alpha preserved. A palette `Translation` only works on
+  palette indices, so a sprite that needs one has to be 8-bit indexed with this
+  exact palette embedded; nothing we ship needs that yet.
 - 176–247 belong to the energy effects that already depend on them. Non-energy art
   does not draw into them. A new *energy* effect may use 208–223 (fire) or
   224–231 (spark) — the muzzle flash does, in borrowed form — but not 176–191:

@@ -136,8 +136,8 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   offsets with `tools/fix_sprite_offsets.py`.
 - **Palette:** decision 5 expects paletted art. The installed gun frames are now
   palette-constrained RGBA (exact `PLAYPAL` RGB, soft alpha kept, not indexed);
-  truecolour still doesn't support engine translations. The battery gauge and
-  bolt set remain RGBA with colours sampled from the palette for now.
+  truecolour still doesn't support engine translations. The battery gauge
+  remains RGBA with colours sampled from the palette for now.
 - **Done when:** the pistol never appears in play, and the art is the owner's.
 
 ### 3. Bolt and explosion — S **done**
@@ -146,12 +146,19 @@ The two plasma visuals, from art by the project owner.
 - **Delivered:** six-frame bolt and six-frame explosion, plus three derived sets
   (`PLSR` red, `PLSH` orange, `PLSO` orange explosion), all PNG in `mod/sprites`.
 - **How they are made:** `tools/make_bolt_sprites.py` reads the Aseprite exports
-  and writes all five sets, deriving the colour variants by rotating hue and
-  writing offsets as valid `grAb` chunks. Re-run it whenever the art changes.
+  and writes all five sets, deriving the colour variants by rotating hue,
+  snapping each to its energy family in `PLAYPAL`, and writing offsets as valid
+  `grAb` chunks. Re-run it whenever the art changes.
+- **Palette match (2026-12-25):** the blue sets (`PLSS`/`PLSE`) use the blue-bolt
+  ramp plus the dark rim, `PLSR` uses the red-cue ramp, and the fire sets
+  (`PLSH`/`PLSO`) use the fire ramp plus the dark ember ramp; white and black
+  stay allowed for cores and outlines. All 30 bolt/explosion frames are exact
+  `PLAYPAL` colors with alpha and offsets unchanged.
 - **Offsets** (hand-tuned against the pistol, recorded in that tool): bolt sets
   `(8,11)`, explosion sets `(19,20)`.
-- **Why derived sets rather than translations:** the art is true-colour, so
-  palette translations do nothing to it. Each colour is its own sprite set.
+- **Why derived sets rather than translations:** the PNGs remain RGBA
+  truecolour even though their colors are now palette-exact, so engine
+  translations still do nothing to them. Each colour is its own sprite set.
 - **Done when:** bolts and impacts are ours in both colours. Confirmed in game.
 
 ### 4. Enemy #1 — L

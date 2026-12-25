@@ -10,6 +10,13 @@ with colour variants derived by rotating hue and offsets written as valid PNG
     PLSH A-F   bolt, orange        (explosive bolt in flight)
     PLSO A-F   explosion, orange   (explosive bolt impact)
 
+After the hue rotation (if any), every visible pixel is snapped to the matching
+range in mod/PLAYPAL: blue sets use the blue-bolt ramp plus the dark rim, red
+uses the red-cue ramp, and fire sets use the fire ramp plus the dark ramp. White
+(index 4) and black (index 0) are allowed in every set for cores and outlines.
+The sets stay RGBA PNGs (not indexed), so the engine still uses each set's own
+art rather than palette translations.
+
 Usage:
     python tools/make_bolt_sprites.py [--source <folder>]
 
@@ -22,18 +29,31 @@ import argparse
 import colorsys
 import os
 import struct
+import sys
 import zlib
 
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPRITES = os.path.join(ROOT, "mod", "sprites")
+PALETTE = os.path.join(ROOT, "mod", "PLAYPAL")
 LETTERS = "ABCDEF"
 
 BOLT_OFFSET = (8, 11)      # hand-tuned against the pistol
 EXPL_OFFSET = (19, 20)     # centred; confirmed correct in game
 ORANGE = 160               # blue -> orange hue rotation
 RED = 130                  # blue -> red
+
+sys.path.insert(0, os.path.join(ROOT, "tools", "palette"))
+from match_palette import load_palette, snap_rgba  # noqa: E402
+
+# Palette ranges each energy family may land in. 0/4 are black and white, for
+# outlines and hot cores. The dark rim/ember ramps follow the existing
+# translation pairs (blue bolts -> dark rim, fire -> dark ember).
+BLACK_WHITE = [0, 4]
+BLUE_TARGETS = BLACK_WHITE + list(range(192, 208)) + list(range(240, 248))
+RED_TARGETS = BLACK_WHITE + list(range(176, 192))
+FIRE_TARGETS = BLACK_WHITE + list(range(208, 224)) + list(range(232, 240))
 
 
 def chunk(typ, data):
@@ -97,20 +117,22 @@ def main():
         if not os.path.exists(p):
             raise SystemExit("missing source frame: " + p)
 
+    palette = load_palette(PALETTE)
     jobs = [
-        ("PLSS", bolt, 0, BOLT_OFFSET),
-        ("PLSE", expl, 0, EXPL_OFFSET),
-        ("PLSR", bolt, RED, BOLT_OFFSET),
-        ("PLSH", bolt, ORANGE, BOLT_OFFSET),
-        ("PLSO", expl, ORANGE, EXPL_OFFSET),
+        ("PLSS", bolt, 0, BOLT_OFFSET, BLUE_TARGETS),
+        ("PLSE", expl, 0, EXPL_OFFSET, BLUE_TARGETS),
+        ("PLSR", bolt, RED, BOLT_OFFSET, RED_TARGETS),
+        ("PLSH", bolt, ORANGE, BOLT_OFFSET, FIRE_TARGETS),
+        ("PLSO", expl, ORANGE, EXPL_OFFSET, FIRE_TARGETS),
     ]
-    for prefix, frames, shift, offset in jobs:
+    for prefix, frames, shift, offset, targets in jobs:
         for i, src in enumerate(frames):
             im = Image.open(src)
             if shift:
                 im = shift_hue(im, shift)
+            im = snap_rgba(im, palette, indices=targets)
             path = os.path.join(SPRITES, "%s%s0.png" % (prefix, LETTERS[i]))
-            save(im.convert("RGBA"), path, offset)
+            save(im, path, offset)
             size, got = verify(path)
             print("%-11s %2s  %dx%d  offset=%s" % (prefix + LETTERS[i], "0", size[0], size[1], got))
     print("done")

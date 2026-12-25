@@ -6,7 +6,9 @@ recolour them. This helper is the build-time compromise: each pixel with
 alpha > 0 is replaced by the nearest PLAYPAL RGB triple, while the alpha
 channel is kept untouched. The soft glow edges therefore survive, and the
 result still loads as a truecolour PNG (it is not an indexed sprite, so engine
-`Translation` support is still not available for it).
+`Translation` support is still not available for it). Callers that care about
+a hue family can pass a subset of palette indices and keep the snap inside that
+range; the bolt generator does this for the energy ramps.
 
 The mapping is nearest-colour in ordinary RGB (squared distance), with no
 dithering. It is deterministic: the same image and palette always produce the
@@ -42,15 +44,18 @@ def nearest_color(rgb, palette):
     return min(palette, key=lambda c: (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2)
 
 
-def snap_rgba(image, palette):
+def snap_rgba(image, palette, indices=None):
     """Return a copy of an RGBA image with visible colours snapped to palette.
 
     Alpha is preserved exactly. Fully transparent pixels are left transparent.
+    If `indices` is given, only those palette entries are candidates; this lets
+    energy art stay inside its reserved ramp instead of matching a stray hue.
     """
     src = image.convert("RGBA")
     dst = Image.new("RGBA", src.size, (0, 0, 0, 0))
     source = src.load()
     target = dst.load()
+    choices = palette if indices is None else [palette[i] for i in indices]
     cache = {}
     for y in range(src.height):
         for x in range(src.width):
@@ -60,7 +65,7 @@ def snap_rgba(image, palette):
             key = (r, g, b)
             color = cache.get(key)
             if color is None:
-                color = nearest_color(key, palette)
+                color = nearest_color(key, choices)
                 cache[key] = color
             target[x, y] = (color[0], color[1], color[2], a)
     return dst
