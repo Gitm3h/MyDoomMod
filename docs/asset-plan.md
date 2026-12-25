@@ -109,8 +109,9 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   resamples them to 135 px tall in premultiplied alpha with LANCZOS, producing
   `gun-03/02/01/04/05/06.png` (widths 175 for idle, 180 for the rest);
   `graphics/gun.png` equals `gun-03.png`. The older raw idle export
-  `graphics/gun-03-hires.png` is retained only as history. The firing paths now
-  play C → D → E → F → C, but the shot action is still on C. The aim base's
+  `graphics/gun-03-hires.png` was removed from the working tree (it remains in
+  git history). The firing paths now play C → D → E → F → C, but the shot action
+  is still on C. The aim base's
   sight/bore put the current bolt offset at -10.5; if the shot moves to the
   flash frame D, that offset will need recalibration. The old eight-frame
   animation sets
@@ -123,10 +124,12 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   `graphics/gun.png` interim (2026-12-14), and the high-res eight-frame
   animation test (2026-12-22 to 25). `graphics/gun.png` currently equals
   `gun-03.png`.
-- **Bringing a drawing in:** `tools/install_gun_frames.py` copies the three
-  source PNGs into `mod/sprites`, scales the whole set by `--base` and 2/1 by
-  the `--depth2`/`--depth1` factors, and writes offsets so all three share the
-  `--left`/`--bottom` anchors; `tools/install_gun_sprite.py` remains for a
+- **Bringing a drawing in:** `tools/process_gun_raw.py` first cleans and
+  resamples the raw exports into `gun-03/02/01/04/05/06.png`; then
+  `tools/install_gun_frames.py` copies those source PNGs into `mod/sprites`,
+  scales the set by `--base`, pulls the transition and firing frames with
+  `--depth2`/`--depth1`, and writes offsets so all six share the
+  `--left`/`--bottom` anchors. `tools/install_gun_sprite.py` remains for a
   single-drawing install. A drawing made at the original frames can also be
   dropped into `mod/sprites/` and given offsets with
   `tools/fix_sprite_offsets.py`.

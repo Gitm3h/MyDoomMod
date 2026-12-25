@@ -4,6 +4,34 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Refined pistol art and recoil (working, 2026-12-25)
+
+**Added**
+
+- Six-frame first-person pistol set installed as `PISG A–F`: idle, transition,
+  aim/firing base, firing flash, recoil peak and recovery. The blue-white muzzle
+  flash and its glow on the gun, glove and forearm are baked into the firing
+  frames rather than drawn as a separate sprite.
+- The firing states now play the recoil cycle `C → D → E → F → C`: flash 1 tic,
+  peak 2 tics (3 tics heavy), recovery 2 tics (3 tics heavy), then the aim pose
+  for the rest of the hold. The existing 14/18-tic held-fire intervals are
+  unchanged.
+
+**Changed**
+
+- All six frames are anchored by visible art at left 18 / bottom 168 and
+  installed behind the same `0.85` base scale; the four firing frames share the
+  `1.20` pull.
+- The bolt lateral base offset was retuned to `-10.5` for the current aim/firing
+  base frame. The shot action still resolves on that frame; moving it to the
+  flash frame and calibrating that frame's muzzle is still open.
+
+**Open**
+
+- Owner playtest of the recoil/bob behavior and the `Hold`/`HeavyHold` loops
+  with a real held trigger.
+- No charged-colour version of the new art yet; chunk 2 remains open.
+
 ## Explosion rush (checkpoint tag `v0.3-rush`)
 
 Lunge with the shield up and the battery full, and let the explosive charge off

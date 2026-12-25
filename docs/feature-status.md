@@ -199,8 +199,9 @@ chunk 2 stays open.
   clears faint alpha dust below 8, resamples each to 135 px tall in
   premultiplied alpha with LANCZOS (width follows the aspect: 175 for `6.png`,
   180 for the rest), and writes `gun-03/02/01/04/05/06.png`; `gun.png` equals
-  `gun-03.png`. The previous raw idle export `graphics/gun-03-hires.png` is
-  still in the tree for history but is superseded by `6.png`. The old high-res
+  `gun-03.png`. The previous raw idle export `graphics/gun-03-hires.png` has
+  been removed from the working tree; it remains in git history and is
+  superseded by `6.png`. The old high-res
   eight-frame animation sets (`gun-0001..3.ase`, `PISC`/`PISE`,
   `install_gun_animations.py`) were removed from the repo on 2026-12-25; the
   `.ase` originals are still in the owner's Brainstorming folder and in git
@@ -253,6 +254,9 @@ chunk 2 stays open.
   shot still on C. Retuning the bolt origin for the eventual flash-frame shot,
   and an owner playtest of the recoil/bob/Hold behavior with a real held
   trigger, remain open.
+- **Pause (2026-12-25):** the owner accepted the installed six-frame set and the
+  recoil wiring as satisfactory for this session. The open items above and the
+  next action in handoff.md remain.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB

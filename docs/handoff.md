@@ -10,8 +10,8 @@ Holder: none
 In flight: nothing
 Next action: move the shot to flash frame D and recalibrate the bolt origin for it; chunk 2 remains open
 Blocked on: nothing
-Last session: 2026-12-25, implementation chat, wired the D/E/F recoil frames into
-              the firing states; the shot still resolves on C
+Last session: 2026-12-25, implementation chat, installed and wired the six-frame
+              recoil set; owner paused satisfied, with the flash-frame bolt retune next
 
 ---
 
