@@ -8,10 +8,11 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests the 50-px-left gun and the projectile spawn offset; chunk 2 remains open
+Next action: owner playtests the 3/2/1 gun, especially holding fire; chunk 2 remains open
 Blocked on: nothing
-Last session: 2026-12-24, implementation chat, shifted the gun 50 px left and the
-              player projectile spawn toward the new muzzle
+Last session: 2026-12-25, implementation chat, swapped the weapon to the owner's three
+              new angle frames (3 idle, 2 transition, 1 firing) and removed the old
+              animation sets
 
 ---
 

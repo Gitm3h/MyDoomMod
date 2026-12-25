@@ -90,35 +90,26 @@ Decided and shipped: our art lives in a `PLAYPAL` we author (roadmap decision 5)
 ### 2. Weapon sprite set — M *(open; 2026-12-22 high-res animation test in the build)*
 Our own weapon in place of `PISG`. Not final: chunk stays open.
 
-- **Current in-build test:** the owner's three Aseprite sets
-  (`graphics/gun-0001.ase` ordinary shot, `gun-0002.ase` charged orange idle
-  loop, `gun-0003.ase` explosive shot) are wired as `PISG`/`PISC`/`PISE` A–H
-  for an in-game look test. The 195×175 sources are downscaled on install to
-  152×136 (offset -32,-32; 50 px left of the old position) to match the old
-  gun's visible footprint; see feature-status.md for timing and limits.
-  `tools/install_gun_animations.py`
-  regenerates the frames. They are a high-resolution repaint of the gun, not
-  the original pixel art.
-- **Earlier attempts (removed):** the code-drawn set (2026-12-11) and the
-  owner's `graphics/gun.png` interim (2026-12-14) were rejected and taken out;
-  `graphics/gun.png` and `tools/install_gun_sprite.py` remain as reference.
-- **Contract** (superseded by the three-set test above; retained for the record):
-  the earlier states used frames A, B and C plus the `A_GunFlash`-inherited
-  flash (`PISGD0` exists in the IWAD but nothing uses it). Canvas and offset per
-  frame — the offset is the `grAb` value:
-
-  | Frame | Canvas | Offset (x, y) | Used for |
-  |---|---|---|---|
-  | `PISGA0` | 57×62 | −126, −106 | ready, raise, lower, shield up |
-  | `PISGB0` | 79×82 | −104, −86 | fire, refire |
-  | `PISGC0` | 66×81 | −119, −87 | recoil |
-  | `PISFA0` | 41×38 | −140, −66 | muzzle flash (inherited) |
-
-- **Bringing a drawing in:** `tools/install_gun_sprite.py` takes any RGBA
-  `graphics/gun.png` and writes the three frames with `grAb` offsets (it places
-  the drawing on the status bar, centred, and only offsets the fire/recoil
-  kicks). A drawing made at the original canvases can simply be dropped into
-  `mod/sprites/` and given offsets with `tools/fix_sprite_offsets.py`.
+- **Current in-build test (2026-12-25):** the owner's three new angle frames are
+  installed 1:1 as `PISG` A–C: `graphics/gun-03.png` is the idle/running pose,
+  `gun-02.png` the transition, `gun-01.png` the firing pose. All three use
+  `grAb` (-82, -33) (left 82, top 33), resetting the 50-px-left experiment.
+  `tools/install_gun_frames.py` installs them; see feature-status.md for the
+  state wiring and playtest status. The old eight-frame animation sets
+  (`graphics/gun-0001..3.ase`, `PISG` D–H, `PISC`/`PISE`,
+  `tools/install_gun_animations.py`) were removed from the repo on 2026-12-25;
+  the `.ase` sources are still in the owner's Brainstorming folder and in git
+  history. The angle, hand and detail work is still being refined, and there is
+  no charged-colour version of the new art yet, so chunk 2 stays open.
+- **Earlier attempts (removed):** the code-drawn set (2026-12-11), the
+  `graphics/gun.png` interim (2026-12-14), and the high-res eight-frame
+  animation test (2026-12-22 to 25). `graphics/gun.png` currently equals
+  `gun-03.png`.
+- **Bringing a drawing in:** `tools/install_gun_frames.py` copies the three
+  source PNGs into `mod/sprites` and writes the shared offset;
+  `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
+  made at the original frames can also be dropped into `mod/sprites/` and given
+  offsets with `tools/fix_sprite_offsets.py`.
 - **Palette:** decision 5 expects paletted art. Truecolour drawings render, but
   the choice is the owner's to make and record.
 - **Done when:** the pistol never appears in play, and the art is the owner's.

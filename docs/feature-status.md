@@ -164,51 +164,46 @@ the backblast.
 - Additive render style switched on only at the burst, so bolts in flight look
   normal. `PlasmaBloom` carries the same orange translation.
 
-### Weapon sprite set (asset-plan chunk 2) — high-res animation test in the build (2026-12-22)
-For an in-game look test the owner's three Aseprite sets are installed. This is
-an experiment, not the final weapon: the art is a high-resolution repaint, not
-the original pixel art, and chunk 2 stays open.
+### Weapon sprite set (asset-plan chunk 2) — owner's 3-frame angle test (2026-12-25)
+The pistol now uses the owner's three new angle frames, numbered in reverse.
+This is an angle test, not the final weapon: chunk 2 stays open.
 
-| Source (`graphics/`) | Frames | Sprite frames | Role |
+| Source (`graphics/`) | Sprite frame | Size | Role |
 |---|---|---|---|
-| `gun-0001.ase` | 8 | `PISG` A–H | ordinary shot; frame A is also the ordinary idle still |
-| `gun-0002.ase` | 8 | `PISC` A–H | charged idle loop (orange) |
-| `gun-0003.ase` | 8 | `PISE` A–H | explosive shot |
+| `gun-03.png` | `PISG A` | 175×135 | idle / running (default) |
+| `gun-02.png` | `PISG B` | 155×135 | transition when firing starts |
+| `gun-01.png` | `PISG C` | 155×135 | firing |
 
-- **Install:** 24 PNGs, 152×136 each, downscaled from the 195×175 sources. The
-  old gun's visible art was 152×110 (inside its 155×135 frame), so the downscale
-  is the factor 152/195 (about 0.78) and the visible gun is back at the old size.
-  `grAb` (-32, -32) puts the frame at left 32, top 32, bottom on the status-bar
-  top (y=168): 50 px left of the old position at the owner's request (about
-  10 cm on a typical display).
-- **Tool:** `tools/install_gun_animations.py` exports the three `graphics/*.ase`
-  files with Aseprite, downscales each 195×175 frame in premultiplied-alpha space
-  (LANCZOS) to 152×136 so transparent black cannot leave a dark fringe, and
-  writes the frames and offsets. `--size`/`--offset` override the defaults.
-  Re-run it after editing the sources.
-- **State wiring:** ordinary idle is the static `PISG A`. Charged idle is
-  `PISC` A–H selected by `UpdateGunIdleFrame()` via the `plp_gunframe` cvar
-  (`level.time / 3 % 8`); each frame is a 1-tic state that returns through
-  `Ready`, so `ShieldCue`/`ShieldTick` and the shield-input check still run
-  every tic. The charged loop is shown only in `Ready` — not while the shield
-  is held.
-- **Bolt origin:** both player bolts now call `A_FireProjectile` with
-  `spawnofs_xy:7.5`, so the projectile starts toward the gun's new muzzle instead
-  of at the player's centre. The in-flight bolt sprite offsets are unchanged;
-  enemy bolts and parried bolts are not affected. The value is a first estimate
-  and still wants a visual check in play.
-- **Timing:** ordinary: `A 1 + B 1 + C 2` lead-in, `D 2` fires at t=4, `E–H 2`,
-  then `A 5 A_ReFire`; held-fire interval stays 14 tics. Explosive: charged
-  `PISC A/B/C` lead-in, `PISE A` fires, `B–H` 2/2/2/2/2/2/1/1, then `A 5
-  A_ReFire`; held interval stays 18 tics. `A_GunFlash` is removed — the flash
-  is in the frames.
-- **Verified:** compiles and loads clean; the downscaled ordinary idle renders in
-  game. The charged idle path was verified before the downscale and its state
-  code is unchanged. Firing animation and the charge transitions still need a
-  manual playtest.
-- History: the code-drawn set and the interim install of `graphics/gun.png`
-  were both removed on 2026-12-14; `graphics/gun.png` and
-  `tools/install_gun_sprite.py` remain in the repo.
+- **Install:** used at 1:1, no downscale. All three get `grAb` (-82, -33): left
+  82, top 33, bottom on the status bar at y=168. This resets the 50-px-left
+  experiment; the 175-wide idle frame extends further right, while the firing
+  sprite narrows toward the centre. `tools/install_gun_frames.py` copies the
+  three PNGs into `mod/sprites`. The old high-res animation sets
+  (`gun-0001..3.ase`, `PISG` D–H, `PISC`/`PISE`, `install_gun_animations.py`)
+  were removed from the repo on 2026-12-25; the `.ase` originals are still in
+  the owner's Brainstorming folder and in git history.
+- **State wiring:** Ready, Select, Deselect and the shield states all use
+  `PISG A`. `FireShoot` shows `PISG B` for 4 tics, then fires and shows
+  `PISG C` (10 tics ordinary, 14 tics heavy) before the `A 5 A_ReFire` tail.
+  A `Hold`/`HeavyHold` refire loop is defined: while the trigger is held,
+  `A_ReFire` enters `Hold` instead of `Fire`, so the 3 → 2 → 1 transition is
+  not replayed on every shot; refire stays in pose 1 with the same cadence
+  (C 4 wait, then C 10/14 after the shot). `A_GunFlash` is not used; the new
+  frames contain no flash.
+- **Charged gun:** the old orange charged idle loop is gone with
+  `PISC`/`plp_gunframe`. The gun stays blue at every charge; the battery gauge
+  still shows the charge. A charged version of the new art is not in yet.
+- **Timing:** ordinary: B 4 lead-in, shot at t=4, C 10, then A 5 `A_ReFire`;
+  held-fire interval stays 14 tics. Explosive: B 4 lead-in, `HeavyShot` fires
+  on the same tick, C 14, then A 5; held interval stays 18 tics.
+- **Bolt origin:** both player bolts still pass `spawnofs_xy:7.5`, unchanged
+  from the previous test. In-flight bolt offsets are unchanged; enemy bolts and
+  parried bolts are untouched.
+- **Verified:** compiles and loads clean. A game capture shows the idle pose (3)
+  as `PISG A`; a temporary tap-fire harness captured transition pose (2) and
+  firing pose (1), and the gun returns to 3 after the shot. The `Hold` refire
+  loop has not been exercised with a real held trigger (synthetic input cannot
+  focus the game window here); it needs an owner playtest.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB
@@ -372,9 +367,10 @@ own events.
 | `mod/mapinfo.txt` | Player class. |
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
 | `mod/PLAYPAL` | Our 256-colour palette, 768 bytes at the PK3 root (chunk 1). |
-| `graphics/gun.png` | Rejected weapon drawing; kept, not in the build. |
+| `graphics/gun.png` | Same frame as `gun-03.png` (the idle source); not itself in the build. |
 | `tools/palette/make-playpal.py` | Generates and validates `mod/PLAYPAL`. |
-| `tools/install_gun_sprite.py` | Installs a weapon PNG as the `PISG` frames when there is one. |
+| `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
+| `tools/install_gun_frames.py` | Installs `gun-03/02/01.png` as `PISG` A/B/C with offsets. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |
