@@ -1,18 +1,20 @@
-"""Install the owner's three gun frames as the pistol's PISG frames.
+"""Install the owner's gun frames as the pistol's PISG frames.
 
-Mapping (owner's numbers, which run in reverse):
+Mapping (source frames -> sprites):
     gun-03.png -> PISGA0   idle / running
     gun-02.png -> PISGB0   transition when firing starts
-    gun-01.png -> PISGC0   firing
+    gun-01.png -> PISGC0   aim / firing base
+    gun-04.png -> PISGD0   firing flash
+    gun-05.png -> PISGE0   recoil peak
+    gun-06.png -> PISGF0   recovery
 
 The art is anchored by its visible left edge and bottom edge, not by the PNG
 canvas: the sources have different widths and transparent margins. BASE sets
-the overall size; the idle frame is BASE, while 2 and 1 are enlarged relative
-to it so the gun reads as coming closer to the face as the trigger is pulled
-(2 first, 1 a little more). All three put their visible left edge at `--left`
-virtual pixels and their visible bottom at `--bottom` (168 is the top of the
-status bar). The default left edge is just clear of the health count at
-320x200.
+the overall size; the idle frame is BASE, the transition is enlarged relative
+to it, and all four firing frames (C-F) use the firing pull. All put their
+visible left edge at `--left` virtual pixels and their visible bottom at
+`--bottom` (168 is the top of the status bar). The default left edge is just
+clear of the health count at 320x200.
 
 Usage:
     python tools/install_gun_frames.py
@@ -42,17 +44,24 @@ BOTTOM = 168
 BASE = 0.85
 
 # Depth pull relative to BASE: gun-03 idle is the baseline, gun-02 comes toward
-# the viewer, gun-01 a little further.
+# the viewer, and the firing pose plus all three recoil frames use the same
+# firing pull.
 SCALES = {
     "gun-03.png": 1.0,
     "gun-02.png": 1.12,
     "gun-01.png": 1.20,
+    "gun-04.png": 1.20,
+    "gun-05.png": 1.20,
+    "gun-06.png": 1.20,
 }
 
 JOBS = [
     ("gun-03.png", "PISGA0"),   # idle / running
     ("gun-02.png", "PISGB0"),   # transition
-    ("gun-01.png", "PISGC0"),   # firing
+    ("gun-01.png", "PISGC0"),   # aim / firing base
+    ("gun-04.png", "PISGD0"),   # firing flash
+    ("gun-05.png", "PISGE0"),   # recoil peak
+    ("gun-06.png", "PISGF0"),   # recovery
 ]
 
 sys.path.insert(0, HERE)
@@ -77,6 +86,9 @@ def main():
         "gun-03.png": args.base * args.depth3,
         "gun-02.png": args.base * args.depth2,
         "gun-01.png": args.base * args.depth1,
+        "gun-04.png": args.base * args.depth1,
+        "gun-05.png": args.base * args.depth1,
+        "gun-06.png": args.base * args.depth1,
     }
 
     for src_name, sprite in JOBS:

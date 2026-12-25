@@ -164,49 +164,57 @@ the backblast.
 - Additive render style switched on only at the burst, so bolts in flight look
   normal. `PlasmaBloom` carries the same orange translation.
 
-### Weapon sprite set (asset-plan chunk 2) — owner's refined 3-frame angle set (2026-12-25)
-The pistol now uses the owner's three refined angle frames, numbered in reverse.
-This is an angle test, not the final weapon: chunk 2 stays open.
+### Weapon sprite set (asset-plan chunk 2) — owner's refined six-frame set (2026-12-25)
+The pistol has six installed frames: idle, transition and aim/firing base, plus
+three recoil frames (flash, peak, recovery). D–F are installed but not wired into
+the firing state yet. This is not the final weapon: chunk 2 stays open.
 
-| Source (`graphics/`) | Sprite frame | Source size | Role |
-|---|---|---|---|
-| `gun-03.png` | `PISG A` | 175×135 | idle / running (default), from raw `3.png` |
-| `gun-02.png` | `PISG B` | 180×135 | transition when firing starts, from raw `2.png` |
-| `gun-01.png` | `PISG C` | 180×135 | firing, from raw `1.png` |
+| Raw (`graphics/`) | Source | Sprite frame | Source size | Role |
+|---|---|---|---|---|
+| `6.png` | `gun-03.png` | `PISG A` | 175×135 | idle / running (default) |
+| `5.png` | `gun-02.png` | `PISG B` | 180×135 | transition when firing starts |
+| `4.png` | `gun-01.png` | `PISG C` | 180×135 | aim / firing base |
+| `2.png` | `gun-04.png` | `PISG D` | 180×135 | firing flash, mid recoil |
+| `1.png` | `gun-05.png` | `PISG E` | 180×135 | recoil peak, higher than D/F |
+| `3.png` | `gun-06.png` | `PISG F` | 180×135 | clean recovery, same height as D |
 
-- **Install (2026-12-25):** `tools/install_gun_frames.py` anchors the frames by
-  their visible art, not by the PNG canvas: all three put their visible left
-  edge at x=18 in the 320x200 weapon field and their visible bottom at y=168.
-  In the current window that leaves about 3 screen pixels between the gun and
-  the health digits (health digits end at ~251 px, gun starts at ~254 px).
-  The set uses `BASE = 0.85` (about 15% smaller than the previous test);
-  gun-02 and gun-01 keep their pull toward the viewer at ×1.12 and ×1.20 of the
-  idle frame. Installed frames are PISG A 149×115, B 171×129, C 184×138, with
-  `grAb` (-10,-53), (-5,-39), (-4,-30). The tool scales in premultiplied alpha
-  with LANCZOS and takes `--base`, `--left`, `--bottom`, `--depth2` and
-  `--depth1` (the old `--scale2`/`--scale1` names still work); the source PNGs
-  stay `graphics/gun-03/02/01.png`.
-- **Raw sources and processing (2026-12-25):** the owner's high-res exports are
-  `graphics/3.png` (idle, 1152×888, gloves fixed), `graphics/2.png` (transition,
-  1152×864) and `graphics/1.png` (firing, 1152×864). `tools/process_gun_raw.py`
-  clears the faint alpha dust below 8, resamples each to 135 px tall in
-  premultiplied alpha with LANCZOS (width follows the source aspect: 175 for
-  pose 3, 180 for poses 2 and 1), and writes `gun-03/02/01.png`; `gun.png`
-  equals `gun-03.png`. The previous raw idle export
-  `graphics/gun-03-hires.png` is still in the tree for history but is superseded
-  by `3.png`. The old high-res animation sets (`gun-0001..3.ase`, `PISG` D–H,
-  `PISC`/`PISE`, `install_gun_animations.py`) were removed from the repo on
-  2026-12-25; the `.ase` originals are still in the owner's Brainstorming
-  folder and in git history.
-- **State wiring:** Ready, Select, Deselect and the shield states all use
-  `PISG A`. `FireShoot` shows `PISG B` for 4 tics, fires, and shows `PISG C`
-  (10 tics ordinary, 14 tics heavy). At the end of C, `A_ReFire` is checked on
-  a zero-duration state: if the trigger is held it enters `Hold`/`HeavyHold`
-  (pose 1 stays up, with no B between shots); on release the tail plays
-  `PISG B` for 4 tics then `PISG A` for 5 tics, giving the 3 → 2 → 1 → 2 → 3
-  sequence. The `Hold`/`HeavyHold` loops end the same way: `A_ReFire` jumps
-  back to the loop while held, otherwise the C 10/14 tail runs B 4 + A 5.
-  `A_GunFlash` is not used; the frames contain no flash.
+- **Install (2026-12-25):** `tools/install_gun_frames.py` anchors every frame by
+  its visible art, not by the PNG canvas: all six put their visible left edge at
+  x=18 in the 320x200 weapon field and their visible bottom at y=168. In the
+  current window that leaves about 3 screen pixels between the gun and the
+  health digits (health digits end at ~251 px, gun starts at ~254 px). The set
+  uses `BASE = 0.85`; gun-02 is enlarged toward the viewer at ×1.12 of the idle
+  frame, and the four firing frames C–F use ×1.20. Installed frames are PISG A
+  149×115, B 171×129, C/D/E/F 184×138, with `grAb` (-10,-53), (-5,-39) and
+  (-4,-30) for C–F. The tool scales in premultiplied alpha with LANCZOS and
+  takes `--base`, `--left`, `--bottom`, `--depth2` and `--depth1`; the source
+  PNGs are `graphics/gun-03/02/01/04/05/06.png`.
+- **Raw sources and processing (2026-12-25):** the owner's six high-res exports
+  are `graphics/4.png` (aim, 1152×864), `5.png` (transition, 1152×864), `6.png`
+  (idle, 1152×888), `2.png` (flash, 1152×864), `1.png` (recoil peak, 1152×864)
+  and `3.png` (recovery, 1152×864). The numbers are not chronological:
+  `4 → 2 → 1 → 3` is the intended recoil order. `tools/process_gun_raw.py`
+  clears faint alpha dust below 8, resamples each to 135 px tall in
+  premultiplied alpha with LANCZOS (width follows the aspect: 175 for `6.png`,
+  180 for the rest), and writes `gun-03/02/01/04/05/06.png`; `gun.png` equals
+  `gun-03.png`. The previous raw idle export `graphics/gun-03-hires.png` is
+  still in the tree for history but is superseded by `6.png`. The old high-res
+  eight-frame animation sets (`gun-0001..3.ase`, `PISC`/`PISE`,
+  `install_gun_animations.py`) were removed from the repo on 2026-12-25; the
+  `.ase` originals are still in the owner's Brainstorming folder and in git
+  history. The new recoil frames reuse the PISG D–F letters.
+- **State wiring (A–C; D–F not wired yet):** Ready, Select, Deselect and the
+  shield states use `PISG A`. `FireShoot` shows `PISG B` for 4 tics, fires, and
+  shows `PISG C` (10 tics ordinary, 14 tics heavy). At the end of C, `A_ReFire`
+  is checked on a zero-duration state: if the trigger is held it enters
+  `Hold`/`HeavyHold` (pose 1 stays up, with no B between shots); on release the
+  tail plays `PISG B` for 4 tics then `PISG A` for 5 tics, giving the
+  3 → 2 → 1 → 2 → 3 sequence. The `Hold`/`HeavyHold` loops end the same way:
+  `A_ReFire` jumps back to the loop while held, otherwise the C 10/14 tail runs
+  B 4 + A 5. `PISG D` (flash), `E` (peak) and `F` (recovery) are installed but
+  not referenced yet; the intended recoil order is D → E → F → C.
+  `A_GunFlash` is not used; the flash is baked into D, with fading smoke/sparks
+  in E and a clean F.
 - **Charged gun:** the old orange charged idle loop is gone with
   `PISC`/`plp_gunframe`. The gun stays blue at every charge; the battery gauge
   still shows the charge. A charged version of the new art is not in yet.
@@ -217,15 +225,17 @@ This is an angle test, not the final weapon: chunk 2 stays open.
   recovery.
 - **Bolt origin:** the firing helper's base lateral offset is now -10.5. It was
   -13.6, then -12.5, then -12.0 after the owner asked for 5 screen pixels right.
-  The refined firing frame (raw `1.png`) puts its sight/bore about 4.9 weapon
-  pixels further right relative to the visible-left anchor than the earlier
-  firing frame, because the longer arm stays pinned at the health edge. At the
-  bolt's first visible frame (about 50 units out, FOV 90) one weapon-layer x
-  unit is 0.3125 world units, so that new-art shift adds about 1.5 world units
+  The current aim/firing base frame (raw `4.png`) puts its sight/bore about 4.9
+  weapon pixels further right relative to the visible-left anchor than the
+  earlier firing frame, because the longer arm stays pinned at the health edge.
+  At the bolt's first visible frame (about 50 units out, FOV 90) one weapon-layer
+  x unit is 0.3125 world units, so that new-art shift adds about 1.5 world units
   and moves the base to -10.5. The old +7.5 value (meant for an earlier gun
-  position) was the cause of the bolts appearing right of the pistol. In-flight
-  offsets are unchanged; enemy bolts and parried bolts are untouched. If the
-  window or FOV changes a lot, this value may need retuning.
+  position) was the cause of the bolts appearing right of the pistol. The new
+  recoil frames D–F are installed but not wired; if the shot moves to the flash
+  frame D (raw `2.png`), this base will need a fresh calibration for that frame.
+  In-flight offsets are unchanged; enemy bolts and parried bolts are untouched.
+  If the window or FOV changes a lot, this value may need retuning.
 - **Bolt follows the gun bob:** the weapon layer's bob is a render-time offset;
   it does not move the world spawn. When a burst starts `A_WeaponReady` stops
   being called, so the layer's bob decays to centre over several tics while the
@@ -237,13 +247,11 @@ This is an angle test, not the final weapon: chunk 2 stays open.
   0.3125 world units and one y unit is 0.375; the ratios are independent of
   resolution and aspect. Enemy and parried bolts are untouched. Autoaim is
   unchanged.
-- **Verified:** the refined A/B/C set compiles and loads clean. The new firing
-  frame's sight/bore was compared against the previous frame by sprite
-  geometry, and the spawn base follows it, but the result needs an owner
-  playtest (walk and fire) for muzzle alignment and for the bob-following shot
-  helper. Synthetic input cannot hold the game window reliably here. The
-  `Hold` refire loop has also not been exercised with a real held trigger; it
-  needs an owner playtest.
+- **Verified:** the six-frame set compiles and loads clean. Only A–C are
+  referenced; D–F are installed but unseen until the firing states are wired.
+  Wiring the recoil sequence and retuning the bolt origin for the eventual
+  flash-frame shot remain open. The bob-following shot helper and the `Hold`
+  refire loop still need an owner playtest with a real held trigger.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB
@@ -409,9 +417,9 @@ own events.
 | `mod/PLAYPAL` | Our 256-colour palette, 768 bytes at the PK3 root (chunk 1). |
 | `graphics/gun.png` | Same frame as `gun-03.png` (the idle source); not itself in the build. |
 | `tools/palette/make-playpal.py` | Generates and validates `mod/PLAYPAL`. |
-| `tools/process_gun_raw.py` | Cleans/resamples raw `1/2/3.png` into `gun-01/02/03.png` sources. |
+| `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` into `gun-01..06.png` sources. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
-| `tools/install_gun_frames.py` | Installs `gun-03/02/01.png` as `PISG` A/B/C with offsets. |
+| `tools/install_gun_frames.py` | Installs `gun-03/02/01/04/05/06.png` as `PISG` A–F with offsets. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |
