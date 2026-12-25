@@ -8,10 +8,10 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: wire PISG D/E/F into Fire/Hold next, then recalibrate the bolt origin for the flash-frame shot; chunk 2 remains open
+Next action: move the shot to flash frame D and recalibrate the bolt origin for it; chunk 2 remains open
 Blocked on: nothing
-Last session: 2026-12-25, implementation chat, installed the six-frame gun set as
-              PISG A-F (D-F not wired yet); bolt spawn retune deferred
+Last session: 2026-12-25, implementation chat, wired the D/E/F recoil frames into
+              the firing states; the shot still resolves on C
 
 ---
 

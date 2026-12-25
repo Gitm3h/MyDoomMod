@@ -1164,33 +1164,42 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() != 0, "ShieldBlastFire");
 	FireShoot:
 		PISG A 0 A_JumpIfNoAmmo("NoAmmo");		// dry fire must not advance the counter
-		// 3 -> 2 -> 1: gun-02 is the transition pose for the lead-in, then
-		// gun-01 is the firing pose itself. If fire is released, the C tail
-		// runs B 4 then A 5 so the sprite returns 1 -> 2 -> 3.
+		// 3 -> 2 lead-in; the shot leaves from the aim pose C, then the recoil
+		// frames play in order D (flash) -> E (peak) -> F (recovery) before the
+		// aim pose C comes back for the rest of the hold. The shot still fires
+		// on C for now; moving it to D and recalibrating the bolt origin is the
+		// next step.
 		PISG B 4;
 		PISG B 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "HeavyShot");
 		PISG C 0 FirePlayerBolt(false);
 		PISG C 0 A_GiveInventory("PlasmaPistolCharge", 1);
 		PISG C 0 UpdateBatteryBar();
-		PISG C 10;
+		PISG D 1;
+		PISG E 2;
+		PISG F 2;
+		PISG C 5;
 		PISG C 0 A_ReFire;
 		PISG B 4;			// 1 -> 2 transition on release
 		PISG A 5;			// then 2 -> 3 back to idle
 		Goto Ready;
 	HeavyShot:
-		// the heavy shot uses the same transition pose; the shot uses pose 1.
+		// The heavy shot uses the same transition pose and recoil frames, with
+		// a longer peak and recovery.
 		PISG C 0 FirePlayerBolt(true);
 		PISG C 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISG C 0 UpdateBatteryBar();
-		PISG C 14;
+		PISG D 1;
+		PISG E 3;
+		PISG F 3;
+		PISG C 7;
 		PISG C 0 A_ReFire;
 		PISG B 4;			// 1 -> 2 transition on release
 		PISG A 5;			// then 2 -> 3 back to idle
 		Goto Ready;
 	// While the trigger is held, A_ReFire enters Hold instead of Fire, so the
-	// 3 -> 2 -> 1 transition only plays on the first shot of a trigger pull and
-	// pose 1 stays up while the weapon keeps firing. On release the Hold tails
-	// run the same 1 -> 2 -> 3 return.
+	// 3 -> 2 transition only plays on the first shot of a trigger pull. Each
+	// shot then runs the same D/E/F recoil cycle, with C back in the aim pose
+	// before the next shot. On release the Hold tails run the B/A return.
 	Hold:
 		PISG C 0 A_JumpIfNoAmmo("NoAmmo");
 		PISG C 0 ShieldCue();		// keep the cue running during held fire
@@ -1199,7 +1208,10 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG C 0 FirePlayerBolt(false);
 		PISG C 0 A_GiveInventory("PlasmaPistolCharge", 1);
 		PISG C 0 UpdateBatteryBar();
-		PISG C 10;
+		PISG D 1;
+		PISG E 2;
+		PISG F 2;
+		PISG C 5;
 		PISG C 0 A_ReFire;
 		PISG B 4;			// 1 -> 2 transition on release
 		PISG A 5;			// then 2 -> 3 back to idle
@@ -1208,7 +1220,10 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG C 0 FirePlayerBolt(true);
 		PISG C 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISG C 0 UpdateBatteryBar();
-		PISG C 14;
+		PISG D 1;
+		PISG E 3;
+		PISG F 3;
+		PISG C 7;
 		PISG C 0 A_ReFire;
 		PISG B 4;			// 1 -> 2 transition on release
 		PISG A 5;			// then 2 -> 3 back to idle
