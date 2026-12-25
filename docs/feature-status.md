@@ -194,27 +194,29 @@ This is an angle test, not the final weapon: chunk 2 stays open.
   2026-12-25; the `.ase` originals are still in the owner's Brainstorming
   folder and in git history.
 - **State wiring:** Ready, Select, Deselect and the shield states all use
-  `PISG A`. `FireShoot` shows `PISG B` for 4 tics, then fires and shows
-  `PISG C` (10 tics ordinary, 14 tics heavy) before the `A 5 A_ReFire` tail.
-  A `Hold`/`HeavyHold` refire loop is defined: while the trigger is held,
-  `A_ReFire` enters `Hold` instead of `Fire`, so the 3 → 2 → 1 transition is
-  not replayed on every shot; refire stays in pose 1 with the same cadence
-  (C 4 wait, then C 10/14 after the shot). `A_GunFlash` is not used; the new
-  frames contain no flash.
+  `PISG A`. `FireShoot` shows `PISG B` for 4 tics, fires, and shows `PISG C`
+  (10 tics ordinary, 14 tics heavy). At the end of C, `A_ReFire` is checked on
+  a zero-duration state: if the trigger is held it enters `Hold`/`HeavyHold`
+  (pose 1 stays up, with no B between shots); on release the tail plays
+  `PISG B` for 4 tics then `PISG A` for 5 tics, giving the 3 → 2 → 1 → 2 → 3
+  sequence. The `Hold`/`HeavyHold` loops end the same way: `A_ReFire` jumps
+  back to the loop while held, otherwise the C 10/14 tail runs B 4 + A 5.
+  `A_GunFlash` is not used; the frames contain no flash.
 - **Charged gun:** the old orange charged idle loop is gone with
   `PISC`/`plp_gunframe`. The gun stays blue at every charge; the battery gauge
   still shows the charge. A charged version of the new art is not in yet.
-- **Timing:** ordinary: B 4 lead-in, shot at t=4, C 10, then A 5 `A_ReFire`;
-  held-fire interval stays 14 tics. Explosive: B 4 lead-in, `HeavyShot` fires
-  on the same tick, C 14, then A 5; held interval stays 18 tics.
+- **Timing:** ordinary: B 4 lead-in, shot at t=4, C 10, then on release B 4 and
+  A 5; held-fire interval stays 14 tics. Explosive: B 4 lead-in, `HeavyShot`
+  fires on the same tick, C 14, then on release B 4 and A 5; held interval
+  stays 18 tics. The return transition adds 4 tics to the single-shot
+  recovery.
 - **Bolt origin:** both player bolts still pass `spawnofs_xy:7.5`, unchanged
   from the previous test. In-flight bolt offsets are unchanged; enemy bolts and
   parried bolts are untouched.
-- **Verified:** compiles and loads clean. With the current 0.85 layout, a game
-  capture shows the idle pose and the left edge stays anchored at x=18; a
-  tap-fire run still completes through the 2/1 poses. The `Hold` refire loop
-  has not been exercised with a real held trigger (synthetic input cannot focus
-  the game window here); it needs an owner playtest.
+- **Verified:** compiles and loads clean. Game captures show the current idle
+  pose; the tap-fire harness was rerun after the return tail was added. The
+  `Hold` refire loop has not been exercised with a real held trigger (synthetic
+  input cannot focus the game window here); it needs an owner playtest.
 
 ### Palette (asset-plan chunk 1)
 - The PK3 carries **its own `PLAYPAL`**: `mod/PLAYPAL`, 768 bytes, 256 RGB

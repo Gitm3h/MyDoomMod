@@ -8,10 +8,10 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests the refined gun-03 idle and hold-fire; chunk 2 remains open
+Next action: owner playtests the 3→2→1→2→3 return and hold-fire; chunk 2 remains open
 Blocked on: nothing
-Last session: 2026-12-25, implementation chat, resampled the refined gun-03 from
-              1152×888 to 175×135 and reinstalled it
+Last session: 2026-12-25, implementation chat, added the B return transition after
+              firing (3-2-1-2-3)
 
 ---
 
