@@ -65,13 +65,17 @@ Last updated after installing the four-frame idle loop (chunk 2 still open).
   - `parryCatch = 130` — how far away the bolt may be when the parry happens, the
     timing window (about two tics of bolt travel).
 
-  Window **24 tics** (~0.8 s) from the press, on both the shield key and the
-  parry key. It is deliberately longer than a human tap: at 12 tics a normal
-  300-400 ms tap had its own window expire as the button came up, so the held
-  shield absorbed the bolt the player had meant to parry. The trade-off: for the
-  first 0.8 s of a hold, absorption is suppressed (a bolt that is not on a parry
-  course gives no cell, though the damage gate still blocks it). One parry per tap — enforced per *tic* (`parryDoneTic`), because
-  the weapon's zero-duration frames can run the shield tick twice in one tic.
+  Reflect timing: a press only enables a parry for **2–12 tics** after the
+  press (~0.06–0.34 s at 35 tps), from both the shield key and the parry key.
+  A parry only happens if the bolt comes within the **130-unit** catch range
+  during that slice. The older 40-tic `shieldTapUntil` window is still opened by
+  a press, but it now only keeps the scan alive and suppresses absorption while
+  a tap is being judged; it no longer enables deflection. During that longer
+  suppression a bolt that reaches the shield outside the 2–12 tic slice is not
+  reflected or absorbed by the projectile scan (the damage gate still blocks it
+  while the shield is held, and the point-blank cell rule still applies). One
+  parry per tap — enforced per *tic* (`parryDoneTic`), because the weapon's
+  zero-duration frames can run the shield tick twice in one tic.
   A parry also grants two tics of protection (`godUntil`).
   The return bolt is **conditional**: the parry is held for two tics and only
   launched if the player took no damage. "No damage" is judged from a hit log

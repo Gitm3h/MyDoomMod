@@ -31,6 +31,9 @@ Mark each ✔ / ✘ and file a known issue for anything ✘.
 ## Parry
 
 - [ ] Tapping the parry key with a bolt incoming deflects exactly **one** bolt.
+- [ ] A parry press more than 12 tics before the bolt arrives does not reflect;
+      a press 2–12 tics before it does.
+- [ ] A bolt has to be inside the 130-unit catch range when the parry is attempted.
 - [ ] A parry that fails to prevent damage returns no bolt.
 - [ ] Bolts closing in turn red and grow.
 

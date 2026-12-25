@@ -272,8 +272,9 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
 - **Walking speed** while the shield is raised, even with always-run on.
 - **Parry** — press the parry key (or tap right mouse) as a bolt arrives, and it
   is sent back the way it came. Bolts closing within **300 units turn red and
-  swell**: that is the cue. The parry catches within roughly 130 units and the
-  window lasts **12 tics** after the press. One parry per tap.
+  swell**: that is the cue. The parry catches within roughly 130 units and only
+  during a **2–12 tic** window (about 0.06–0.34 s) after the press; pressing
+  earlier than that does not become a delayed parry. One parry per tap.
   A parry only returns a bolt if it actually protected you — if you take damage
   anyway, the parry is silently discarded.
 - **Shield blast** — with the battery full, primary fire while the shield is up

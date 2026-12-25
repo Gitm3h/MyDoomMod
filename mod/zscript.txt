@@ -504,6 +504,8 @@ class PlasmaPistol : Pistol replaces Pistol
 			if (pq != null) { pq.SetInt(0); }
 			pp.rushHeldPrev = false;
 			pp.shieldBrokenUntil = 0;
+			pp.parryWindowStart = 0;
+			pp.parryWindowEnd = 0;
 			ScriptUtil.TakeInventory(player.mo, 'ShieldBrokenToken', 1);
 		}
 	}
@@ -529,7 +531,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (pp == null) { return; }
 		if (pp.shieldBrokenUntil != 0) { return; }	// broken: cannot be raised
 		pp.shieldHeld = true;
-		pp.shieldTapUntil = level.time + 40;		// ~0.8 s: longer than a human tap, so a tap's
+		pp.shieldTapUntil = level.time + 40;		// 40 tics (~1.14 s at 35 tps): keeps a tap's
 							// own hold cannot outlast its parry window. Replaying a
 							// recorded session showed 40 tics changed nothing.
 	}
@@ -557,6 +559,11 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (pp != null && pp.shieldBrokenUntil == 0)
 		{
 			pp.shieldTapUntil = level.time + 40;
+			// The reflect itself is only live for a short slice after the press.
+			// The 40-tic tap window remains for tap-vs-hold detection and for
+			// suppressing absorption while that tap is being judged.
+			pp.parryWindowStart = level.time + 2;
+			pp.parryWindowEnd = level.time + 12;
 			if (Dbg()) { Console.Printf("DBG parry window open t=%d", level.time); }
 		}
 	}
@@ -901,7 +908,18 @@ class PlasmaPistol : Pistol replaces Pistol
 		// zero-duration frames can run this function twice within one game tic,
 		// and the second run would otherwise see the window as still open and
 		// send a second bolt back from the same tap.
-		bool canDeflect = (level.time <= pp.shieldTapUntil) && (pp.parryDoneTic != level.time);
+		//
+		// shieldTapUntil is the longer tap/judgement window; it keeps the scan
+		// and absorption suppression alive while a quick tap is being judged.
+		// Actual deflection is only allowed inside the shorter 2-12 tic parry
+		// window set by ParryRequest. Without that split a press almost a second
+		// before impact still had a live deflect window.
+		bool tapWindow = (level.time <= pp.shieldTapUntil);
+		bool canDeflect = tapWindow
+			&& (pp.parryWindowStart != 0)
+			&& (level.time >= pp.parryWindowStart)
+			&& (level.time <= pp.parryWindowEnd)
+			&& (pp.parryDoneTic != level.time);
 
 		// Absorbing is a close-range thing: the shield is held, not projected.
 		// Deflecting reaches a little further, because it is a parry.
@@ -959,12 +977,12 @@ class PlasmaPistol : Pistol replaces Pistol
 			// something a shield can knock aside, and parrying it looked like
 			// reaching sideways. The catch range is separate - it decides *when*
 			// the parry can happen, not how wide the shield is.
-			if (canDeflect)
+			if (tapWindow)
 			{
 				if (Dbg())
 				{
 					Console.Printf("DBG bolt miss=%d dist=%d -> %s", int(sqrt(d2)), int(sqrt(toMe dot toMe)),
-						(d2 <= parryMiss * parryMiss && (toMe dot toMe) <= parryCatch * parryCatch) ? "parryable" : "not parryable");
+						(canDeflect && d2 <= parryMiss * parryMiss && (toMe dot toMe) <= parryCatch * parryCatch) ? "parryable" : "not parryable");
 				}
 				if (d2 > parryMiss * parryMiss) { continue; }
 				if ((toMe dot toMe) > parryCatch * parryCatch) { continue; }
@@ -1007,6 +1025,7 @@ class PlasmaPistol : Pistol replaces Pistol
 				// One parry per tap: without closing the window, every tic of it
 				// could parry another bolt, so a single tap sent several back.
 				pp.shieldTapUntil = level.time - 1;
+				tapWindow = false;
 			}
 			else if (bolt is "HeavyPlasmaBall")
 			{
@@ -1022,6 +1041,10 @@ class PlasmaPistol : Pistol replaces Pistol
 			}
 			else if (bolt is "FastPlasmaBall")
 			{
+				// The long tap window suppresses absorption; if the bolt arrives
+				// outside the short reflect window it is neither reflected nor
+				// absorbed by this scan.
+				if (tapWindow) { continue; }
 				if (Dbg()) { Console.Printf("DBG absorb t=%d", level.time); }
 				A_GiveInventory("Cell", 1);	// one cell per absorbed bolt
 				StopProjectile(bolt, me);
@@ -1334,6 +1357,9 @@ class PlasmaPlayer : DoomPlayer
 	int shieldTapUntil;
 	bool shieldBlastWasDown;
 	int parryDoneTic;
+	// Short reflect window opened by ParryRequest (2-12 tics after the press).
+	int parryWindowStart;
+	int parryWindowEnd;
 	int godUntil;
 	int rushUntil;
 	int rushDoneTic;
@@ -1364,6 +1390,8 @@ class PlasmaPlayer : DoomPlayer
 		shieldBrokenUntil = level.time + 105;
 		shieldHeld = false;
 		shieldTapUntil = level.time - 1;
+		parryWindowStart = 0;
+		parryWindowEnd = 0;
 		parryPendingTic = 0;
 		godUntil = 0;
 		speed = 1.0;

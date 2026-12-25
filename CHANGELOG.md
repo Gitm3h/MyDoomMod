@@ -4,6 +4,17 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Parry timing window (working, 2026-12-26)
+
+**Changed**
+
+- A shield or parry press now enables a reflect only for **2–12 tics** after
+  the press (~0.06–0.34 s at 35 tps), still requiring the 130-unit catch range.
+  The longer 40-tic tap window remains for tap-vs-hold detection and absorption
+  suppression, but it no longer leaves the deflect active for a late bolt. This
+  stops a press made almost a second early from reflecting a bolt that arrives
+  later.
+
 ## Shield changes (working, 2026-12-26)
 
 **Changed**
