@@ -8,12 +8,13 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: charged-colour weapon art is on hold at the owner's request; owner playtest of recoil/bob/Hold is still pending
+Next action: owner playtest of recoil/bob/Hold; the replacement palette and charged-colour art are owner-led and deferred
 Blocked on: nothing
-Last session: 2026-12-25, implementation chat, installed/wired the six-frame recoil
-              set, snapped the gun frames and all five plasma bolt/explosion sets
-              to PLAYPAL, and moved the shot onto flash frame D (lateral base
-              -10.5 retained); owner confirmed the D-frame projectile looks right
+Last session: 2026-12-25, implementation chat, removed the rejected authored
+              PLAYPAL and palette matching, restored the owner's gun/bolt art to
+              truecolor, and returned borrowed art to the stock Doom palette;
+              owner confirmed the D-frame projectile looks right; palette decision
+              is reopened for the owner
 
 ---
 

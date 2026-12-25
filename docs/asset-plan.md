@@ -6,13 +6,15 @@ in the PK3 and seen working in game.
 
 **Rule for this project:** one chunk at a time, and no chunk starts before the
 one above it is ticked. The temptation is to start three art tasks at once and
-finish none.
+finish none. The palette chunk (1) is the current exception: the owner rejected
+the first authored palette, so it is reopened and deferred while truecolor art
+continues against the stock Doom palette.
 
-**Current state:** the mod ships **its own 256-colour `PLAYPAL`** (chunk 1), **its
-own bolt and explosion sets** (chunk 3), plus the five `BATT` gauge frames. The
-weapon is Doom's pistol again while the owner draws ours (chunk 2 reverted
-2026-12-14). Every other visual, sound and font comes from the IWAD or the
-engine.
+**Current state:** the mod ships the owner's truecolor six-frame pistol (chunk 2
+open), bolt and explosion sets (chunk 3), plus the five `BATT` gauge frames. It
+ships **no custom palette**: borrowed paletted art uses the stock Doom palette,
+the palette chunk is reopened and owner-led, and owner-made art stays truecolor.
+Every other visual, sound and font comes from the IWAD or the engine.
 
 ---
 
@@ -32,13 +34,13 @@ not need replacing for a licence reason, only where they are visibly Doom.
 
 ---
 
-## Inventory: what is borrowed today
+## Inventory: what is borrowed or replaced today
 
-| # | Asset | Borrowed from | Used by | Chunk |
+| # | Asset | Source today | Used by | Chunk |
 |---|---|---|---|---|
-| 1 | Pistol sprite set `PISG` *(back in use from 2026-12-14)* | Doom | our weapon | **2** |
-| 2 | Bolt projectile `PLSS` | Doom | `FastPlasmaBall`, `RedPlasmaBall` | **3** |
-| 3 | Plasma explosion `PLSE` | Doom | bolt/heavy impacts, shield bloom | **3** |
+| 1 | Pistol sprite set `PISG` | Owner art (truecolor) | our weapon | **2** |
+| 2 | Bolt projectile `PLSS`/`PLSR`/`PLSH` | Owner art (truecolor) | `FastPlasmaBall`, `RedPlasmaBall`, `HeavyPlasmaBall` | **3** |
+| 3 | Plasma explosion `PLSE`/`PLSO` | Owner art (truecolor) | bolt/heavy impacts, shield bloom | **3** |
 | 4 | Zombieman `POSS` set | Doom | `PlasmaZombie`, 18 frames | **4** |
 | 5 | Ammo pickup sprite (cell) | Doom | `SmallCell` | **5** |
 | 6 | Health/armour pickups | Doom | maps | **5** |
@@ -57,7 +59,7 @@ not need replacing for a licence reason, only where they are visibly Doom.
 | 19 | Switch and door textures | Doom | maps | **12** |
 | 20 | Music | Doom | maps | **13** |
 | 21 | World sounds (doors, lifts, switches) | Doom | maps | **14** |
-| 22 | `COLORMAP` (the palette itself is ours since chunk 1) | Engine | lighting, fog, invuln | **1** |
+| 22 | Palette / `COLORMAP` (stock Doom; replacement palette deferred) | Engine | everything paletted | **1 (reopened)** |
 | 23 | Pickup and menu strings | Engine `LANGUAGE` | messages | **15** |
 | 24 | Enemy #2 sprite set | — (new) | roster | later |
 | 25 | Second weapon (if any) | — (new) | roster | later |
@@ -72,20 +74,20 @@ phases, except the shield (26), which decision 6 puts in the slice.
 
 Sizes: **S** = a sitting, **M** = two or three, **L** = most of a week of evenings.
 
-### 1. Palette decision — S ✔
-Decided and shipped: our art lives in a `PLAYPAL` we author (roadmap decision 5).
+### 1. Palette decision — S *(reopened 2026-12-25; owner-led)*
+The automated palette the art chat authored was rejected by the owner. The
+current build ships no `PLAYPAL`: borrowed paletted art uses the stock Doom
+palette, and owner-made art is truecolor RGBA. The owner still wants a palette
+of their own for a standalone release, but that design is deferred and must be
+authored/approved by them. The rejected palette, generator, matcher and palette
+snaps are in git history (`e306b63` through `909cfa5`); do not restore them.
 
-- **Why first:** every sprite and texture after this has to fit it. Changing it
-  later means redoing all colour work.
-- **Deliverable:** `mod/PLAYPAL` — 768 bytes, 256 RGB triples, no header, at the
-  PK3 root — plus the one-page description and rules in `docs/references.md`.
-  Regenerate with `python tools/palette/make-playpal.py`; `--check` fails if the
-  reserved ranges move (176–191 red cue, 192–207 blue bolt, 208–223 fire,
-  232–239 and 240–247 darks).
-- **Done when:** the decision is written down and Phase 1 art has a fixed
-  palette. Verified: a magenta control palette recolours the world, so the lump
-  is really being loaded; `test.ps1` starts MAP01 clean with it; MAP01 renders in
-  our colours.
+- **Why first (when it returns):** every sprite and texture after it has to fit
+  it, so the owner's palette should exist before palette-dependent art is made.
+- **Deliverable (future):** a new `mod/PLAYPAL` and its written contract, both
+  owner-led. Do not assume any old reserved index ranges.
+- **Done when:** the owner has approved a replacement palette, it ships, and
+  the build has been checked with it. No palette chunk is claimed done today.
 
 ### 2. Weapon sprite set — M *(open; 2026-12-25 six-frame set installed)*
 Our own weapon in place of `PISG`. Not final: chunk stays open.
@@ -97,10 +99,10 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   four firing frames C–F use ×1.20. All six are anchored by their visible art,
   with the left edge at x=18 in the 320×200 weapon field and the bottom at
   y=168; in the current window that leaves about 3 screen pixels between the gun
-  and the health digits. `tools/install_gun_frames.py` does the scaling, offsets
-  and palette matching; installed frames are A 149×115 (`grAb -10,-53`),
-  B 171×129 (`-5,-39`) and C/D/E/F 184×138 (`-4,-30`); see feature-status.md
-  for state wiring and playtest status. The raw owner exports are `graphics/4.png` (aim,
+  and the health digits. `tools/install_gun_frames.py` does the scaling and
+  offsets; installed frames are A 149×115 (`grAb -10,-53`), B 171×129
+  (`-5,-39`) and C/D/E/F 184×138 (`-4,-30`); see feature-status.md for state
+  wiring and playtest status. The raw owner exports are `graphics/4.png` (aim,
   1152×864), `graphics/5.png` (transition, 1152×864), `graphics/6.png` (idle,
   1152×888), `graphics/2.png` (flash, 1152×864), `graphics/1.png` (peak,
   1152×864) and `graphics/3.png` (recovery, 1152×864). The numbers are not
@@ -127,17 +129,14 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   resamples the raw exports into `gun-03/02/01/04/05/06.png`; then
   `tools/install_gun_frames.py` copies those source PNGs into `mod/sprites`,
   scales the set by `--base`, pulls the transition and firing frames with
-  `--depth2`/`--depth1`, snaps every visible pixel to the nearest `PLAYPAL`
-  entry (alpha preserved, no dithering) through
-  `tools/palette/match_palette.py`, and writes offsets so all six share the
-  `--left`/`--bottom` anchors. The raw and processed sources stay full-colour.
+  `--depth2`/`--depth1`, and writes offsets so all six share the
+  `--left`/`--bottom` anchors. The installed frames are truecolor RGBA.
   `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
   made at the original frames can also be dropped into `mod/sprites/` and given
   offsets with `tools/fix_sprite_offsets.py`.
-- **Palette:** decision 5 expects paletted art. The installed gun frames are now
-  palette-constrained RGBA (exact `PLAYPAL` RGB, soft alpha kept, not indexed);
-  truecolour still doesn't support engine translations. The battery gauge
-  remains RGBA with colours sampled from the palette for now.
+- **Palette:** no custom palette is applied. The gun art and its installed
+  `PISG` frames are truecolor; the old palette constraint was removed on
+  2026-12-25.
 - **Done when:** the pistol never appears in play, and the art is the owner's.
 
 ### 3. Bolt and explosion — S **done**
@@ -146,19 +145,12 @@ The two plasma visuals, from art by the project owner.
 - **Delivered:** six-frame bolt and six-frame explosion, plus three derived sets
   (`PLSR` red, `PLSH` orange, `PLSO` orange explosion), all PNG in `mod/sprites`.
 - **How they are made:** `tools/make_bolt_sprites.py` reads the Aseprite exports
-  and writes all five sets, deriving the colour variants by rotating hue,
-  snapping each to its energy family in `PLAYPAL`, and writing offsets as valid
-  `grAb` chunks. Re-run it whenever the art changes.
-- **Palette match (2026-12-25):** the blue sets (`PLSS`/`PLSE`) use the blue-bolt
-  ramp plus the dark rim, `PLSR` uses the red-cue ramp, and the fire sets
-  (`PLSH`/`PLSO`) use the fire ramp plus the dark ember ramp; white and black
-  stay allowed for cores and outlines. All 30 bolt/explosion frames are exact
-  `PLAYPAL` colors with alpha and offsets unchanged.
+  and writes all five sets, deriving the colour variants by rotating hue and
+  writing offsets as valid `grAb` chunks. Re-run it whenever the art changes.
 - **Offsets** (hand-tuned against the pistol, recorded in that tool): bolt sets
   `(8,11)`, explosion sets `(19,20)`.
-- **Why derived sets rather than translations:** the PNGs remain RGBA
-  truecolour even though their colors are now palette-exact, so engine
-  translations still do nothing to them. Each colour is its own sprite set.
+- **Why derived sets rather than translations:** the art is true-colour, so
+  palette translations do nothing to it. Each colour is its own sprite set.
 - **Done when:** bolts and impacts are ours in both colours. Confirmed in game.
 
 ### 4. Enemy #1 — L
@@ -258,9 +250,9 @@ by the weapon (roadmap decision 6).
   so it covers the lower right of the view. A screen-space image carries no
   `grAb` offsets — the canvas is the whole contract; the draw position is the
   implementation chat's to tune.
-- **Palette:** frame steel 80–111 and darks 0–15; the energy field 192–207
-  (reserved blue); sparks 224–231. Not the red cue 176–191 (red means "incoming
-  bolt") and not the dark energy ramps 232–247.
+- **Palette:** no custom palette currently applies. Make the shield truecolor
+  RGBA like the other owner art; do not use the rejected palette's index ranges.
+  A future owner palette can revisit this when it exists.
 - **Done when:** the shield appears when held, disappears when lowered, and no
   borrowed sprite is involved.
 
@@ -268,8 +260,10 @@ by the weapon (roadmap decision 6).
 
 ## Suggested working order
 
-**For the vertical slice (roadmap Phase 1):** 1 → 2 → 3 → 4 (single rotation) →
-12 → 6 → 7 → 5.
+**For the vertical slice (roadmap Phase 1):** 2 → 3 → 4 (single rotation) →
+12 → 6 → 7 → 5. The palette (1) is owner-led and reopened; it no longer blocks
+the truecolor art work, and the stock Doom palette covers borrowed assets until
+the owner defines a replacement.
 
 The shield (16) is part of the slice too, but it is new content rather than a
 replacement, so it can land whenever the art exists — it does not sit in the
@@ -295,7 +289,7 @@ instead of memory.
 
 ## Progress
 
-- [x] 1. Palette decision
+- [ ] 1. Palette decision (reopened; owner-led replacement deferred)
 - [ ] 2. Weapon sprite set
 - [x] 3. Bolt and explosion
 - [ ] 4. Enemy #1 (single rotation)

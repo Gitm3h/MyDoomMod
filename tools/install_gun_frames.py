@@ -16,11 +16,6 @@ visible left edge at `--left` virtual pixels and their visible bottom at
 `--bottom` (168 is the top of the status bar). The default left edge is just
 clear of the health count at 320x200.
 
-After each frame is resampled, every visible pixel is snapped to the nearest
-RGB entry in mod/PLAYPAL; alpha is preserved. That keeps the soft glow edges
-while making the installed art use only the project palette. The raw exports
-and the processed `graphics/gun-*.png` sources stay full-colour.
-
 Usage:
     python tools/install_gun_frames.py
     python tools/install_gun_frames.py --base 0.8
@@ -36,7 +31,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 GRAPHICS = os.path.join(ROOT, "graphics")
 SPRITES = os.path.join(ROOT, "mod", "sprites")
-PALETTE = os.path.join(ROOT, "mod", "PLAYPAL")
 
 # Virtual-screen placement. Measured against the health digits in game: with
 # the old left 82 a visible gap of ~215 px remained; with the visible left
@@ -71,8 +65,6 @@ JOBS = [
 ]
 
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "palette"))
-from match_palette import load_palette, snap_rgba  # noqa: E402
 from set_sprite_offsets import with_grab  # noqa: E402
 
 
@@ -99,7 +91,6 @@ def main():
         "gun-06.png": args.base * args.depth1,
     }
 
-    palette = load_palette(PALETTE)
     for src_name, sprite in JOBS:
         src_path = os.path.join(GRAPHICS, src_name)
         if not os.path.exists(src_path):
@@ -111,7 +102,6 @@ def main():
             out = resize_premultiplied(src, size)
         else:
             out = src
-        out = snap_rgba(out, palette)
         bbox = out.getchannel("A").getbbox()
         if bbox is None:
             raise SystemExit("blank source: " + src_path)

@@ -199,10 +199,10 @@ class FastPlasmaBall : PlasmaBall
 	}
 }
 
-// The parry cue's bolt. It carries its own red sprite set (PLSR) rather than an
-// engine palette translation: the PNGs are RGBA truecolour even though their
-// visible colours are now snapped to exact PLAYPAL entries. The set is built
-// from the same blue source by rotating hue and snapping to the red-cue range.
+// The parry cue's bolt. It carries its own red sprite set (PLSR) rather than a
+// palette translation: the art is true-colour, and translations only affect
+// palette indices. The set is generated from the same source by rotating hue, so
+// it stays in step with the art for free.
 class RedPlasmaBall : FastPlasmaBall
 {
 	States
@@ -216,9 +216,9 @@ class RedPlasmaBall : FastPlasmaBall
 // ---------------------------------------------------------------------------
 // The every-5th-shot bolt: splash damage + orange sprite.
 //
-// The colour is its own sprite set (PLSH), made by hue-rotating the blue art and
-// snapping it to the fire range. It is still a separate RGBA set rather than an
-// engine palette translation; translations only affect indexed pixels.
+// The colour is its own sprite set (PLSH), generated from the blue art by
+// rotating hue. An earlier version used a palette translation, which stopped
+// working the moment the bolt art became true-colour rather than palette-based.
 // ---------------------------------------------------------------------------
 class HeavyPlasmaBall : FastPlasmaBall
 {

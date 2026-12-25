@@ -87,7 +87,7 @@ high-level thinking does not have to compete with engine detail:
 |---|---|---|
 | **Planning** | game loop, phases, scope, the open decisions in `roadmap.md` | edits to `roadmap.md` and `parking-lot.md` only |
 | **Implementation** | one asset chunk or one bug | code, assets, `feature-status.md`, commits |
-| **Art pipeline** | art direction, sprite contracts, palette rules | `asset-plan.md` contracts and ticks; **the owner draws the sprite art itself** |
+| **Art pipeline** | art direction, sprite contracts, colour/palette contracts | `asset-plan.md` contracts and ticks; **the owner draws the sprite art itself** |
 
 Rules that keep it from fragmenting:
 
@@ -98,7 +98,7 @@ Rules that keep it from fragmenting:
 4. If it is not in the repository, it did not happen — including anything agreed
    in a chat.
 5. **The owner draws the sprites.** The art chat's job is the contract — sprite
-   names, canvas, offsets, palette ranges, where the file goes — so a drawing
+   names, canvas, offsets, colour rules, where the file goes — so a drawing
    lands in the engine unchanged. (Recorded 2026-12-11; code-drawn sprite passes
    were tried and rejected.)
 
@@ -161,5 +161,7 @@ false constraint.
 
 - No plan that cannot be finished in one or two sittings.
 - No new mechanic while the slice is unshipped (see roadmap Phase 1).
-- No art before the palette decision (asset-plan chunk 1).
+- No palette-driven recolouring of the owner's art until the owner approves a
+  new palette; the rejected palette is not to be restored. Truecolor owner art
+  can proceed while the palette decision is reopened.
 - No rewriting the docs wholesale. Small corrections, same day.

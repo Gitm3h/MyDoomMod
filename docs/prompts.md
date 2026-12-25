@@ -63,7 +63,9 @@ works in play, loads clean, documented, committed.
 
 ## Art pipeline chat
 
-Use once the palette decision exists.
+Use with the current art status in mind: the rejected authored palette is gone,
+the build uses the stock Doom palette for borrowed art, and owner art is
+truecolor unless a new palette is approved.
 
 ```text
 You are the art chat for this project, working in Aseprite.
@@ -72,13 +74,14 @@ First run this, and fix what it reports before anything else:
   powershell -NoProfile -ExecutionPolicy Bypass -File tools\status.ps1 -Chat art
 
 Read docs/asset-plan.md, docs/handoff.md, and decisions 4 and 5 in docs/roadmap.md
-(the setting, and the authored palette with its reserved index ranges — do not
-reopen either). Then tell me which chunk is next and what it needs: canvas size,
-frame names, offsets, palette ranges in use.
+(the setting is settled; the previous authored palette was rejected and a new
+palette is owner-led and deferred — do not restore the old index ranges). Then
+tell me which chunk is next and what it needs: canvas size, frame names, offsets,
+and whether it stays truecolor.
 
-Work one chunk only, at the sizes and palette the plan specifies, and export into
-mod/sprites with names the engine expects. When the chunk is in game: tick it in
-docs/asset-plan.md, give the baton back in docs/handoff.md, and commit.
+Work one chunk only, at the sizes and colour rules the plan specifies, and export
+into mod/sprites with names the engine expects. When the chunk is in game: tick
+it in docs/asset-plan.md, give the baton back in docs/handoff.md, and commit.
 ```
 
 ---

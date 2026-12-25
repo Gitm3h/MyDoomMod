@@ -75,9 +75,9 @@ Test maps are **dev artefacts**, like the actors here, and must not ship either.
 
 While the mod has no art of its own, a test map has to borrow Doom 2's textures,
 so `doom2.wad` is loaded as an editor resource alongside the mod. That is
-expected and temporary: asset-plan chunks 1 (our palette) and 12 (our texture
-kit) exist to remove the IWAD from the pipeline, after which test maps can be
-built from our own set.
+expected and temporary: asset-plan chunk 12 (our texture kit) and the owner-led
+replacement palette (chunk 1, reopened) exist to remove the IWAD from the
+pipeline, after which test maps can be built from our own set.
 
 Editor resource order in UDB (lower overrides higher):
 

@@ -26,21 +26,19 @@ checkpoint carries its own tag.
   base: D's sight/flash axis is within about one weapon pixel of `C`
   horizontally. The recalibration was lateral only; the existing bob-only
   height term is unchanged.
-- The six installed gun frames are now snapped to exact `PLAYPAL` colours after
-  resampling, with alpha preserved and no dithering. The raw exports and
-  processed sources stay full-colour; the installed frames remain RGBA, not
-  indexed, so engine translations still do not apply.
-- The five plasma sprite sets (blue bolt/explosion, red cue, orange bolt and
-  orange explosion) now snap to their matching palette energy ramps plus
-  white/black. All 30 frames are exact `PLAYPAL` colours; alpha and offsets are
-  unchanged, and the separate colour sets remain because the sprites are still
-  RGBA, not indexed.
+- The owner rejected the first authored `PLAYPAL` (2026-12-25). The override,
+  generator, matching tool and the palette snaps on the gun and plasma art were
+  removed: borrowed paletted assets use the stock Doom palette, and owner-made
+  gun/bolt art is truecolor again. The palette decision is reopened as
+  owner-led; the rejected design remains only in git history.
 
 **Open**
 
 - Owner playtest of the recoil/bob behavior and the `Hold`/`HeavyHold` loops
   with a real held trigger.
 - No charged-colour version of the new art yet; chunk 2 remains open.
+- Replacement palette is wanted but owner-led and deferred; the stock Doom
+  palette is the interim fallback for borrowed art.
 
 ## Explosion rush (checkpoint tag `v0.3-rush`)
 
