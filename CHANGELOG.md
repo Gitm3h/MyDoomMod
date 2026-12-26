@@ -4,6 +4,22 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Heavy recoil return and doubled shot delay (working, 2026-12-26)
+
+**Added**
+
+- Three heavy-return frames, `PIHR A`, `PIHR B` and `PIHR C`, use the heavy
+  E/F art at 16, 8 and 4 px drops. Together with the existing 12 px `PISG ]`
+  frame they bridge the 20 px peak to the 0 px aim pose.
+
+**Changed**
+
+- The explosive shot's return now passes through 16, 12, 8 and 4 px drops
+  around the older `]` frame, and its recovery is much slower. The delay from
+  the explosive shot to the next shot is doubled in both cases: held fire
+  18 → 36 tics, release-to-ready 23 → 46 tics. Normal firing timing is
+  unchanged.
+
 ## Heavy-shot kickback (working, 2026-12-26)
 
 **Added**

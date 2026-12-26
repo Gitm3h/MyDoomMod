@@ -8,7 +8,7 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests the deeper heavy-shot kickback (X/[ / ]), the orange full-charge idle with the Y/Y/Z/Z fade and heavy-shot X pulse, the centered C–F firing pose with the midway B transition and bob-only bolt spawn, the cleaned eight-frame idle loop built from the direct PNG exports (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and hand-drawn charged/firing art are owner-led and deferred
+Next action: owner playtests the doubled-delay heavy recoil with the PIHR return steps, the deeper heavy-shot kickback (X/[ / ]), the orange full-charge idle with the Y/Y/Z/Z fade and heavy-shot X pulse, the centered C–F firing pose with the midway B transition and bob-only bolt spawn, the cleaned eight-frame idle loop built from the direct PNG exports (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and hand-drawn charged/firing art are owner-led and deferred
 Blocked on: nothing
 Last session: 2026-12-25/26, implementation chat, extended the idle loop to
               eight frames (PISG G–N; idle.1–idle.8 at a 2-tic cadence); the
@@ -33,7 +33,8 @@ Last session: 2026-12-25/26, implementation chat, extended the idle loop to
               heavy-shot pulse PISG X and idle fade PISG Y/Z from the owner's
               additive glow layers; added heavy-only deeper recoil frames
               PISG [ / ] (X 16 px, peak 20 px, recovery 12 px vs normal 4 px),
-              removed the
+              added PIHR A/B/C return steps and doubled the heavy-shot delay to
+              the next shot (held 36 tics, released 46 tics), removed the
               rejected PALETTE and restored truecolor
               gun/bolt art; owner confirmed the D-frame projectile looks right
 

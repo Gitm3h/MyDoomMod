@@ -191,8 +191,9 @@ can still animate each 32-unit microstep if that reads better.
 The pistol has fourteen blue installed frames: idle, transition, aim/firing
 base, three recoil frames (flash, peak, recovery), plus eight idle-loop frames
 built from `6.png`. It also has nine orange full-charge idle variants (`PISG O`
-and `PISG P–W`), three transition frames (`PISG X`, `PISG Y`, `PISG Z`) and two
-heavy-only recoil frames (`PISG [` and `PISG ]`), all derived from the same art
+and `PISG P–W`), three transition frames (`PISG X`, `PISG Y`, `PISG Z`), two
+heavy-only recoil frames (`PISG [` and `PISG ]`) and three heavy-return frames
+under the separate `PIHR` sprite name (`A`–`C`), all derived from the same art
 by the installer. The shot resolves on the flash frame D, or on the orange pulse
 X for a heavy shot. This is not the final weapon: chunk 2 stays open.
 
@@ -226,7 +227,8 @@ X for a heavy shot. This is not the final weapon: chunk 2 stays open.
   firing frames C–F use ×1.20. Installed frames are PISG A 149×115, B 171×129,
   C/D/E/F 184×138 and G–N 149×115. C uses `grAb` (-38,-30), D/E/F use
   (-38,-34), A/G–N use (-10,-53), and B uses (-22,-39). The heavy frames are X
-  (-38,-46), `[` (-38,-50) and `]` (-38,-42). The
+  (-38,-46), `[` (-38,-50) and `]` (-38,-42); the heavy-return `PIHR` frames are
+  A `(-38,-46)`, B `(-38,-38)` and C `(-38,-34)`. The
   tool scales in premultiplied alpha with LANCZOS and takes `--base`, `--left`,
   `--fire-left`, `--bottom`, `--depth2`, `--depth1` and `--recoil-drop`; the
   source PNGs are `graphics/generated/gun-03/02/01/04/05/06.png`
@@ -236,8 +238,9 @@ X for a heavy shot. This is not the final weapon: chunk 2 stays open.
   pulls the normal firing frames D/E/F down 4 virtual pixels via
   `--recoil-drop` (default 4), while C remains at its normal height and resets
   the weapon when the firing cycle returns to it. The heavy shot gets its own
-  deeper recoil: X (the heavy flash) drops 16 px, the heavy peak `[` drops 20 px
-  and the heavy recovery `]` drops 12 px; C still resets. These are vertical
+  deeper recoil: X (the heavy flash) drops 16 px and the heavy peak `[` drops
+  20 px. The return then climbs through `PIHR A` at 16 px, `]` at 12 px,
+  `PIHR B` at 8 px, `PIHR C` at 4 px and finally C at 0. These are vertical
   sprite `grAb` offsets only, not repaints of the PNG pixels. The projectile
   spawn offsets are unchanged.
 - **Raw sources and processing (2026-12-25; idle extended 2026-12-26):** the
@@ -274,9 +277,9 @@ X for a heavy shot. This is not the final weapon: chunk 2 stays open.
   `PISG A` remains the static blue idle fallback used by shield states and the
   firing-return tails. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on
   `PISG D` (or `PISG X` for a heavy shot) with the charge change on the same
-  zero-duration state, then shows `D`/`X` for 1 tic, `E` for 2 (the heavy shot
-  uses `[` for 3), `F` for 2 (the heavy shot uses `]` for 3) and `C` for 5
-  (7 heavy). At the end of the final C, `A_ReFire` is
+  zero-duration state, then shows `D`/`X` for 1 tic, `E` for 2 (`[` for 6 on the
+  heavy shot), `F` for 2; the heavy shot's return uses `PIHR A` 4, `]` 4,
+  `PIHR B` 4, `PIHR C` 4, then `C` for 9. At the end of the final C, `A_ReFire` is
   checked on a zero-duration state: if the trigger is held it enters
   `Hold`/`HeavyHold`; if released the tail plays `PISG B` for 4 tics then
   `PISG A` for 5 tics. `Hold` waits `C 4`, resolves its shot on `D` (or `X` for
@@ -297,9 +300,10 @@ X for a heavy shot. This is not the final weapon: chunk 2 stays open.
 - **Timing:** ordinary: B 4 lead-in, the shot resolves on D0, then D 1, E 2,
   F 2, C 5, then `A_ReFire`; on release B 4 and A 5 follow. The held-fire
   interval stays 14 tics (Hold's C 4 wait plus the 10-tic D/E/F/C cycle).
-  Explosive: B 4 lead-in, the shot resolves on X0, then X 1, `[` 3, `]` 3, C 7,
-  then `A_ReFire`; on release B 4 and A 5. X replaces D's one displayed tic and
-  `[`/`]` replace E/F one-for-one, so the held interval stays 18 tics.
+  Explosive: B 4 lead-in, the shot resolves on X0, then X 1, `[` 6, `PIHR A` 4,
+  `]` 4, `PIHR B` 4, `PIHR C` 4, C 9, then `A_ReFire`. On release the heavy tail
+  runs B 8 and A 6; if held, Hold's C 4 follows. That doubles the delay to fire
+  again: held 18 → 36 tics and released 23 → 46 tics.
 - **Bolt origin (centred 2026-12-26):** `FirePlayerBolt` no longer applies a
   base lateral offset; `spawnofs_xy` is bob-only, so the shot leaves on the
   crosshair line and the firing pose's bore is there too. The earlier base
@@ -322,9 +326,10 @@ X for a heavy shot. This is not the final weapon: chunk 2 stays open.
   0.3125 world units and one y unit is 0.375; the ratios are independent of
   resolution and aspect. Enemy and parried bolts are untouched. Autoaim is
   unchanged.
-- **Verified:** the twenty-eight-frame set, the orange charged idle variants,
-  the X/Y/Z transition frames, the heavy `[`/`]` recoil frames, the firing anchor
-  and the A–Z plus `[`/`]` wiring compile and load clean. A local 2026-12-26
+- **Verified:** the 28-frame `PISG` set, the three `PIHR` heavy-return frames,
+  the orange charged idle variants, the X/Y/Z transition frames, the heavy
+  `[`/`]` recoil frames, the firing anchor and the A–Z plus `[`/`]` wiring
+  compile and load clean. A local 2026-12-26
   gameplay capture with the centred firing pose shows the crosshair inside the
   optic and the muzzle directly under it. The owner confirmed the D-frame projectile and the original four-frame idle
   loop on 2026-12-25, supplied the remaining four idle frames, and on 2026-12-26
@@ -488,7 +493,7 @@ own events.
 | `tools/make_bolt_sprites.py` | Builds the five bolt/explosion sets and derives their colour variants. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
-| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the orange idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, and adds the heavy-only `PISG [`/`]` deeper recoil frames, with offsets and the normal 4 px firing-frame drop. |
+| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the orange idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames and `PIHR A–C` return steps at deeper drops, and applies the normal 4 px firing-frame drop. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

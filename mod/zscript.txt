@@ -1391,18 +1391,21 @@ class PlasmaPistol : Pistol replaces Pistol
 		Goto Ready;
 	HeavyShot:
 		// The heavy shot swaps the normal firing flash D for the one-tic orange
-		// pulse X, then uses the heavy-only [ and ] recoil frames with deeper
-		// drops. Its timing is unchanged.
+		// pulse X, then uses the heavy peak [ and the PIHR/] return steps. The
+		// recovery is twice as long as before, with a longer release tail too.
 		PISG X 0 FirePlayerBolt(true);
 		PISG X 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISG X 0 UpdateBatteryBar();
 		PISG X 1;
-		PISG "[" 3;
-		PISG "]" 3;
-		PISG C 7;
+		PISG "[" 6;
+		PIHR A 4;
+		PISG "]" 4;
+		PIHR B 4;
+		PIHR C 4;
+		PISG C 9;
 		PISG C 0 A_ReFire;
-		PISG B 4;			// transition on release
-		PISG A 5;			// back to idle
+		PISG B 8;			// longer heavy release tail
+		PISG A 6;			// back to idle
 		Goto Ready;
 	// While the trigger is held, A_ReFire enters Hold instead of Fire, so the
 	// 3 -> 2 transition only plays on the first shot of a trigger pull. Each
@@ -1430,12 +1433,15 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG X 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISG X 0 UpdateBatteryBar();
 		PISG X 1;
-		PISG "[" 3;
-		PISG "]" 3;
-		PISG C 7;
+		PISG "[" 6;
+		PIHR A 4;
+		PISG "]" 4;
+		PIHR B 4;
+		PIHR C 4;
+		PISG C 9;
 		PISG C 0 A_ReFire;
-		PISG B 4;			// transition on release
-		PISG A 5;			// back to idle
+		PISG B 8;			// longer heavy release tail
+		PISG A 6;			// back to idle
 		Goto Ready;
 	NoAmmo:
 		PISG A 4;

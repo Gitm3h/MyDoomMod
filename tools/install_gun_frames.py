@@ -33,6 +33,11 @@ Heavy-shot-only recoil variants (normal D/E/F drop 4 virtual pixels):
     gun-05.png -> PISG[0 with +16 extra px (total 20) for the peak
     gun-06.png -> PISG]0 with +8 extra px (total 12) for recovery
 
+Heavy-only return steps (separate PIHR sprite name, same E/F art):
+    gun-05.png -> PIHRA0 with +12 extra px (total 16)
+    gun-06.png -> PIHRB0 with +4 extra px (total 8)
+    gun-06.png -> PIHRC0 with +0 extra px (total 4)
+
 The firing frames B-F are not recolored.
 
 The source PNGs live in graphics/generated/. The additive glow layers in
@@ -116,6 +121,13 @@ HEAVY_F_EXTRA_DROP = 8
 HEAVY_RECOIL_FRAMES = {
     "gun-05.png": ("PISG[0", HEAVY_E_EXTRA_DROP),
     "gun-06.png": ("PISG]0", HEAVY_F_EXTRA_DROP),
+}
+# Steps back up toward the aim pose. Each tuple is (sprite, extra pixels beyond
+# the normal firing drop). They use a separate sprite name because all 28
+# usable PISG frame letters (A-Z, [, ]) are already taken.
+HEAVY_RETURN_FRAMES = {
+    "gun-05.png": (("PIHRA0", 12),),
+    "gun-06.png": (("PIHRB0", 4), ("PIHRC0", 0)),
 }
 
 # Depth pull relative to BASE: gun-03 idle is the baseline, gun-02 comes toward
@@ -359,6 +371,14 @@ def main():
             with_grab(heavy_dst, -frame_left, -heavy_top)
             print("%-8s <- %-12s heavy recoil +%d px" % (
                 heavy_sprite, src_name, extra_drop))
+
+        for return_sprite, extra_drop in HEAVY_RETURN_FRAMES.get(src_name, ()):
+            return_dst = os.path.join(SPRITES, return_sprite + ".png")
+            return_top = frame_top + extra_drop
+            out.save(return_dst)
+            with_grab(return_dst, -frame_left, -return_top)
+            print("%-8s <- %-12s heavy return +%d px" % (
+                return_sprite, src_name, extra_drop))
 
 
 if __name__ == "__main__":
