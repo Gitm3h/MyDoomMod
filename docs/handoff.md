@@ -8,7 +8,7 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests the centered C–F firing pose with the midway B transition and bob-only bolt spawn, the cleaned eight-frame idle loop built from the direct PNG exports (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and charged-colour art are owner-led and deferred
+Next action: owner playtests the orange full-charge idle gun, the centered C–F firing pose with the midway B transition and bob-only bolt spawn, the cleaned eight-frame idle loop built from the direct PNG exports (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and hand-drawn charged/firing art are owner-led and deferred
 Blocked on: nothing
 Last session: 2026-12-25/26, implementation chat, extended the idle loop to
               eight frames (PISG G–N; idle.1–idle.8 at a 2-tic cadence); the
@@ -26,9 +26,11 @@ Last session: 2026-12-25/26, implementation chat, extended the idle loop to
               reverted the glove-mismatched
               replacement frames, pulled firing frames D/E/F down 4 virtual pixels
               (C resets), centered the C–F firing pose under the crosshair, put
-              transition frame B midway between the idle and firing anchors, and
+              transition frame B midway between the idle and firing anchors,
               removed the lateral bolt base so the bolt follows the bob only,
-              removed the rejected PALETTE and restored truecolor
+              added generated orange full-charge idle sprites (PISG O/P–W) and
+              wired the charged idle loop and shield-hold fallback, removed the
+              rejected PALETTE and restored truecolor
               gun/bolt art; owner confirmed the D-frame projectile looks right
 
 ---

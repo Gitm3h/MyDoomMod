@@ -11,6 +11,7 @@ user int plp_parry = 0;
 user int plp_rush = 0;
 // Diagnostics. Off in play; `set plp_debug 1` turns the debug lines on.
 user int plp_debug = 0;
-// Internal: which of the eight idle-loop frames (PISG G-N) is showing. Updated
-// from the level clock each tic; a cvar only because weapon state jumps can read it.
+// Internal: which of the eight idle-loop frames (PISG G-N normally, P-W when
+// full charge is showing) is active. Updated from the level clock each tic; a
+// cvar only because weapon state jumps can read it.
 user int plp_gunframe = 0;

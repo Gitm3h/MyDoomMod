@@ -16,6 +16,12 @@ Mapping (source frames -> sprites):
     gun-idle-07.png -> PISGM0   idle loop frame 7
     gun-idle-08.png -> PISGN0   idle loop frame 8
 
+Charged idle variants (same geometry; saturated blue parts remapped to orange):
+    gun-03.png      -> PISGO0   static idle fallback
+    gun-idle-01..08 -> PISGP0..PISGW0   orange idle loop frames 1-8
+
+The firing frames B-F are not recolored.
+
 The source PNGs live in graphics/generated/. The art is anchored by its visible
 left edge and bottom edge, not by the PNG canvas: the sources have different
 widths and transparent margins. BASE sets
@@ -39,6 +45,7 @@ Usage:
     python tools/install_gun_frames.py --left 18 --fire-left 52 --depth2 1.12 --depth1 1.20
 """
 import argparse
+import colorsys
 import os
 import sys
 
@@ -115,6 +122,32 @@ JOBS = [
     ("gun-idle-08.png", "PISGN0"),   # idle loop 8
 ]
 
+# Full-charge idle art. These are derived from the blue idle frames above, not
+# separate hand-drawn sources; keep them in step with any idle-art update.
+CHARGED_JOBS = {
+    "gun-03.png": "PISGO0",
+    "gun-idle-01.png": "PISGP0",
+    "gun-idle-02.png": "PISGQ0",
+    "gun-idle-03.png": "PISGR0",
+    "gun-idle-04.png": "PISGS0",
+    "gun-idle-05.png": "PISGT0",
+    "gun-idle-06.png": "PISGU0",
+    "gun-idle-07.png": "PISGV0",
+    "gun-idle-08.png": "PISGW0",
+}
+
+# Selective blue-to-orange remap. Blue hues 180-270 degrees (the sky/plasma
+# ramp) are remapped onto an orange ramp: light cyan -> light orange, deep blue
+# -> red-orange. Saturation and value are preserved so the glow keeps its
+# brightness. Warm glove/armor pixels and neutral steel never match the hue and
+# saturation gate. These values were tuned against the idle gun's previews.
+BLUE_HUE_LOW = 0.50
+BLUE_HUE_HIGH = 0.75
+BLUE_MIN_SAT = 0.35
+BLUE_MIN_VALUE = 0.15
+ORANGE_HUE_LIGHT = 0.10
+ORANGE_HUE_DARK = 0.02
+
 sys.path.insert(0, HERE)
 from set_sprite_offsets import with_grab  # noqa: E402
 
@@ -122,6 +155,27 @@ from set_sprite_offsets import with_grab  # noqa: E402
 def resize_premultiplied(im, size):
     """Scale in premultiplied alpha so transparent black cannot darken edges."""
     return im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+
+
+def recolor_blue_parts(im):
+    """Remap saturated blue/cyan parts to orange for the full-charge idle art."""
+    out = im.copy()
+    pixels = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = pixels[x, y]
+            if a == 0:
+                continue
+            h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            if s < BLUE_MIN_SAT or v < BLUE_MIN_VALUE:
+                continue
+            if h < BLUE_HUE_LOW or h > BLUE_HUE_HIGH:
+                continue
+            t = (h - BLUE_HUE_LOW) / (BLUE_HUE_HIGH - BLUE_HUE_LOW)
+            new_h = ORANGE_HUE_LIGHT + t * (ORANGE_HUE_DARK - ORANGE_HUE_LIGHT)
+            nr, ng, nb = colorsys.hsv_to_rgb(new_h, s, v)
+            pixels[x, y] = (round(nr * 255), round(ng * 255), round(nb * 255), a)
+    return out
 
 
 def main():
@@ -183,6 +237,14 @@ def main():
         with_grab(dst, -frame_left, -frame_top)
         print("%-8s <- %-12s %dx%d  grAb (%d,%d)" % (
             sprite, src_name, out.width, out.height, -frame_left, -frame_top))
+
+        charged_sprite = CHARGED_JOBS.get(src_name)
+        if charged_sprite is not None:
+            charged = recolor_blue_parts(out)
+            charged_dst = os.path.join(SPRITES, charged_sprite + ".png")
+            charged.save(charged_dst)
+            with_grab(charged_dst, -frame_left, -frame_top)
+            print("%-8s <- %-12s orange idle" % (charged_sprite, src_name))
 
 
 if __name__ == "__main__":

@@ -188,10 +188,11 @@ can still animate each 32-unit microstep if that reads better.
   normal. `PlasmaBloom` uses the same orange explosion set (`PLSO`).
 
 ### Weapon sprite set (asset-plan chunk 2) — owner's refined gun set + eight-frame idle loop (2026-12-26)
-The pistol has fourteen installed frames: idle, transition, aim/firing base,
-three recoil frames (flash, peak, recovery), plus eight idle-loop frames built
-from `6.png`. The shot resolves on the flash frame D. This is not the final
-weapon: chunk 2 stays open.
+The pistol has fourteen blue installed frames: idle, transition, aim/firing
+base, three recoil frames (flash, peak, recovery), plus eight idle-loop frames
+built from `6.png`. It also has nine orange full-charge idle variants (`PISG O`
+and `PISG P–W`), derived from the idle sources by the installer. The shot
+resolves on the flash frame D. This is not the final weapon: chunk 2 stays open.
 
 | Raw (`graphics/`) | Source (`graphics/generated/`) | Sprite frame | Source size | Role |
 |---|---|---|---|---|
@@ -254,13 +255,15 @@ weapon: chunk 2 stays open.
   `install_gun_animations.py`) were removed from the repo on 2026-12-25; the
   `.ase` originals are still in the owner's Brainstorming folder and in git
   history. The new recoil frames reuse the PISG D–F letters.
-- **State wiring (A–N):** `Select`, `Deselect` and the shield states show
-  `PISG A`. `Ready` runs the per-tic shield work and jumps to `ReadyIdle`, which
-  cycles the idle loop `PISG G/H/I/J/K/L/M/N` on a 2-tic clock (`UpdateGunIdleFrame`
-  via the `plp_gunframe` cvar). Each idle frame is a one-tic `A_WeaponReady`
-  state that returns to `Ready`, so the per-tic shield work still runs. `PISG A`
-  remains the static idle fallback used by shield states and the firing-return
-  tails. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on `PISG D`
+- **State wiring (base A–N, charged idle O–W):** `Select` and `Deselect` show
+  `PISG A`; the shield hold shows `PISG A`, or `PISG O` while full charge is
+  held. `Ready` runs the per-tic shield work and jumps to `ReadyIdle`, which
+  cycles `PISG G/H/I/J/K/L/M/N` on a 2-tic clock; with full charge it instead
+  jumps to `ChargedIdle` and cycles `PISG P–W` on the same clock. Both loops use
+  `UpdateGunIdleFrame` via the `plp_gunframe` cvar. Each idle frame is a one-tic
+  `A_WeaponReady` state that returns to `Ready`, so the per-tic shield work still
+  runs. `PISG A` remains the static blue idle fallback used by shield states and
+  the firing-return tails. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on `PISG D`
   with the charge change on the same zero-duration state, then shows `D` for 1
   tic, `E` for 2 (3 heavy), `F` for 2 (3 heavy) and `C` for 5 (7 heavy). At the
   end of the final C, `A_ReFire` is checked on a zero-duration state: if the
@@ -269,11 +272,16 @@ weapon: chunk 2 stays open.
   shot on `D`, and runs the same D/E/F/C cycle; `HeavyHold` does the same without
   the wait. `A_GunFlash` is not used; the flash is baked into D, with fading
   smoke/sparks in E and a clean F.
-- **Charged gun:** the old orange charged idle loop and its `PISC`/`PISE` art
-  are gone. The gun stays blue at every charge; the battery gauge still shows
-  the charge. The `plp_gunframe` cvar now drives the ordinary eight-frame idle
-  loop (`PISG G–N`), not a charged gun. The owner will make new charged frames
-  matching the current set when the charged look returns.
+- **Charged gun (orange idle):** the old orange charged art (`PISC`/`PISE`) is
+  gone, but the current idle loop now has generated orange full-charge variants.
+  `install_gun_frames.py` remaps saturated blue hues to orange to derive `PISG O`
+  (static fallback) and `PISG P–W` (the eight loop frames) from the blue idle
+  sources. At charge 4 the next shot is the explosive bolt; `ReadyIdle` uses the
+  orange loop and the charged shield hold uses the orange static frame. Firing
+  frames B–F stay blue, and the battery gauge still shows the charge. The
+  `plp_gunframe` cvar drives the same eight-frame clock for both idle loops.
+  Hand-painted charged art, especially orange firing frames, remains future
+  owner-led work.
 - **Timing:** ordinary: B 4 lead-in, the shot resolves on D0, then D 1, E 2,
   F 2, C 5, then `A_ReFire`; on release B 4 and A 5 follow. The held-fire
   interval stays 14 tics (Hold's C 4 wait plus the 10-tic D/E/F/C cycle).
@@ -301,10 +309,10 @@ weapon: chunk 2 stays open.
   0.3125 world units and one y unit is 0.375; the ratios are independent of
   resolution and aspect. Enemy and parried bolts are untouched. Autoaim is
   unchanged.
-- **Verified:** the fourteen-frame set, the new firing anchor and the A–N wiring
-  compile and load clean. A local 2026-12-26 gameplay capture with the centred
-  firing pose shows the crosshair inside the optic and the muzzle directly under
-  it. The owner confirmed the D-frame projectile and the original four-frame idle
+- **Verified:** the fourteen-frame base set, the orange charged idle variants,
+  the new firing anchor and the A–W wiring compile and load clean. A local
+  2026-12-26 gameplay capture with the centred firing pose shows the crosshair
+  inside the optic and the muzzle directly under it. The owner confirmed the D-frame projectile and the original four-frame idle
   loop on 2026-12-25, supplied the remaining four idle frames, and on 2026-12-26
   hand-cleaned AI drift and supplied direct Aseprite PNG exports; those PNGs are
   the active idle input. The centred firing pose, the cleaned eight-frame loop,
@@ -466,7 +474,7 @@ own events.
 | `tools/make_bolt_sprites.py` | Builds the five bolt/explosion sets and derives their colour variants. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
-| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N with offsets and the 4 px firing-frame recoil drop. |
+| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N plus the derived orange charged-idle set `PISG O/P–W`, with offsets and the 4 px firing-frame recoil drop. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

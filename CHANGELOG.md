@@ -4,6 +4,21 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Orange idle gun at full charge (working, 2026-12-26)
+
+**Added**
+
+- A full-charge idle set (`PISG O` and `PISG P–W`) turns the gun's saturated blue
+  parts orange. `ReadyIdle` uses the orange loop when the next shot is the
+  explosive one, and the shield hold uses the orange static frame. The firing
+  frames and the rest of the weapon stay blue.
+
+**Changed**
+
+- `tools/install_gun_frames.py` derives the orange idle frames from the same
+  idle sources using a selective blue-to-orange hue remap, preserving the
+  existing geometry and offsets.
+
 ## Firing pose under the crosshair (working, 2026-12-26)
 
 **Changed**
