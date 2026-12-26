@@ -3,7 +3,8 @@
 The owner draws the sprites now (process.md rule 5); this tool is the bridge from
 one drawing to the frames the engine asks for.
 
-Source: `graphics/gun.png`, a single RGBA image of the weapon in first person.
+Source: `graphics/generated/gun-03.png`, a single RGBA image of the weapon in
+first person.
 
 It writes `mod/sprites/PISGA0.png`, `PISGB0.png` and `PISGC0.png` from that one
 image, so the weapon is one static drawing. The three frames differ only in
@@ -77,7 +78,7 @@ def verify(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source", default=os.path.join(ROOT, "graphics", "gun.png"))
+    ap.add_argument("--source", default=os.path.join(ROOT, "graphics", "generated", "gun-03.png"))
     ap.add_argument("--muzzle", default="121,58",
                     help="muzzle point inside the drawing, x,y (default from the cyan glow)")
     ap.add_argument("--kick", type=int, default=3, help="pixels the fire frame lifts (0 = static)")

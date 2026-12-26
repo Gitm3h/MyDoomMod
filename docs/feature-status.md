@@ -193,7 +193,7 @@ three recoil frames (flash, peak, recovery), plus eight idle-loop frames built
 from `6.png`. The shot resolves on the flash frame D. This is not the final
 weapon: chunk 2 stays open.
 
-| Raw (`graphics/`) | Source | Sprite frame | Source size | Role |
+| Raw (`graphics/`) | Source (`graphics/generated/`) | Sprite frame | Source size | Role |
 |---|---|---|---|---|
 | `6.png` | `gun-03.png` | `PISG A` | 175×135 | idle / running (default) |
 | `5.png` | `gun-02.png` | `PISG B` | 180×135 | transition when firing starts |
@@ -221,8 +221,8 @@ weapon: chunk 2 stays open.
   G–N 149×115. C uses `grAb` (-4,-30), D/E/F use (-4,-34), and A/G–N use
   (-10,-53); B uses (-5,-39). The tool scales in premultiplied alpha with
   LANCZOS and takes `--base`, `--left`, `--bottom`, `--depth2`, `--depth1` and
-  `--recoil-drop`; the source PNGs are `graphics/gun-03/02/01/04/05/06.png` and
-  `gun-idle-01..08.png`. The installed frames are truecolor RGBA and are not
+  `--recoil-drop`; the source PNGs are `graphics/generated/gun-03/02/01/04/05/06.png`
+  and `gun-idle-01..08.png`. The installed frames are truecolor RGBA and are not
   palette-constrained.
 - **Recoil drop (2026-12-25):** `install_gun_frames.py` pulls the firing frames
   D/E/F down 4 virtual pixels via `--recoil-drop` (default 4), while C remains
@@ -237,14 +237,14 @@ weapon: chunk 2 stays open.
   the eight idle-loop frames are direct Aseprite PNG exports supplied by the
   owner as `idle.1.png`–`idle.8.png` (all 1152×888, based on `6.png`). The owner
   copied those Desktop exports into `graphics/` on 2026-12-26 after hand-cleaning
-  AI drift; those PNGs are the active idle input. `graphics/idle.ase` is kept
-  only as an editable reference and is not part of the active pipeline. The
-  numbers are not chronological: `4 → 2 → 1 → 3` is the intended recoil order.
-  `tools/process_gun_raw.py` clears faint alpha dust
-  below 8, resamples each to 135 px tall in premultiplied alpha with LANCZOS
-  (width follows the aspect: 175 for `6.png` and the idle frames, 180 for the
-  rest), and writes `gun-03/02/01/04/05/06.png` and `gun-idle-01..08.png`;
-  `gun.png` equals `gun-03.png`. The previous raw idle export `graphics/gun-03-hires.png` has
+  AI drift; those PNGs are the active idle input. `graphics/source/idle.ase` is
+  kept only as an editable reference and is not part of the active pipeline.
+  The numbers are not chronological: `4 → 2 → 1 → 3` is the intended recoil
+  order. `tools/process_gun_raw.py` clears faint alpha dust below 8, resamples
+  each to 135 px tall in premultiplied alpha with LANCZOS (width follows the
+  aspect: 175 for `6.png` and the idle frames, 180 for the rest), and writes
+  `graphics/generated/gun-03/02/01/04/05/06.png` and
+  `graphics/generated/gun-idle-01..08.png`. The previous raw idle export `graphics/gun-03-hires.png` has
   been removed from the working tree; it remains in git history and is
   superseded by `6.png`. The old high-res
   eight-frame animation sets (`gun-0001..3.ase`, `PISC`/`PISE`,
@@ -459,11 +459,13 @@ own events.
 | `mod/keyconf.txt`, `mod/cvarinfo.txt` | Shield and parry bindings, CVars. |
 | `mod/mapinfo.txt` | Player class. |
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
-| `graphics/gun.png` | Same frame as `gun-03.png` (the idle source); not itself in the build. |
+| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses) and `idle.1..8.png` (idle frames). |
+| `graphics/generated/` | Processed gun sources `gun-01..06.png` and `gun-idle-01..08.png` installed by the tools. |
+| `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, and the old palette `preview.png`. |
 | `tools/make_bolt_sprites.py` | Builds the five bolt/explosion sets and derives their colour variants. |
-| `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `gun-01..06.png` and `gun-idle-01..08.png`. |
+| `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
-| `tools/install_gun_frames.py` | Installs the gun sources as truecolor `PISG` A–J with offsets and the 4 px firing-frame recoil drop. |
+| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N with offsets and the 4 px firing-frame recoil drop. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

@@ -15,8 +15,8 @@ Usage:
 
 --source defaults to dist/_bolt_export. To re-export from the .aseprite files:
 
-    & "<Aseprite>" -b graphics/plasma-bolt.aseprite   --save-as dist/_bolt_export/bolt-{frame}.png
-    & "<Aseprite>" -b graphics/Plasma-bolt-d.aseprite --save-as dist/_bolt_export/boltd-{frame}.png
+    & "<Aseprite>" -b graphics/source/plasma-bolt.aseprite   --save-as dist/_bolt_export/bolt-{frame}.png
+    & "<Aseprite>" -b graphics/source/Plasma-bolt-d.aseprite --save-as dist/_bolt_export/boltd-{frame}.png
 """
 import argparse
 import colorsys

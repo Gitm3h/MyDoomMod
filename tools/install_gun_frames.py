@@ -16,8 +16,9 @@ Mapping (source frames -> sprites):
     gun-idle-07.png -> PISGM0   idle loop frame 7
     gun-idle-08.png -> PISGN0   idle loop frame 8
 
-The art is anchored by its visible left edge and bottom edge, not by the PNG
-canvas: the sources have different widths and transparent margins. BASE sets
+The source PNGs live in graphics/generated/. The art is anchored by its visible
+left edge and bottom edge, not by the PNG canvas: the sources have different
+widths and transparent margins. BASE sets
 the overall size; the idle frames are BASE, the transition is enlarged relative
 to it, and all four firing frames (C-F) use the firing pull. All put their
 visible left edge at `--left` virtual pixels and their visible bottom at
@@ -43,6 +44,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 GRAPHICS = os.path.join(ROOT, "graphics")
+GENERATED = os.path.join(GRAPHICS, "generated")
 SPRITES = os.path.join(ROOT, "mod", "sprites")
 
 # Virtual-screen placement. Measured against the health digits in game: with
@@ -136,7 +138,7 @@ def main():
     }
 
     for src_name, sprite in JOBS:
-        src_path = os.path.join(GRAPHICS, src_name)
+        src_path = os.path.join(GENERATED, src_name)
         if not os.path.exists(src_path):
             raise SystemExit("missing source: " + src_path)
         src = Image.open(src_path).convert("RGBA")

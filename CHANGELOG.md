@@ -4,6 +4,17 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Graphics folder cleanup (working, 2026-12-26)
+
+**Changed**
+
+- The `graphics/` top level now contains only the raw owner exports:
+  `1..6.png` and `idle.1..8.png`. The Desktop idle PNGs were moved into that
+  set and removed from the Desktop.
+- Processed gun sources moved to `graphics/generated/`; editable/reference art
+  moved to `graphics/source/`. The duplicate `gun.png` was removed.
+- Tool inputs and README links now point at the new locations.
+
 ## Shield rush running feel (working, 2026-12-26)
 
 **Added**
@@ -54,7 +65,7 @@ checkpoint carries its own tag.
 - Eight idle-loop frames based on `6.png` are installed as `PISG G–N`
   (`idle.1.png`–`idle.8.png`). The owner hand-cleaned AI drift and supplied
   direct Aseprite PNG exports; those Desktop exports are the active idle input,
-  and `graphics/idle.ase` is kept only as a reference. The `Ready` state cycles
+  and `graphics/source/idle.ase` is kept only as a reference. The `Ready` state cycles
   `G → H → I → J → K → L → M → N` on a 2-tic clock, keeping the original 16-tic
   loop length while halving each frame's hold. The blue energy glow, revolver
   cylinder and beam animate while the gun, glove, armor and framing stay put.

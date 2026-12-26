@@ -3,8 +3,8 @@
 Usage:
     python tools/preview.py [path/to/Doom2.wad]
 
-Writes preview.png into the repository root. Sprite indices and the palette come
-from the IWAD, so the sheet always matches the game you actually play.
+Writes graphics/source/preview.png. Sprite indices and the palette come from the
+IWAD, so the sheet always matches the game you actually play.
 """
 import os
 import sys
@@ -89,6 +89,6 @@ for r, frame in enumerate(FRAMES):
         sheet.paste(render(frame, mapping), (x, y))
         d.rectangle([x - 1, y - 1, x + CELL, y + CELL], outline=(60, 60, 70))
 
-out_path = os.path.join(ROOT, "graphics", "preview.png")
+out_path = os.path.join(ROOT, "graphics", "source", "preview.png")
 sheet.save(out_path)
 print("wrote", out_path, sheet.size)

@@ -16,7 +16,7 @@ build.ps1           zips mod/ into dist/PlasmaPistol.pk3
 run.ps1             launches UZDoom with the PK3 loaded
 test.ps1            loads the PK3 and reports ZScript errors
 tools/              dev-only helpers (not shipped)
-graphics/           art sources (.aseprite) and generated sheets
+graphics/           raw exports; generated/ and source/ subfolders
 screenshots/        in-game captures used by this README
 docs/               roadmap, asset plan, process, feature status, engine notes
 ```
@@ -101,7 +101,7 @@ the palette's fire ramp, preserving brightness order:
 Translation "192:207=208:223, 240:247=232:239";
 ```
 
-`graphics/preview.png` shows the original and three candidate remaps rendered from the
+`graphics/source/preview.png` shows the original and three candidate remaps rendered from the
 real `PLSS`/`PLSE` lumps in Doom2.wad with additive blending simulated.
 
 ## Play it
@@ -206,7 +206,7 @@ The HUD shows a battery that fills as the next explosive bolt charges:
 The gauge jumps from empty to two bars on the first shot, then lights one bar per
 shot; the artist's single-bar layer is intentionally unused.
 
-![battery frames](graphics/battery-layers.png)
+![battery frames](graphics/source/battery-layers.png)
 
 ![battery in game](screenshots/ingame-battery.png)
 
@@ -220,7 +220,7 @@ drawn as a **weapon psprite overlay** on layer 10 with `PSPF_ADDBOB` and
 pistol is raised or lowered. Consequence: the bar is visible while the pistol is
 selected, and disappears when you holster it.
 
-The art source is `graphics/battery.aseprite` — one Aseprite layer per charge
+The art source is `graphics/source/battery.aseprite` — one Aseprite layer per charge
 step. `tools/battery/export-user.lua` writes each layer out as a PNG through
 Aseprite's batch mode, and the five frames in `mod/sprites/` are the charge
 levels cropped from those exports:

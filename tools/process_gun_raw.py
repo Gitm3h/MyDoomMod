@@ -3,14 +3,16 @@
 Mapping (owner's files, in current numbering):
     4.png (aim / firing base) -> gun-01.png
     5.png (transition)        -> gun-02.png
-    6.png (idle)              -> gun-03.png  (also copied to gun.png)
+    6.png (idle)              -> gun-03.png
     2.png (firing flash)      -> gun-04.png
     1.png (recoil peak)       -> gun-05.png
     3.png (recovery)          -> gun-06.png
     idle.1.png .. idle.8.png  -> gun-idle-01..08.png  (idle animation)
 
-The frames are all resampled to 135 px tall; width follows each raw image's
-aspect. That keeps the 135-px-tall source convention and the installer mapping
+Raw files are read from graphics/ and the processed 135-px sources are written
+to graphics/generated/. The frames are all resampled to 135 px tall; width
+follows each raw image's aspect. That keeps the 135-px-tall source convention
+and the installer mapping
 (gun-01/02/03 -> PISG C/B/A; gun-04/05/06 -> PISG D/E/F; gun-idle-01..08 ->
 PISG G/H/I/J/K/L/M/N).
 
@@ -27,6 +29,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 GRAPHICS = os.path.join(ROOT, "graphics")
+GENERATED = os.path.join(GRAPHICS, "generated")
 
 JOBS = [
     ("4.png", "gun-01.png"),
@@ -59,6 +62,7 @@ def main():
     ap.add_argument("--alpha-floor", type=int, default=ALPHA_FLOOR)
     args = ap.parse_args()
 
+    os.makedirs(GENERATED, exist_ok=True)
     for raw_name, source_name in JOBS:
         raw_path = os.path.join(GRAPHICS, raw_name)
         if not os.path.exists(raw_path):
@@ -74,14 +78,11 @@ def main():
 
         width = max(1, round(raw.width * args.height / raw.height))
         source = resize_premultiplied(raw, (width, args.height))
-        dst = os.path.join(GRAPHICS, source_name)
+        dst = os.path.join(GENERATED, source_name)
         source.save(dst)
         bbox = source.getchannel("A").getbbox()
         print("%-12s <- %-8s %dx%d  alpha bbox %s" % (
             source_name, raw_name, source.width, source.height, bbox))
-
-        if source_name == "gun-03.png":
-            source.save(os.path.join(GRAPHICS, "gun.png"))
 
 
 if __name__ == "__main__":

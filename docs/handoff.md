@@ -14,7 +14,9 @@ Last session: 2026-12-25/26, implementation chat, extended the idle loop to
               eight frames (PISG G–N; idle.1–idle.8 at a 2-tic cadence); the
               owner then hand-cleaned AI drift and supplied direct Aseprite PNG
               exports, which were copied from the Desktop and are the active
-              idle input (`idle.ase` remains reference only); removed the
+              idle input (`source/idle.ase` remains reference only); cleaned up
+              `graphics/` into raw at the top level, `generated/` for processed
+              gun sources, and `source/` for editable/reference art; removed the
               15-cell shield regeneration
               cost, made the shield blast and rush
               shatter the shield, added an 18-tic no-fire window after a
