@@ -51,15 +51,16 @@ checkpoint carries its own tag.
   the shot on the flash frame `D`: flash 1 tic, peak 2 tics (3 tics heavy),
   recovery 2 tics (3 tics heavy), then the aim pose for the rest of the hold.
   The existing 14/18-tic held-fire intervals are unchanged.
-- Four idle-loop frames based on `6.png` are installed as `PISG G–J`. The
-  `Ready` state cycles `G → H → I → J` on a 4-tic clock, animating the blue
-  energy glow, the revolver cylinder and the beam while the gun, glove, armor
-  and framing stay put. Each frame is a one-tic `A_WeaponReady` state so the
-  per-tic shield work still runs.
+- Eight idle-loop frames based on `6.png` are installed as `PISG G–N`
+  (`idle.1.png`–`idle.8.png`). The `Ready` state cycles `G → H → I → J → K → L →
+  M → N` on a 2-tic clock, keeping the original 16-tic loop length while halving
+  each frame's hold. The blue energy glow, revolver cylinder and beam animate
+  while the gun, glove, armor and framing stay put. Each frame is a one-tic
+  `A_WeaponReady` state so the per-tic shield work still runs.
 
 **Changed**
 
-- All ten frames are anchored by visible art at left 18 / bottom 168 and
+- All fourteen frames are anchored by visible art at left 18 / bottom 168 and
   installed behind the same `0.85` base scale; the four firing frames share the
   `1.20` pull.
 - The firing frames D/E/F are pulled down 4 virtual pixels for extra recoil and
@@ -80,8 +81,8 @@ checkpoint carries its own tag.
 
 **Open**
 
-- Owner hand adjustments to the idle frames and the remaining four idle phases
-  are planned; the current four-frame loop is approved as a base.
+- Owner playtest of the new eight-frame idle loop; any final hand adjustments to
+  the idle frames remain owner work.
 - Owner playtest of the 4 px recoil drop, recoil/bob behavior and the
   `Hold`/`HeavyHold` loops with a real held trigger.
 - No charged-colour version of the new art yet; the owner will make new charged

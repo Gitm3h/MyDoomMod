@@ -3,7 +3,7 @@
 Living record of what works, what does not, and what the engine refuses to do.
 Update this whenever a feature lands or an issue is found or fixed.
 
-Last updated after installing the four-frame idle loop (chunk 2 still open).
+Last updated after extending the idle loop to eight frames (chunk 2 still open).
 
 ---
 
@@ -187,11 +187,11 @@ can still animate each 32-unit microstep if that reads better.
 - Additive render style switched on only at the burst, so bolts in flight look
   normal. `PlasmaBloom` uses the same orange explosion set (`PLSO`).
 
-### Weapon sprite set (asset-plan chunk 2) — owner's refined gun set + idle loop (2026-12-25)
-The pistol has ten installed frames: idle, transition, aim/firing base, three
-recoil frames (flash, peak, recovery), plus four idle-loop frames built from
-`6.png`. The shot resolves on the flash frame D. This is not the final weapon:
-chunk 2 stays open.
+### Weapon sprite set (asset-plan chunk 2) — owner's refined gun set + eight-frame idle loop (2026-12-26)
+The pistol has fourteen installed frames: idle, transition, aim/firing base,
+three recoil frames (flash, peak, recovery), plus eight idle-loop frames built
+from `6.png`. The shot resolves on the flash frame D. This is not the final
+weapon: chunk 2 stays open.
 
 | Raw (`graphics/`) | Source | Sprite frame | Source size | Role |
 |---|---|---|---|---|
@@ -205,48 +205,53 @@ chunk 2 stays open.
 | `idle.2.png` | `gun-idle-02.png` | `PISG H` | 175×135 | idle loop frame 2 |
 | `idle.3.png` | `gun-idle-03.png` | `PISG I` | 175×135 | idle loop frame 3 |
 | `idle.4.png` | `gun-idle-04.png` | `PISG J` | 175×135 | idle loop frame 4 |
+| `idle.5.png` | `gun-idle-05.png` | `PISG K` | 175×135 | idle loop frame 5 |
+| `idle.6.png` | `gun-idle-06.png` | `PISG L` | 175×135 | idle loop frame 6 |
+| `idle.7.png` | `gun-idle-07.png` | `PISG M` | 175×135 | idle loop frame 7 |
+| `idle.8.png` | `gun-idle-08.png` | `PISG N` | 175×135 | idle loop frame 8 |
 
-- **Install (2026-12-25):** `tools/install_gun_frames.py` anchors every frame by
-  its visible art, not by the PNG canvas: all ten put their visible left edge at
-  x=18 in the 320x200 weapon field and their visible bottom at y=168. In the
-  current window that leaves about 3 screen pixels between the gun and the
-  health digits (health digits end at ~251 px, gun starts at ~254 px). The set
-  uses `BASE = 0.85`; gun-02 is enlarged toward the viewer at ×1.12 of the idle
-  frame, and the four firing frames C–F use ×1.20. Installed frames are PISG A
-  149×115, B 171×129, C/D/E/F 184×138 and G/H/I/J 149×115. C uses `grAb`
-  (-4,-30), D/E/F use (-4,-34), and A/G/H/I/J use (-10,-53); B uses (-5,-39).
-  The tool scales in premultiplied alpha with LANCZOS and takes `--base`,
-  `--left`, `--bottom`, `--depth2`, `--depth1` and `--recoil-drop`; the source
-  PNGs are `graphics/gun-03/02/01/04/05/06.png` and `gun-idle-01..04.png`. The
-  installed frames are truecolor RGBA and are not palette-constrained.
+- **Install (2026-12-25; idle extended 2026-12-26):** `tools/install_gun_frames.py`
+  anchors every frame by its visible art, not by the PNG canvas: all fourteen
+  put their visible left edge at x=18 in the 320x200 weapon field and their
+  visible bottom at y=168. In the current window that leaves about 3 screen
+  pixels between the gun and the health digits (health digits end at ~251 px,
+  gun starts at ~254 px). The set uses `BASE = 0.85`; gun-02 is enlarged toward
+  the viewer at ×1.12 of the idle frame, and the four firing frames C–F use
+  ×1.20. Installed frames are PISG A 149×115, B 171×129, C/D/E/F 184×138 and
+  G–N 149×115. C uses `grAb` (-4,-30), D/E/F use (-4,-34), and A/G–N use
+  (-10,-53); B uses (-5,-39). The tool scales in premultiplied alpha with
+  LANCZOS and takes `--base`, `--left`, `--bottom`, `--depth2`, `--depth1` and
+  `--recoil-drop`; the source PNGs are `graphics/gun-03/02/01/04/05/06.png` and
+  `gun-idle-01..08.png`. The installed frames are truecolor RGBA and are not
+  palette-constrained.
 - **Recoil drop (2026-12-25):** `install_gun_frames.py` pulls the firing frames
   D/E/F down 4 virtual pixels via `--recoil-drop` (default 4), while C remains
   at its normal height and resets the weapon when the firing cycle returns to
   it. This is a vertical sprite offset only, not a repaint of the PNG pixels;
   it affects both ordinary and heavy shots. The projectile spawn offsets are
   unchanged.
-- **Raw sources and processing (2026-12-25):** the owner's six high-res pose
-  exports are `graphics/4.png` (aim, 1152×864), `5.png` (transition, 1152×864),
-  `6.png` (idle, 1152×888), `2.png` (flash, 1152×864), `1.png` (recoil peak,
-  1152×864) and `3.png` (recovery, 1152×864); the four idle-loop frames are
-  `idle.1.png`–`idle.4.png` (all 1152×888, based on `6.png`). The numbers are
-  not chronological: `4 → 2 → 1 → 3` is the intended recoil order.
-  `tools/process_gun_raw.py` clears faint alpha dust below 8, resamples each to
-  135 px tall in premultiplied alpha with LANCZOS (width follows the aspect: 175
-  for `6.png` and the idle frames, 180 for the rest), and writes
-  `gun-03/02/01/04/05/06.png` and `gun-idle-01..04.png`; `gun.png` equals
-  `gun-03.png`. The previous raw idle export `graphics/gun-03-hires.png` has
+- **Raw sources and processing (2026-12-25; idle extended 2026-12-26):** the
+  owner's six high-res pose exports are `graphics/4.png` (aim, 1152×864),
+  `5.png` (transition, 1152×864), `6.png` (idle, 1152×888), `2.png` (flash,
+  1152×864), `1.png` (recoil peak, 1152×864) and `3.png` (recovery, 1152×864);
+  the eight idle-loop frames are `idle.1.png`–`idle.8.png` (all 1152×888, based
+  on `6.png`). The numbers are not chronological: `4 → 2 → 1 → 3` is the
+  intended recoil order. `tools/process_gun_raw.py` clears faint alpha dust
+  below 8, resamples each to 135 px tall in premultiplied alpha with LANCZOS
+  (width follows the aspect: 175 for `6.png` and the idle frames, 180 for the
+  rest), and writes `gun-03/02/01/04/05/06.png` and `gun-idle-01..08.png`;
+  `gun.png` equals `gun-03.png`. The previous raw idle export `graphics/gun-03-hires.png` has
   been removed from the working tree; it remains in git history and is
   superseded by `6.png`. The old high-res
   eight-frame animation sets (`gun-0001..3.ase`, `PISC`/`PISE`,
   `install_gun_animations.py`) were removed from the repo on 2026-12-25; the
   `.ase` originals are still in the owner's Brainstorming folder and in git
   history. The new recoil frames reuse the PISG D–F letters.
-- **State wiring (A–J):** `Select`, `Deselect` and the shield states show
+- **State wiring (A–N):** `Select`, `Deselect` and the shield states show
   `PISG A`. `Ready` runs the per-tic shield work and jumps to `ReadyIdle`, which
-  cycles the idle loop `PISG G/H/I/J` on a 4-tic clock (`UpdateGunIdleFrame` via
-  the `plp_gunframe` cvar). Each idle frame is a one-tic `A_WeaponReady` state
-  that returns to `Ready`, so the per-tic shield work still runs. `PISG A`
+  cycles the idle loop `PISG G/H/I/J/K/L/M/N` on a 2-tic clock (`UpdateGunIdleFrame`
+  via the `plp_gunframe` cvar). Each idle frame is a one-tic `A_WeaponReady`
+  state that returns to `Ready`, so the per-tic shield work still runs. `PISG A`
   remains the static idle fallback used by shield states and the firing-return
   tails. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on `PISG D`
   with the charge change on the same zero-duration state, then shows `D` for 1
@@ -259,8 +264,8 @@ chunk 2 stays open.
   smoke/sparks in E and a clean F.
 - **Charged gun:** the old orange charged idle loop and its `PISC`/`PISE` art
   are gone. The gun stays blue at every charge; the battery gauge still shows
-  the charge. The `plp_gunframe` cvar now drives the ordinary four-frame idle
-  loop (`PISG G–J`), not a charged gun. The owner will make new charged frames
+  the charge. The `plp_gunframe` cvar now drives the ordinary eight-frame idle
+  loop (`PISG G–N`), not a charged gun. The owner will make new charged frames
   matching the current set when the charged look returns.
 - **Timing:** ordinary: B 4 lead-in, the shot resolves on D0, then D 1, E 2,
   F 2, C 5, then `A_ReFire`; on release B 4 and A 5 follow. The held-fire
@@ -291,13 +296,13 @@ chunk 2 stays open.
   0.3125 world units and one y unit is 0.375; the ratios are independent of
   resolution and aspect. Enemy and parried bolts are untouched. Autoaim is
   unchanged.
-- **Verified:** the ten-frame set and the A–J wiring compile and load clean. The
-  shot resolves on D, and D's muzzle/flash axis was compared with C before
+- **Verified:** the fourteen-frame set and the A–N wiring compile and load clean.
+  The shot resolves on D, and D's muzzle/flash axis was compared with C before
   retaining the -10.5 lateral base. The owner confirmed the D-frame projectile
-  and the four-frame idle loop look right (2026-12-25); the owner plans manual
-  idle-frame adjustments and the remaining four phases. The 4 px recoil drop,
-  recoil/bob/Hold behavior and bob-following helper still need a playtest with
-  a real trigger.
+  and the original four-frame idle loop on 2026-12-25, then supplied the
+  remaining four idle frames on 2026-12-26; the eight-frame loop itself still
+  needs a playtest. The 4 px recoil drop, recoil/bob/Hold behavior and
+  bob-following helper still need a playtest with a real trigger.
 
 ### Palette (asset-plan chunk 1; reopened)
 - The owner rejected the authored `PLAYPAL` on 2026-12-25. The PK3 no longer
@@ -450,7 +455,7 @@ own events.
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
 | `graphics/gun.png` | Same frame as `gun-03.png` (the idle source); not itself in the build. |
 | `tools/make_bolt_sprites.py` | Builds the five bolt/explosion sets and derives their colour variants. |
-| `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..4.png` into `gun-01..06.png` and `gun-idle-01..04.png`. |
+| `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
 | `tools/install_gun_frames.py` | Installs the gun sources as truecolor `PISG` A–J with offsets and the 4 px firing-frame recoil drop. |
 | `docs/feature-status.md` | This file. |

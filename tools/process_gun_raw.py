@@ -7,12 +7,12 @@ Mapping (owner's files, in current numbering):
     2.png (firing flash)      -> gun-04.png
     1.png (recoil peak)       -> gun-05.png
     3.png (recovery)          -> gun-06.png
-    idle.1.png .. idle.4.png  -> gun-idle-01..04.png  (idle animation)
+    idle.1.png .. idle.8.png  -> gun-idle-01..08.png  (idle animation)
 
 The frames are all resampled to 135 px tall; width follows each raw image's
 aspect. That keeps the 135-px-tall source convention and the installer mapping
-(gun-01/02/03 -> PISG C/B/A; gun-04/05/06 -> PISG D/E/F; gun-idle-01..04 ->
-PISG G/H/I/J).
+(gun-01/02/03 -> PISG C/B/A; gun-04/05/06 -> PISG D/E/F; gun-idle-01..08 ->
+PISG G/H/I/J/K/L/M/N).
 
 The Gemini exports carry faint alpha dust well outside the art. Left alone it
 survives resampling and makes install_gun_frames.py anchor on invisible pixels
@@ -39,6 +39,10 @@ JOBS = [
     ("idle.2.png", "gun-idle-02.png"),
     ("idle.3.png", "gun-idle-03.png"),
     ("idle.4.png", "gun-idle-04.png"),
+    ("idle.5.png", "gun-idle-05.png"),
+    ("idle.6.png", "gun-idle-06.png"),
+    ("idle.7.png", "gun-idle-07.png"),
+    ("idle.8.png", "gun-idle-08.png"),
 ]
 TARGET_HEIGHT = 135
 ALPHA_FLOOR = 8

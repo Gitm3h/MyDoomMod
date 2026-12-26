@@ -8,12 +8,13 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner hand-adjusts the idle frames and adds the remaining four phases, then playtests the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and charged-colour art are owner-led and deferred
+Next action: owner playtests the eight-frame idle loop (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and charged-colour art are owner-led and deferred
 Blocked on: nothing
-Last session: 2026-12-25/26, implementation chat, added the four-frame idle loop
-              (PISG G–J on a 4-tic Ready cycle) and the owner approved it as a
-              base, planning manual adjustments and the remaining phases; removed
-              the 15-cell shield regeneration cost, made the shield blast and rush
+Last session: 2026-12-25/26, implementation chat, extended the idle loop to
+              eight frames (PISG G–N; idle.1–idle.8 at a 2-tic cadence) after the
+              owner supplied the remaining four; the earlier four-frame loop had
+              been approved as a base; removed the 15-cell shield regeneration
+              cost, made the shield blast and rush
               shatter the shield, added an 18-tic no-fire window after a
               successful shield blast, and made the reflect live only 2–12 tics
               after a parry press while keeping the 130-unit catch; added

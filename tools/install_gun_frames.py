@@ -11,6 +11,10 @@ Mapping (source frames -> sprites):
     gun-idle-02.png -> PISGH0   idle loop frame 2
     gun-idle-03.png -> PISGI0   idle loop frame 3
     gun-idle-04.png -> PISGJ0   idle loop frame 4
+    gun-idle-05.png -> PISGK0   idle loop frame 5
+    gun-idle-06.png -> PISGL0   idle loop frame 6
+    gun-idle-07.png -> PISGM0   idle loop frame 7
+    gun-idle-08.png -> PISGN0   idle loop frame 8
 
 The art is anchored by its visible left edge and bottom edge, not by the PNG
 canvas: the sources have different widths and transparent margins. BASE sets
@@ -71,6 +75,10 @@ SCALES = {
     "gun-idle-02.png": 1.0,
     "gun-idle-03.png": 1.0,
     "gun-idle-04.png": 1.0,
+    "gun-idle-05.png": 1.0,
+    "gun-idle-06.png": 1.0,
+    "gun-idle-07.png": 1.0,
+    "gun-idle-08.png": 1.0,
 }
 
 JOBS = [
@@ -84,6 +92,10 @@ JOBS = [
     ("gun-idle-02.png", "PISGH0"),   # idle loop 2
     ("gun-idle-03.png", "PISGI0"),   # idle loop 3
     ("gun-idle-04.png", "PISGJ0"),   # idle loop 4
+    ("gun-idle-05.png", "PISGK0"),   # idle loop 5
+    ("gun-idle-06.png", "PISGL0"),   # idle loop 6
+    ("gun-idle-07.png", "PISGM0"),   # idle loop 7
+    ("gun-idle-08.png", "PISGN0"),   # idle loop 8
 ]
 
 sys.path.insert(0, HERE)
@@ -117,6 +129,10 @@ def main():
         "gun-idle-02.png": args.base * args.depth3,
         "gun-idle-03.png": args.base * args.depth3,
         "gun-idle-04.png": args.base * args.depth3,
+        "gun-idle-05.png": args.base * args.depth3,
+        "gun-idle-06.png": args.base * args.depth3,
+        "gun-idle-07.png": args.base * args.depth3,
+        "gun-idle-08.png": args.base * args.depth3,
     }
 
     for src_name, sprite in JOBS:
