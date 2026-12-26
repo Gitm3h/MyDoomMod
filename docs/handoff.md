@@ -8,12 +8,13 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests the eight-frame idle loop (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and charged-colour art are owner-led and deferred
+Next action: owner playtests the cleaned eight-frame idle loop (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and charged-colour art are owner-led and deferred
 Blocked on: nothing
 Last session: 2026-12-25/26, implementation chat, extended the idle loop to
-              eight frames (PISG G–N; idle.1–idle.8 at a 2-tic cadence) after the
-              owner supplied the remaining four; the earlier four-frame loop had
-              been approved as a base; removed the 15-cell shield regeneration
+              eight frames (PISG G–N; idle.1–idle.8 at a 2-tic cadence), then
+              re-imported the cleaned frames from `graphics/idle.ase` after the
+              owner hand-edited AI drift out of every frame; added
+              `tools/export_idle_ase.py`; removed the 15-cell shield regeneration
               cost, made the shield blast and rush
               shatter the shield, added an 18-tic no-fire window after a
               successful shield blast, and made the reflect live only 2–12 tics

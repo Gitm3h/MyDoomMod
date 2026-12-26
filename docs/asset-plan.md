@@ -112,7 +112,8 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   The raw owner exports are `graphics/4.png` (aim, 1152×864), `5.png`
   (transition, 1152×864), `6.png` (idle, 1152×888), `2.png` (flash, 1152×864),
   `1.png` (peak, 1152×864) and `3.png` (recovery, 1152×864), plus the eight idle
-  frames `idle.1.png`–`idle.8.png` (all 1152×888, based on `6.png`). The numbers
+  frames `idle.1.png`–`idle.8.png` (all 1152×888, based on `6.png`; the owner's
+  editable source is `graphics/idle.ase`). The numbers
   are not chronological: the intended firing order is **4 → 2 → 1 → 3**, i.e.
   C → D → E → F. `tools/process_gun_raw.py` clears faint alpha dust and
   resamples them to 135 px tall in premultiplied alpha with LANCZOS, producing
@@ -126,11 +127,12 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   (`graphics/gun-0001..3.ase`, `PISC`/`PISE`,
   `tools/install_gun_animations.py`) were removed from the repo on 2026-12-25;
   the `.ase` sources are still in the owner's Brainstorming folder and in git
-  history. The owner approved the four-frame idle loop as a base (2026-12-25)
-  and supplied the remaining four frames on 2026-12-26; the eight-frame loop is
-  installed. Any final hand adjustments remain owner work. There is still no
-  charged-colour version of the new art; the owner will make new frames matching
-  the current set, so chunk 2 stays open.
+  history. The owner approved the four-frame idle loop as a base (2026-12-25),
+  supplied the remaining four frames, and on 2026-12-26 hand-cleaned AI drift in
+  all eight frames of `graphics/idle.ase`; the eight-frame loop is installed from
+  that cleaned export. Any final hand adjustments remain owner work. There is
+  still no charged-colour version of the new art; the owner will make new frames
+  matching the current set, so chunk 2 stays open.
 - **Earlier attempts (removed):** the code-drawn set (2026-12-11), the
   `graphics/gun.png` interim (2026-12-14), and the high-res eight-frame
   animation test (2026-12-22 to 25). `graphics/gun.png` currently equals
@@ -139,9 +141,12 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   2026-12-25; they remain in git history. The old charged-shot art
   (`PISC`/`PISE`) and old animation sets were already gone. The owner will make
   new charged frames matching the current set when that version is wanted.
-- **Bringing a drawing in:** `tools/process_gun_raw.py` first cleans and
-  resamples the raw exports into `gun-03/02/01/04/05/06.png` and
-  `gun-idle-01..08.png`; then `tools/install_gun_frames.py` copies those source
+- **Bringing a drawing in:** for the idle loop, `tools/export_idle_ase.py`
+  first exports the visible frames of `graphics/idle.ase` to `idle.1..8.png`
+  through the Aseprite CLI (matching raw files are left untouched).
+  `tools/process_gun_raw.py` then cleans and resamples the raw exports into
+  `gun-03/02/01/04/05/06.png` and `gun-idle-01..08.png`; then
+  `tools/install_gun_frames.py` copies those source
   PNGs into `mod/sprites`, scales the set by `--base`, pulls the transition and
   firing frames with `--depth2`/`--depth1`, and writes offsets so all fourteen
   share the `--left`/`--bottom` anchors. The installed frames are truecolor RGBA.
