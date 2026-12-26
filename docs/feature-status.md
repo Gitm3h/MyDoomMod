@@ -210,18 +210,20 @@ weapon: chunk 2 stays open.
 | `idle.7.png` | `gun-idle-07.png` | `PISG M` | 175×135 | idle loop frame 7 |
 | `idle.8.png` | `gun-idle-08.png` | `PISG N` | 175×135 | idle loop frame 8 |
 
-- **Install (2026-12-25; idle extended 2026-12-26):** `tools/install_gun_frames.py`
-  anchors every frame by its visible art, not by the PNG canvas: all fourteen
-  put their visible left edge at x=18 in the 320x200 weapon field and their
-  visible bottom at y=168. In the current window that leaves about 3 screen
-  pixels between the gun and the health digits (health digits end at ~251 px,
-  gun starts at ~254 px). The set uses `BASE = 0.85`; gun-02 is enlarged toward
-  the viewer at ×1.12 of the idle frame, and the four firing frames C–F use
-  ×1.20. Installed frames are PISG A 149×115, B 171×129, C/D/E/F 184×138 and
-  G–N 149×115. C uses `grAb` (-4,-30), D/E/F use (-4,-34), and A/G–N use
-  (-10,-53); B uses (-5,-39). The tool scales in premultiplied alpha with
-  LANCZOS and takes `--base`, `--left`, `--bottom`, `--depth2`, `--depth1` and
-  `--recoil-drop`; the source PNGs are `graphics/generated/gun-03/02/01/04/05/06.png`
+- **Install (2026-12-25; idle extended 2026-12-26; firing pose centred 2026-12-26):** `tools/install_gun_frames.py`
+  anchors every frame by its visible art, not by the PNG canvas. Idle and
+  transition frames put their visible left edge at x=18 in the 320x200 weapon
+  field; the firing pose C–F uses a separate x=52 anchor so its bore sits under
+  the crosshair at x=160. All frames put their visible bottom at y=168. In the
+  current window the idle edge leaves about 3 screen pixels between the gun and
+  the health digits (health digits end at ~251 px, gun starts at ~254 px). The
+  set uses `BASE = 0.85`; gun-02 is enlarged toward the viewer at ×1.12 of the
+  idle frame, and the four firing frames C–F use ×1.20. Installed frames are
+  PISG A 149×115, B 171×129, C/D/E/F 184×138 and G–N 149×115. C uses `grAb`
+  (-38,-30), D/E/F use (-38,-34), and A/G–N use (-10,-53); B uses (-5,-39). The
+  tool scales in premultiplied alpha with LANCZOS and takes `--base`, `--left`,
+  `--fire-left`, `--bottom`, `--depth2`, `--depth1` and `--recoil-drop`; the
+  source PNGs are `graphics/generated/gun-03/02/01/04/05/06.png`
   and `gun-idle-01..08.png`. The installed frames are truecolor RGBA and are not
   palette-constrained.
 - **Recoil drop (2026-12-25):** `install_gun_frames.py` pulls the firing frames
@@ -276,19 +278,17 @@ weapon: chunk 2 stays open.
   interval stays 14 tics (Hold's C 4 wait plus the 10-tic D/E/F/C cycle).
   Explosive: B 4 lead-in, the shot resolves on D0, then D 1, E 3, F 3, C 7,
   then `A_ReFire`; on release B 4 and A 5. The held interval stays 18 tics.
-- **Bolt origin:** the firing helper's base lateral offset stays -10.5 now that
-  the shot resolves on the flash frame D (raw `2.png`). D's sight/flash axis is
-  within about one weapon pixel of C (raw `4.png`) left-to-right, so the lateral
-  base did not move. The history of the base: -13.6, then -12.5, then -12.0 after
-  the owner asked for 5 screen pixels right, then -10.5 when C's art put its
-  sight/bore about 4.9 weapon pixels further right relative to the visible-left
-  anchor than the earlier firing frame. At the bolt's first visible frame (about
-  50 units out, FOV 90) one weapon-layer x unit is 0.3125 world units, so that
-  art shift adds about 1.5 world units. The recalibration here was lateral only;
-  the existing bob-only height term is unchanged. The old +7.5 value (meant for
-  an earlier gun position) was the cause of the bolts appearing right of the
-  pistol. In-flight offsets are unchanged; enemy bolts and parried bolts are
-  untouched. If the window or FOV changes a lot, this value may need retuning.
+- **Bolt origin (centred 2026-12-26):** `FirePlayerBolt` no longer applies a
+  base lateral offset; `spawnofs_xy` is bob-only, so the shot leaves on the
+  crosshair line and the firing pose's bore is there too. The earlier base
+  history was -13.6, then -12.5, then -12.0 after the owner asked for 5 screen
+  pixels right, then -10.5 when C's art moved its sight/bore further right;
+  those offsets compensated for the off-centre firing pose. With the firing
+  pose C–F now anchored at visible-left x=52, that compensation is gone. The
+  height term is still bob-only and unchanged. The old +7.5 value, meant for an
+  earlier gun position, remains gone. In-flight offsets are unchanged; enemy
+  bolts and parried bolts are untouched. If the window or FOV changes a lot,
+  the alignment may need retuning.
 - **Bolt follows the gun bob:** the weapon layer's bob is a render-time offset;
   it does not move the world spawn. When a burst starts `A_WeaponReady` stops
   being called, so the layer's bob decays to centre over several tics while the
@@ -300,15 +300,15 @@ weapon: chunk 2 stays open.
   0.3125 world units and one y unit is 0.375; the ratios are independent of
   resolution and aspect. Enemy and parried bolts are untouched. Autoaim is
   unchanged.
-- **Verified:** the fourteen-frame set and the A–N wiring compile and load clean.
-  The shot resolves on D, and D's muzzle/flash axis was compared with C before
-  retaining the -10.5 lateral base. The owner confirmed the D-frame projectile
-  and the original four-frame idle loop on 2026-12-25, supplied the remaining
-  four idle frames, and on 2026-12-26 hand-cleaned AI drift and supplied direct
-  Aseprite PNG exports; those PNGs are the active idle input. The cleaned
-  eight-frame loop itself still needs a playtest. The 4 px recoil drop,
-  recoil/bob/Hold behavior and bob-following helper still need a playtest with a
-  real trigger.
+- **Verified:** the fourteen-frame set, the new firing anchor and the A–N wiring
+  compile and load clean. A local 2026-12-26 gameplay capture with the centred
+  firing pose shows the crosshair inside the optic and the muzzle directly under
+  it. The owner confirmed the D-frame projectile and the original four-frame idle
+  loop on 2026-12-25, supplied the remaining four idle frames, and on 2026-12-26
+  hand-cleaned AI drift and supplied direct Aseprite PNG exports; those PNGs are
+  the active idle input. The centred firing pose, the cleaned eight-frame loop,
+  the 4 px recoil drop, recoil/bob/Hold behavior and the bob-following helper
+  still need a playtest with a real trigger.
 
 ### Palette (asset-plan chunk 1; reopened)
 - The owner rejected the authored `PLAYPAL` on 2026-12-25. The PK3 no longer

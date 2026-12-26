@@ -100,13 +100,14 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   eight idle-loop frames G–N from `idle.1.png`–`idle.8.png` (processed to
   `graphics/generated/gun-idle-01..08.png`) at the idle scale. The transition is enlarged at ×1.12
   of idle; the four firing frames C–F use ×1.20. All fourteen are anchored by
-  their visible art, with the left
-  edge at x=18 in the 320×200 weapon field and the bottom at y=168; in the
-  current window that leaves about 3 screen pixels between the gun and the
-  health digits. `tools/install_gun_frames.py` does the scaling and offsets;
-  installed frames are A 149×115 (`grAb -10,-53`), B 171×129 (`-5,-39`),
-  C 184×138 (`-4,-30`), D/E/F 184×138 (`-4,-34`) and G–N 149×115
-  (`-10,-53`). The 4-pixel drop on D/E/F is the extra recoil pull-down and
+  their visible art and bottom at y=168. Idle and transition frames put their
+  left edge at x=18 in the 320×200 weapon field, which leaves about 3 screen
+  pixels between the gun and the health digits in the current window; the
+  firing pose C–F uses x=52 so its bore sits under the crosshair at x=160.
+  `tools/install_gun_frames.py` does the scaling and offsets; installed frames
+  are A 149×115 (`grAb -10,-53`), B 171×129 (`-5,-39`), C 184×138
+  (`-38,-30`), D/E/F 184×138 (`-38,-34`) and G–N 149×115 (`-10,-53`). The
+  4-pixel drop on D/E/F is the extra recoil pull-down and
   resets at C; the idle loop runs G→H→I→J→K→L→M→N on a 2-tic clock and keeps A as the
   static fallback. See feature-status.md for state wiring and playtest status.
   The raw owner exports are `graphics/4.png` (aim, 1152×864), `5.png`
@@ -122,9 +123,10 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   `graphics/generated/gun-idle-01..08.png` (widths 175 for idle, 180 for the rest). The older raw idle export
   `graphics/gun-03-hires.png` was removed from the working tree (it remains in
   git history). The firing paths play C → D → E → F → C, and the shot action now
-  resolves on D (flash). D's sight/flash axis is within about one weapon pixel
-  of C horizontally, so the bolt lateral base stays -10.5; the recalibration was
-  lateral only. The old eight-frame animation sets
+  resolves on D (flash). The firing pose C–F is anchored under the crosshair,
+  and the bolt's lateral spawn base is now zero (bob-only), replacing the old
+  -10.5 offset that compensated for the off-centre pose. The bolt height term
+  remains bob-only. The old eight-frame animation sets
   (`graphics/gun-0001..3.ase`, `PISC`/`PISE`,
   `tools/install_gun_animations.py`) were removed from the repo on 2026-12-25;
   the `.ase` sources are still in the owner's Brainstorming folder and in git

@@ -4,6 +4,16 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Firing pose under the crosshair (working, 2026-12-26)
+
+**Changed**
+
+- The C–F firing sprites are anchored 34 virtual pixels further right, so the
+  bore and optic sit under the crosshair instead of to its left. Idle and
+  transition frames keep the left-hand anchor.
+- The player bolt now uses a bob-only lateral spawn and leaves on the
+  crosshair line; the old -10.5 world-unit lateral base is gone.
+
 ## Graphics folder cleanup (working, 2026-12-26)
 
 **Changed**

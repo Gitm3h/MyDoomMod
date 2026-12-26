@@ -457,13 +457,11 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (player == null || player.mo == null) { return; }
 
 		Vector2 bob = player.mo.BobWeapon(0.0);
-		// The shot now leaves on the flash frame D. D's sight/flash axis is
-		// within about one weapon pixel of C's laterally relative to the
-		// visible-left anchor, so the -10.5 base still fits. C was the frame
-		// that moved the base from -12.0 when it sat 4.9 weapon pixels right of
-		// the earlier firing art (4.9 * 0.3125 = about 1.5 world units at the
-		// bolt's first visible frame).
-		double lateral = -10.5 + bob.x * 0.3125;
+		// The firing pose C-F is anchored with its bore at the screen centre,
+		// so the bolt now leaves on the crosshair line. The earlier -10.5 base
+		// compensated for the off-centre firing art; it is gone. Keep the bob
+		// term so the bolt stays on the gun while the layer's bob settles.
+		double lateral = bob.x * 0.3125;
 		double height = -bob.y * 0.375;
 
 		if (heavy)

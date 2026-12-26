@@ -20,10 +20,11 @@ The source PNGs live in graphics/generated/. The art is anchored by its visible
 left edge and bottom edge, not by the PNG canvas: the sources have different
 widths and transparent margins. BASE sets
 the overall size; the idle frames are BASE, the transition is enlarged relative
-to it, and all four firing frames (C-F) use the firing pull. All put their
-visible left edge at `--left` virtual pixels and their visible bottom at
-`--bottom` (168 is the top of the status bar). The default left edge is just
-clear of the health count at 320x200.
+to it, and all four firing frames (C-F) use the firing pull. Idle and transition
+frames put their visible left edge at `--left` virtual pixels; the firing pose
+C-F uses `--fire-left` instead, so its bore sits under the crosshair at x=160.
+All frames put their visible bottom at `--bottom` (168 is the top of the status
+bar). The default idle left edge is just clear of the health count at 320x200.
 
 The firing frames D/E/F are pulled down by an extra `--recoil-drop` virtual
 pixels (4 by default); the aim frame C is not, so the weapon snaps back to its
@@ -33,7 +34,7 @@ offset only, not a repaint of the art.
 Usage:
     python tools/install_gun_frames.py
     python tools/install_gun_frames.py --base 0.8
-    python tools/install_gun_frames.py --left 18 --depth2 1.12 --depth1 1.20
+    python tools/install_gun_frames.py --left 18 --fire-left 52 --depth2 1.12 --depth1 1.20
 """
 import argparse
 import os
@@ -53,6 +54,15 @@ SPRITES = os.path.join(ROOT, "mod", "sprites")
 # digits (health ends ~251 px, gun starts ~254 px) at the current window size.
 LEFT = 18
 BOTTOM = 168
+
+# Horizontal anchor for the firing pose (C-F). These four frames put their bore
+# about 33.6 virtual pixels left of the crosshair at the idle `--left` anchor;
+# moving them 34 px right puts the bore at x=160. The idle and transition poses
+# keep their own anchor. Previously the engine compensated for the off-centre
+# firing pose with a -10.5 world-unit lateral bolt offset; the bolt now spawns
+# on the centre line with the firing pose.
+FIRE_LEFT = 52
+FIRE_FRAMES = {"gun-01.png", "gun-04.png", "gun-05.png", "gun-06.png"}
 
 # Overall size of the installed set relative to the source PNGs. 0.85 is ~15%
 # smaller than the previous full-size placement.
@@ -112,6 +122,8 @@ def resize_premultiplied(im, size):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--left", type=int, default=LEFT)
+    ap.add_argument("--fire-left", type=int, default=FIRE_LEFT,
+                    help="visible-left anchor for firing frames C-F; default 52 puts the bore at x=160")
     ap.add_argument("--bottom", type=int, default=BOTTOM)
     ap.add_argument("--base", type=float, default=BASE)
     ap.add_argument("--recoil-drop", type=int, default=RECOIL_DROP,
@@ -152,7 +164,8 @@ def main():
         if bbox is None:
             raise SystemExit("blank source: " + src_path)
         l, t, r, b = bbox
-        frame_left = args.left - l
+        anchor_left = args.fire_left if src_name in FIRE_FRAMES else args.left
+        frame_left = anchor_left - l
         frame_top = args.bottom - b + (args.recoil_drop if src_name in DROP_FRAMES else 0)
         dst = os.path.join(SPRITES, sprite + ".png")
         out.save(dst)
