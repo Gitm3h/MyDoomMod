@@ -4,6 +4,20 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Heavy-shot kickback (working, 2026-12-26)
+
+**Added**
+
+- Two heavy-only recoil frames, `PISG [` and `PISG ]` (the last two usable
+  frame letters), reuse the E/F art at deeper vertical offsets.
+
+**Changed**
+
+- The explosive shot now kicks the gun down harder than an ordinary shot: X
+  drops 8 px, the heavy peak `[` drops 10 px and the heavy recovery `]` drops
+  6 px, against the normal D/E/F drop of 4 px. C still resets the weapon, and
+  the firing timing is unchanged.
+
 ## Explosive-shot pulse and idle charge fade (working, 2026-12-26)
 
 **Added**

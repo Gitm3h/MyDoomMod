@@ -28,6 +28,11 @@ Derived transition frames:
     gun-03.png -> two-thirds orange + graphics/source/Z.additive.png -> PISGZ0
         second idle charge-up transition
 
+Heavy-shot-only recoil variants (normal D/E/F drop 4 virtual pixels):
+    gun-04.png -> PISGX0 with +4 extra px (total 8) for the pulse
+    gun-05.png -> PISG[0 with +6 extra px (total 10) for the peak
+    gun-06.png -> PISG]0 with +2 extra px (total 6) for recovery
+
 The firing frames B-F are not recolored.
 
 The source PNGs live in graphics/generated/. The additive glow layers in
@@ -100,6 +105,17 @@ BASE = 0.85
 # the reset frame and is not offset.
 RECOIL_DROP = 4
 DROP_FRAMES = {"gun-04.png", "gun-05.png", "gun-06.png"}
+
+# Heavy shots get their own deeper versions of the recoil poses. These are extra
+# pixels on top of the normal drop above; the totals with the defaults are
+# 8 px for the pulse, 10 px for the peak and 6 px for recovery.
+HEAVY_X_EXTRA_DROP = 4
+HEAVY_E_EXTRA_DROP = 6
+HEAVY_F_EXTRA_DROP = 2
+HEAVY_RECOIL_FRAMES = {
+    "gun-05.png": ("PISG[0", HEAVY_E_EXTRA_DROP),
+    "gun-06.png": ("PISG]0", HEAVY_F_EXTRA_DROP),
+}
 
 # Depth pull relative to BASE: gun-03 idle is the baseline, gun-02 comes toward
 # the viewer, and the firing pose plus all three recoil frames use the same
@@ -313,9 +329,11 @@ def main():
         if src_name == "gun-04.png":
             pulse = add_overlay(orange, PULSE_OVERLAY)
             pulse_dst = os.path.join(SPRITES, "PISGX0.png")
+            pulse_top = frame_top + HEAVY_X_EXTRA_DROP
             pulse.save(pulse_dst)
-            with_grab(pulse_dst, -frame_left, -frame_top)
-            print("%-8s <- %-12s orange pulse + orange.pulse.png" % ("PISGX0", src_name))
+            with_grab(pulse_dst, -frame_left, -pulse_top)
+            print("%-8s <- %-12s orange pulse + orange.pulse.png, heavy drop" % (
+                "PISGX0", src_name))
 
         # Idle charge-up frames Y/Z: blue A mixed toward orange A, plus the
         # owner's additive coil glows.
@@ -329,6 +347,17 @@ def main():
                 print("%-8s <- %-12s idle fade %.0f%% + %s" % (
                     "PISG" + label + "0", src_name, amount * 100,
                     os.path.basename(overlay_path)))
+
+        # Heavy-shot-only recoil poses: same E/F art, deeper grAb offsets.
+        heavy_variant = HEAVY_RECOIL_FRAMES.get(src_name)
+        if heavy_variant is not None:
+            heavy_sprite, extra_drop = heavy_variant
+            heavy_dst = os.path.join(SPRITES, heavy_sprite + ".png")
+            heavy_top = frame_top + extra_drop
+            out.save(heavy_dst)
+            with_grab(heavy_dst, -frame_left, -heavy_top)
+            print("%-8s <- %-12s heavy recoil +%d px" % (
+                heavy_sprite, src_name, extra_drop))
 
 
 if __name__ == "__main__":
