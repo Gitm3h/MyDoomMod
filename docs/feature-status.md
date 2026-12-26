@@ -211,16 +211,17 @@ weapon: chunk 2 stays open.
 | `idle.8.png` | `gun-idle-08.png` | `PISG N` | 175×135 | idle loop frame 8 |
 
 - **Install (2026-12-25; idle extended 2026-12-26; firing pose centred 2026-12-26):** `tools/install_gun_frames.py`
-  anchors every frame by its visible art, not by the PNG canvas. Idle and
-  transition frames put their visible left edge at x=18 in the 320x200 weapon
-  field; the firing pose C–F uses a separate x=52 anchor so its bore sits under
-  the crosshair at x=160. All frames put their visible bottom at y=168. In the
+  anchors every frame by its visible art, not by the PNG canvas. Idle frames
+  put their visible left edge at x=18 in the 320x200 weapon field; the firing
+  pose C–F uses a separate x=52 anchor so its bore sits under the crosshair at
+  x=160; the transition frame B sits at the midpoint, x=35, so the gun moves in
+  two steps each way. All frames put their visible bottom at y=168. In the
   current window the idle edge leaves about 3 screen pixels between the gun and
   the health digits (health digits end at ~251 px, gun starts at ~254 px). The
   set uses `BASE = 0.85`; gun-02 is enlarged toward the viewer at ×1.12 of the
   idle frame, and the four firing frames C–F use ×1.20. Installed frames are
   PISG A 149×115, B 171×129, C/D/E/F 184×138 and G–N 149×115. C uses `grAb`
-  (-38,-30), D/E/F use (-38,-34), and A/G–N use (-10,-53); B uses (-5,-39). The
+  (-38,-30), D/E/F use (-38,-34), A/G–N use (-10,-53), and B uses (-22,-39). The
   tool scales in premultiplied alpha with LANCZOS and takes `--base`, `--left`,
   `--fire-left`, `--bottom`, `--depth2`, `--depth1` and `--recoil-drop`; the
   source PNGs are `graphics/generated/gun-03/02/01/04/05/06.png`

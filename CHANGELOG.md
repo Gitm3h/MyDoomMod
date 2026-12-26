@@ -9,8 +9,9 @@ checkpoint carries its own tag.
 **Changed**
 
 - The C–F firing sprites are anchored 34 virtual pixels further right, so the
-  bore and optic sit under the crosshair instead of to its left. Idle and
-  transition frames keep the left-hand anchor.
+  bore and optic sit under the crosshair instead of to its left. Idle frames
+  keep the left-hand anchor; transition frame B now sits midway between the
+  idle and firing anchors (x=35), smoothing both the lead-in and the return.
 - The player bolt now uses a bob-only lateral spawn and leaves on the
   crosshair line; the old -10.5 world-unit lateral base is gone.
 

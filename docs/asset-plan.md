@@ -100,13 +100,14 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   eight idle-loop frames G–N from `idle.1.png`–`idle.8.png` (processed to
   `graphics/generated/gun-idle-01..08.png`) at the idle scale. The transition is enlarged at ×1.12
   of idle; the four firing frames C–F use ×1.20. All fourteen are anchored by
-  their visible art and bottom at y=168. Idle and transition frames put their
-  left edge at x=18 in the 320×200 weapon field, which leaves about 3 screen
-  pixels between the gun and the health digits in the current window; the
-  firing pose C–F uses x=52 so its bore sits under the crosshair at x=160.
-  `tools/install_gun_frames.py` does the scaling and offsets; installed frames
-  are A 149×115 (`grAb -10,-53`), B 171×129 (`-5,-39`), C 184×138
-  (`-38,-30`), D/E/F 184×138 (`-38,-34`) and G–N 149×115 (`-10,-53`). The
+  their visible art and bottom at y=168. Idle frames put their left edge at
+  x=18 in the 320×200 weapon field, which leaves about 3 screen pixels between
+  the gun and the health digits in the current window; the firing pose C–F
+  uses x=52 so its bore sits under the crosshair at x=160; transition frame B
+  sits midway at x=35. `tools/install_gun_frames.py` does the scaling and
+  offsets; installed frames are A 149×115 (`grAb -10,-53`), B 171×129
+  (`-22,-39`), C 184×138 (`-38,-30`), D/E/F 184×138 (`-38,-34`) and G–N
+  149×115 (`-10,-53`). The
   4-pixel drop on D/E/F is the extra recoil pull-down and
   resets at C; the idle loop runs G→H→I→J→K→L→M→N on a 2-tic clock and keeps A as the
   static fallback. See feature-status.md for state wiring and playtest status.

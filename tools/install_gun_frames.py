@@ -20,11 +20,13 @@ The source PNGs live in graphics/generated/. The art is anchored by its visible
 left edge and bottom edge, not by the PNG canvas: the sources have different
 widths and transparent margins. BASE sets
 the overall size; the idle frames are BASE, the transition is enlarged relative
-to it, and all four firing frames (C-F) use the firing pull. Idle and transition
-frames put their visible left edge at `--left` virtual pixels; the firing pose
-C-F uses `--fire-left` instead, so its bore sits under the crosshair at x=160.
-All frames put their visible bottom at `--bottom` (168 is the top of the status
-bar). The default idle left edge is just clear of the health count at 320x200.
+to it, and all four firing frames (C-F) use the firing pull. Idle puts its
+visible left edge at `--left` virtual pixels; the firing pose C-F uses
+`--fire-left` so its bore sits under the crosshair at x=160. The transition
+pose B (gun-02) uses the midpoint of those two anchors, so the gun moves in two
+steps each way. All frames put their visible bottom at `--bottom` (168 is the
+top of the status bar). The default idle left edge is just clear of the health
+count at 320x200.
 
 The firing frames D/E/F are pulled down by an extra `--recoil-drop` virtual
 pixels (4 by default); the aim frame C is not, so the weapon snaps back to its
@@ -57,12 +59,15 @@ BOTTOM = 168
 
 # Horizontal anchor for the firing pose (C-F). These four frames put their bore
 # about 33.6 virtual pixels left of the crosshair at the idle `--left` anchor;
-# moving them 34 px right puts the bore at x=160. The idle and transition poses
-# keep their own anchor. Previously the engine compensated for the off-centre
-# firing pose with a -10.5 world-unit lateral bolt offset; the bolt now spawns
-# on the centre line with the firing pose.
+# moving them 34 px right puts the bore at x=160. The idle pose keeps its own
+# anchor. Previously the engine compensated for the off-centre firing pose with
+# a -10.5 world-unit lateral bolt offset; the bolt now spawns on the centre line
+# with the firing pose.
 FIRE_LEFT = 52
 FIRE_FRAMES = {"gun-01.png", "gun-04.png", "gun-05.png", "gun-06.png"}
+# The single in-between pose. The same B states play on lead-in and on release,
+# so using the midpoint of the idle and firing anchors smooths both directions.
+TRANSITION_FRAMES = {"gun-02.png"}
 
 # Overall size of the installed set relative to the source PNGs. 0.85 is ~15%
 # smaller than the previous full-size placement.
@@ -149,6 +154,7 @@ def main():
         "gun-idle-08.png": args.base * args.depth3,
     }
 
+    transition_left = (args.left + args.fire_left) // 2
     for src_name, sprite in JOBS:
         src_path = os.path.join(GENERATED, src_name)
         if not os.path.exists(src_path):
@@ -164,7 +170,12 @@ def main():
         if bbox is None:
             raise SystemExit("blank source: " + src_path)
         l, t, r, b = bbox
-        anchor_left = args.fire_left if src_name in FIRE_FRAMES else args.left
+        if src_name in FIRE_FRAMES:
+            anchor_left = args.fire_left
+        elif src_name in TRANSITION_FRAMES:
+            anchor_left = transition_left
+        else:
+            anchor_left = args.left
         frame_left = anchor_left - l
         frame_top = args.bottom - b + (args.recoil_drop if src_name in DROP_FRAMES else 0)
         dst = os.path.join(SPRITES, sprite + ".png")
