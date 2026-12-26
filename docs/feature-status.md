@@ -234,14 +234,13 @@ weapon: chunk 2 stays open.
   owner's six high-res pose exports are `graphics/4.png` (aim, 1152×864),
   `5.png` (transition, 1152×864), `6.png` (idle, 1152×888), `2.png` (flash,
   1152×864), `1.png` (recoil peak, 1152×864) and `3.png` (recovery, 1152×864);
-  the eight idle-loop frames are `idle.1.png`–`idle.8.png` (all 1152×888, based
-  on `6.png`). `graphics/idle.ase` is the owner's editable source for those
-  eight frames; `tools/export_idle_ase.py` exports its visible-layer frames via
-  the Aseprite CLI and leaves matching raw frames untouched. On 2026-12-26 the
-  owner cleaned AI drift in each `.ase` frame; the export matches the current
-  `idle.1.png`–`idle.8.png` pixel-for-pixel. The numbers are not chronological:
-  `4 → 2 → 1 → 3` is the intended recoil order. `tools/process_gun_raw.py`
-  clears faint alpha dust
+  the eight idle-loop frames are direct Aseprite PNG exports supplied by the
+  owner as `idle.1.png`–`idle.8.png` (all 1152×888, based on `6.png`). The owner
+  copied those Desktop exports into `graphics/` on 2026-12-26 after hand-cleaning
+  AI drift; those PNGs are the active idle input. `graphics/idle.ase` is kept
+  only as an editable reference and is not part of the active pipeline. The
+  numbers are not chronological: `4 → 2 → 1 → 3` is the intended recoil order.
+  `tools/process_gun_raw.py` clears faint alpha dust
   below 8, resamples each to 135 px tall in premultiplied alpha with LANCZOS
   (width follows the aspect: 175 for `6.png` and the idle frames, 180 for the
   rest), and writes `gun-03/02/01/04/05/06.png` and `gun-idle-01..08.png`;
@@ -305,8 +304,8 @@ weapon: chunk 2 stays open.
   The shot resolves on D, and D's muzzle/flash axis was compared with C before
   retaining the -10.5 lateral base. The owner confirmed the D-frame projectile
   and the original four-frame idle loop on 2026-12-25, supplied the remaining
-  four idle frames, and on 2026-12-26 hand-cleaned AI drift in every frame of
-  `graphics/idle.ase`; the Aseprite export was re-imported. The cleaned
+  four idle frames, and on 2026-12-26 hand-cleaned AI drift and supplied direct
+  Aseprite PNG exports; those PNGs are the active idle input. The cleaned
   eight-frame loop itself still needs a playtest. The 4 px recoil drop,
   recoil/bob/Hold behavior and bob-following helper still need a playtest with a
   real trigger.
@@ -462,7 +461,6 @@ own events.
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
 | `graphics/gun.png` | Same frame as `gun-03.png` (the idle source); not itself in the build. |
 | `tools/make_bolt_sprites.py` | Builds the five bolt/explosion sets and derives their colour variants. |
-| `tools/export_idle_ase.py` | Exports the visible frames of `graphics/idle.ase` to `idle.1..8.png` via the Aseprite CLI; leaves matching raw frames untouched. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
 | `tools/install_gun_frames.py` | Installs the gun sources as truecolor `PISG` A–J with offsets and the 4 px firing-frame recoil drop. |

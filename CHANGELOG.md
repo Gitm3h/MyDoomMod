@@ -52,9 +52,9 @@ checkpoint carries its own tag.
   recovery 2 tics (3 tics heavy), then the aim pose for the rest of the hold.
   The existing 14/18-tic held-fire intervals are unchanged.
 - Eight idle-loop frames based on `6.png` are installed as `PISG G–N`
-  (`idle.1.png`–`idle.8.png`). The owner hand-cleaned AI drift in every frame of
-  `graphics/idle.ase`, and the eight raw frames were re-imported from that
-  Aseprite source through `tools/export_idle_ase.py`. The `Ready` state cycles
+  (`idle.1.png`–`idle.8.png`). The owner hand-cleaned AI drift and supplied
+  direct Aseprite PNG exports; those Desktop exports are the active idle input,
+  and `graphics/idle.ase` is kept only as a reference. The `Ready` state cycles
   `G → H → I → J → K → L → M → N` on a 2-tic clock, keeping the original 16-tic
   loop length while halving each frame's hold. The blue energy glow, revolver
   cylinder and beam animate while the gun, glove, armor and framing stay put.
