@@ -226,7 +226,7 @@ X for a heavy shot. This is not the final weapon: chunk 2 stays open.
   firing frames C–F use ×1.20. Installed frames are PISG A 149×115, B 171×129,
   C/D/E/F 184×138 and G–N 149×115. C uses `grAb` (-38,-30), D/E/F use
   (-38,-34), A/G–N use (-10,-53), and B uses (-22,-39). The heavy frames are X
-  (-38,-38), `[` (-38,-40) and `]` (-38,-36). The
+  (-38,-46), `[` (-38,-50) and `]` (-38,-42). The
   tool scales in premultiplied alpha with LANCZOS and takes `--base`, `--left`,
   `--fire-left`, `--bottom`, `--depth2`, `--depth1` and `--recoil-drop`; the
   source PNGs are `graphics/generated/gun-03/02/01/04/05/06.png`
@@ -236,8 +236,8 @@ X for a heavy shot. This is not the final weapon: chunk 2 stays open.
   pulls the normal firing frames D/E/F down 4 virtual pixels via
   `--recoil-drop` (default 4), while C remains at its normal height and resets
   the weapon when the firing cycle returns to it. The heavy shot gets its own
-  deeper recoil: X (the heavy flash) drops 8 px, the heavy peak `[` drops 10 px
-  and the heavy recovery `]` drops 6 px; C still resets. These are vertical
+  deeper recoil: X (the heavy flash) drops 16 px, the heavy peak `[` drops 20 px
+  and the heavy recovery `]` drops 12 px; C still resets. These are vertical
   sprite `grAb` offsets only, not repaints of the PNG pixels. The projectile
   spawn offsets are unchanged.
 - **Raw sources and processing (2026-12-25; idle extended 2026-12-26):** the

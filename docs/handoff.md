@@ -32,7 +32,7 @@ Last session: 2026-12-25/26, implementation chat, extended the idle loop to
               wired the charged idle loop and shield-hold fallback; added the
               heavy-shot pulse PISG X and idle fade PISG Y/Z from the owner's
               additive glow layers; added heavy-only deeper recoil frames
-              PISG [ / ] (X 8 px, peak 10 px, recovery 6 px vs normal 4 px),
+              PISG [ / ] (X 16 px, peak 20 px, recovery 12 px vs normal 4 px),
               removed the
               rejected PALETTE and restored truecolor
               gun/bolt art; owner confirmed the D-frame projectile looks right

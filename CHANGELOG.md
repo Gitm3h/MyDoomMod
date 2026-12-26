@@ -14,8 +14,8 @@ checkpoint carries its own tag.
 **Changed**
 
 - The explosive shot now kicks the gun down harder than an ordinary shot: X
-  drops 8 px, the heavy peak `[` drops 10 px and the heavy recovery `]` drops
-  6 px, against the normal D/E/F drop of 4 px. C still resets the weapon, and
+  drops 16 px, the heavy peak `[` drops 20 px and the heavy recovery `]` drops
+  12 px, against the normal D/E/F drop of 4 px. C still resets the weapon, and
   the firing timing is unchanged.
 
 ## Explosive-shot pulse and idle charge fade (working, 2026-12-26)

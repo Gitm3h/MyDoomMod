@@ -29,9 +29,9 @@ Derived transition frames:
         second idle charge-up transition
 
 Heavy-shot-only recoil variants (normal D/E/F drop 4 virtual pixels):
-    gun-04.png -> PISGX0 with +4 extra px (total 8) for the pulse
-    gun-05.png -> PISG[0 with +6 extra px (total 10) for the peak
-    gun-06.png -> PISG]0 with +2 extra px (total 6) for recovery
+    gun-04.png -> PISGX0 with +12 extra px (total 16) for the pulse
+    gun-05.png -> PISG[0 with +16 extra px (total 20) for the peak
+    gun-06.png -> PISG]0 with +8 extra px (total 12) for recovery
 
 The firing frames B-F are not recolored.
 
@@ -108,10 +108,11 @@ DROP_FRAMES = {"gun-04.png", "gun-05.png", "gun-06.png"}
 
 # Heavy shots get their own deeper versions of the recoil poses. These are extra
 # pixels on top of the normal drop above; the totals with the defaults are
-# 8 px for the pulse, 10 px for the peak and 6 px for recovery.
-HEAVY_X_EXTRA_DROP = 4
-HEAVY_E_EXTRA_DROP = 6
-HEAVY_F_EXTRA_DROP = 2
+# 16 px for the pulse, 20 px for the peak and 12 px for recovery (double the
+# first heavy pass of 8/10/6).
+HEAVY_X_EXTRA_DROP = 12
+HEAVY_E_EXTRA_DROP = 16
+HEAVY_F_EXTRA_DROP = 8
 HEAVY_RECOIL_FRAMES = {
     "gun-05.png": ("PISG[0", HEAVY_E_EXTRA_DROP),
     "gun-06.png": ("PISG]0", HEAVY_F_EXTRA_DROP),
