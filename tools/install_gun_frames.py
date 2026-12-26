@@ -38,6 +38,12 @@ Heavy-only return steps (separate PIHR sprite name, same E/F art):
     gun-06.png -> PIHRB0 with +4 extra px (total 8)
     gun-06.png -> PIHRC0 with +0 extra px (total 4)
 
+Heavy-shot secondary flash:
+    gun-04.png -> orange D + graphics/source/2nd.flash.png -> PIHFA0
+
+Heavy-shot electricity (2x2 sheet, stages top-left/top-right/bottom-left/bottom-right):
+    PISG[0 <- stage 1, PIHRA0 <- stage 2, PISG]0 <- stage 3, PIHRB0 <- stage 4
+
 The firing frames B-F are not recolored.
 
 The source PNGs live in graphics/generated/. The additive glow layers in
@@ -78,6 +84,19 @@ SOURCE = os.path.join(GRAPHICS, "source")
 SPRITES = os.path.join(ROOT, "mod", "sprites")
 
 PULSE_OVERLAY = os.path.join(SOURCE, "orange.pulse.png")
+SECOND_FLASH_OVERLAY = os.path.join(SOURCE, "2nd.flash.png")
+ELECTRICITY_SHEET = os.path.join(SOURCE, "electricity.png")
+# The electricity sheet is four 576x432 effect panels. At the default 184x138
+# heavy-sprite size, scale each panel to 144x108 and center it on the bore/optic.
+ELECTRICITY_PANEL_SCALE = 0.25
+ELECTRICITY_BASE_SIZE = (184, 138)
+ELECTRICITY_CENTER = (119, 58)
+ELECTRICITY_STAGE_FRAMES = {
+    "PISG[0": 0,
+    "PIHRA0": 1,
+    "PISG]0": 2,
+    "PIHRB0": 3,
+}
 CHARGE_FADE_STEPS = (
     ("Y", 1.0 / 3.0, os.path.join(SOURCE, "Y.additive.png")),
     ("Z", 2.0 / 3.0, os.path.join(SOURCE, "Z.additive.png")),
@@ -241,11 +260,8 @@ def mix_frames(base, target, amount):
     return out
 
 
-def add_overlay(base, path):
-    """Add an additive glow layer (resizing it to the installed frame size)."""
-    if not os.path.exists(path):
-        raise SystemExit("missing glow layer: " + path)
-    glow = Image.open(path).convert("RGBA")
+def add_glow_layer(base, glow):
+    """Add an additive glow layer already in (or sized to) the frame."""
     if glow.size != base.size:
         glow = resize_premultiplied(glow, base.size)
     out = base.copy()
@@ -267,6 +283,43 @@ def add_overlay(base, path):
     return out
 
 
+def add_overlay(base, path):
+    """Add an additive glow layer (resizing it to the installed frame size)."""
+    if not os.path.exists(path):
+        raise SystemExit("missing glow layer: " + path)
+    glow = Image.open(path).convert("RGBA")
+    return add_glow_layer(base, glow)
+
+
+def load_electricity_cells():
+    if not os.path.exists(ELECTRICITY_SHEET):
+        raise SystemExit("missing electricity sheet: " + ELECTRICITY_SHEET)
+    sheet = Image.open(ELECTRICITY_SHEET).convert("RGBA")
+    w, h = sheet.size
+    return [
+        sheet.crop((0, 0, w // 2, h // 2)),
+        sheet.crop((w // 2, 0, w, h // 2)),
+        sheet.crop((0, h // 2, w // 2, h)),
+        sheet.crop((w // 2, h // 2, w, h)),
+    ]
+
+
+def add_electricity(base, cell):
+    """Add one electricity stage around the gun's bore/optic region."""
+    sx = base.width / float(ELECTRICITY_BASE_SIZE[0])
+    sy = base.height / float(ELECTRICITY_BASE_SIZE[1])
+    size = (
+        max(1, round(cell.width * ELECTRICITY_PANEL_SCALE * sx)),
+        max(1, round(cell.height * ELECTRICITY_PANEL_SCALE * sy)),
+    )
+    effect = resize_premultiplied(cell, size)
+    layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    cx = ELECTRICITY_CENTER[0] * sx
+    cy = ELECTRICITY_CENTER[1] * sy
+    layer.paste(effect, (round(cx - size[0] / 2.0), round(cy - size[1] / 2.0)))
+    return add_glow_layer(base, layer)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--left", type=int, default=LEFT)
@@ -280,6 +333,7 @@ def main():
     ap.add_argument("--depth2", "--scale2", dest="depth2", type=float, default=SCALES["gun-02.png"])
     ap.add_argument("--depth1", "--scale1", dest="depth1", type=float, default=SCALES["gun-01.png"])
     args = ap.parse_args()
+    electricity_cells = load_electricity_cells()
     scales = {
         "gun-03.png": args.base * args.depth3,
         "gun-02.png": args.base * args.depth2,
@@ -348,6 +402,16 @@ def main():
             print("%-8s <- %-12s orange pulse + orange.pulse.png, heavy drop" % (
                 "PISGX0", src_name))
 
+            # Heavy-shot secondary flash: same orange firing pose at the same
+            # drop, but with the distinct second muzzle-flash shape.
+            second = add_overlay(orange, SECOND_FLASH_OVERLAY)
+            second_dst = os.path.join(SPRITES, "PIHFA0.png")
+            second_top = frame_top + HEAVY_X_EXTRA_DROP
+            second.save(second_dst)
+            with_grab(second_dst, -frame_left, -second_top)
+            print("%-8s <- %-12s orange + 2nd.flash.png, heavy drop" % (
+                "PIHFA0", src_name))
+
         # Idle charge-up frames Y/Z: blue A mixed toward orange A, plus the
         # owner's additive coil glows.
         if src_name == "gun-03.png":
@@ -367,18 +431,32 @@ def main():
             heavy_sprite, extra_drop = heavy_variant
             heavy_dst = os.path.join(SPRITES, heavy_sprite + ".png")
             heavy_top = frame_top + extra_drop
-            out.save(heavy_dst)
+            heavy_base = out
+            electric_stage = ELECTRICITY_STAGE_FRAMES.get(heavy_sprite)
+            if electric_stage is not None:
+                heavy_base = add_electricity(
+                    out, electricity_cells[electric_stage])
+            heavy_base.save(heavy_dst)
             with_grab(heavy_dst, -frame_left, -heavy_top)
-            print("%-8s <- %-12s heavy recoil +%d px" % (
-                heavy_sprite, src_name, extra_drop))
+            print("%-8s <- %-12s heavy recoil +%d px%s" % (
+                heavy_sprite, src_name, extra_drop,
+                " + electricity stage %d" % (electric_stage + 1)
+                if electric_stage is not None else ""))
 
         for return_sprite, extra_drop in HEAVY_RETURN_FRAMES.get(src_name, ()):
             return_dst = os.path.join(SPRITES, return_sprite + ".png")
             return_top = frame_top + extra_drop
-            out.save(return_dst)
+            return_base = out
+            electric_stage = ELECTRICITY_STAGE_FRAMES.get(return_sprite)
+            if electric_stage is not None:
+                return_base = add_electricity(
+                    out, electricity_cells[electric_stage])
+            return_base.save(return_dst)
             with_grab(return_dst, -frame_left, -return_top)
-            print("%-8s <- %-12s heavy return +%d px" % (
-                return_sprite, src_name, extra_drop))
+            print("%-8s <- %-12s heavy return +%d px%s" % (
+                return_sprite, src_name, extra_drop,
+                " + electricity stage %d" % (electric_stage + 1)
+                if electric_stage is not None else ""))
 
 
 if __name__ == "__main__":

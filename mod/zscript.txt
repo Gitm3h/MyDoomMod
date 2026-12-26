@@ -1391,13 +1391,15 @@ class PlasmaPistol : Pistol replaces Pistol
 		Goto Ready;
 	HeavyShot:
 		// The heavy shot swaps the normal firing flash D for the one-tic orange
-		// pulse X, then uses the heavy peak [ and the PIHR/] return steps. The
-		// recovery is twice as long as before, with a longer release tail too.
+		// pulse X, adds the second flash PIHF, then uses the heavy peak [ and
+		// the PIHR/] return steps (with their electricity overlays). The recovery
+		// is twice as long as before, with a longer release tail too.
 		PISG X 0 FirePlayerBolt(true);
 		PISG X 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISG X 0 UpdateBatteryBar();
 		PISG X 1;
-		PISG "[" 6;
+		PIHF A 1;
+		PISG "[" 5;
 		PIHR A 4;
 		PISG "]" 4;
 		PIHR B 4;
@@ -1433,7 +1435,8 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG X 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISG X 0 UpdateBatteryBar();
 		PISG X 1;
-		PISG "[" 6;
+		PIHF A 1;
+		PISG "[" 5;
 		PIHR A 4;
 		PISG "]" 4;
 		PIHR B 4;

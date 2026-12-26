@@ -4,6 +4,22 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Heavy second flash and post-shot electricity (working, 2026-12-26)
+
+**Added**
+
+- `PIHF A`, a one-tic second heavy muzzle flash built from the orange firing
+  pose plus the owner's `2nd.flash.png`.
+- Four post-shot electricity stages from the owner's `electricity.png` sheet,
+  composited around the bore/optic of `PISG [`, `PIHR A`, `PISG ]` and `PIHR B`.
+
+**Changed**
+
+- The heavy firing sequence now reads X 1, PIHF 1, `[` 5, `PIHR A` 4, `]` 4,
+  `PIHR B` 4, `PIHR C` 4, C 9. The second flash takes one tic from the old
+  6-tic peak hold, so the 32-tic heavy recovery and its 36/46-tic delay are
+  unchanged. Normal firing is untouched.
+
 ## Heavy recoil return and doubled shot delay (working, 2026-12-26)
 
 **Added**

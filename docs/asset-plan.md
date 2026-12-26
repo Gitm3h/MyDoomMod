@@ -111,18 +111,26 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   `PISG X` 184×138 (`grAb -38,-46`, heavy-shot pulse),
   `PISG Y`/`Z` 149×115 (`grAb -10,-53`, idle charge fade), the heavy-only recoil
   frames `PISG [` 184×138 (`grAb -38,-50`) and `PISG ]` 184×138
-  (`grAb -38,-42`), and the heavy-return frames `PIHR A` 184×138
-  (`grAb -38,-46`), `PIHR B` (`grAb -38,-38`) and `PIHR C` (`grAb -38,-34`).
+  (`grAb -38,-42`), the heavy-return frames `PIHR A` 184×138
+  (`grAb -38,-46`), `PIHR B` (`grAb -38,-38`) and `PIHR C` (`grAb -38,-34`), and
+  the heavy second-flash frame `PIHF A` 184×138 (`grAb -38,-46`).
   The owner-supplied additive glow layers are
-  `graphics/source/orange.pulse.png`, `Y.additive.png` and `Z.additive.png`.
-  The installer layers them over an orange D or a one-third/two-thirds orange
-  idle mix. X replaces D's displayed tic for a heavy shot; Y/Y/Z/Z play once
-  when a saved full charge returns to idle. Normal D/E/F drop 4 virtual pixels;
-  the heavy shot uses X (16 px) and `[` (20 px), then returns through `PIHR A`
-  (16 px), `]` (12 px), `PIHR B` (8 px), `PIHR C` (4 px) and C at 0. The heavy
-  recovery now runs 32 tics and its release tail B8/A6 is longer, doubling the
-  delay to fire again. The idle loop runs G→H→I→J→K→L→M→N on a 2-tic clock and
-  keeps A as the static fallback. See feature-status.md for state wiring and
+  `graphics/source/orange.pulse.png`, `Y.additive.png`, `Z.additive.png`,
+  `2nd.flash.png` and `electricity.png`. The installer layers the first three
+  over an orange D, a one-third/two-thirds orange idle mix, or an orange D plus
+  the distinct second flash. The electricity sheet is four 576×432 panels in a
+  2×2 grid; its stages are baked around the bore/optic of `PISG [` (stage 1),
+  `PIHR A` (stage 2), `PISG ]` (stage 3) and `PIHR B` (stage 4), while `PIHR C`
+  stays clean. X replaces D and `PIHF A` adds the second flash for one tic;
+  Y/Y/Z/Z play once when a saved full charge returns to idle. Normal D/E/F drop
+  4 virtual pixels; the heavy shot uses X/PIHF (16 px) and `[` (20 px), then
+  returns through `PIHR A` (16 px), `]` (12 px), `PIHR B` (8 px), `PIHR C` (4 px)
+  and C at 0. The heavy recovery still runs 32 tics and its release tail B8/A6
+  is longer, doubling the delay to fire again. The idle loop runs
+  G→H→I→J→K→L→M→N on a 2-tic clock and keeps A as the static fallback.
+  `graphics/source/full-recoil.png` is a convenience copy of the installed
+  heavy peak sprite for reference work, not an active input. See
+  feature-status.md for state wiring and
   playtest status.
   The raw owner exports are `graphics/4.png` (aim, 1152×864), `5.png`
   (transition, 1152×864), `6.png` (idle, 1152×888), `2.png` (flash, 1152×864),
@@ -149,9 +157,10 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   supplied direct Aseprite PNG exports; the eight-frame loop is installed from
   those PNGs. Any final hand adjustments remain owner work. The installer now
   derives the orange idle set (`PISG O`, `PISG P–W`), the heavy-shot pulse
-  `PISG X` and the idle fade `PISG Y`/`Z` from the same idle/firing art and the
-  owner's additive glow layers; further hand-painted charged variants remain
-  owner work, so chunk 2 stays open.
+  `PISG X`, the second flash `PIHF A`, the electricity stages on the heavy
+  recovery frames and the idle fade `PISG Y`/`Z` from the same idle/firing art
+  and the owner's additive glow layers; further hand-painted charged variants
+  remain owner work, so chunk 2 stays open.
 - **Earlier attempts (removed):** the code-drawn set (2026-12-11), the
   `graphics/gun.png` interim (2026-12-14), and the high-res eight-frame
   animation test (2026-12-22 to 25). The duplicate `gun.png` was removed from
