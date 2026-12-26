@@ -106,8 +106,15 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   uses x=52 so its bore sits under the crosshair at x=160; transition frame B
   sits midway at x=35. `tools/install_gun_frames.py` does the scaling and
   offsets; installed frames are A 149×115 (`grAb -10,-53`), B 171×129
-  (`-22,-39`), C 184×138 (`-38,-30`), D/E/F 184×138 (`-38,-34`) and G–N
-  149×115 (`-10,-53`). The
+  (`-22,-39`), C 184×138 (`-38,-30`), D/E/F 184×138 (`-38,-34`), G–N
+  149×115 (`-10,-53`), plus the derived frames:
+  `PISG X` 184×138 (`grAb -38,-34`, heavy-shot pulse),
+  `PISG Y`/`Z` 149×115 (`grAb -10,-53`, idle charge fade).
+  The owner-supplied additive glow layers are
+  `graphics/source/orange.pulse.png`, `Y.additive.png` and `Z.additive.png`.
+  The installer layers them over an orange D or a one-third/two-thirds orange
+  idle mix. X replaces D's displayed tic for a heavy shot; Y/Y/Z/Z play once
+  when a saved full charge returns to idle. The
   4-pixel drop on D/E/F is the extra recoil pull-down and
   resets at C; the idle loop runs G→H→I→J→K→L→M→N on a 2-tic clock and keeps A as the
   static fallback. See feature-status.md for state wiring and playtest status.
@@ -135,9 +142,10 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   supplied the remaining four frames, and on 2026-12-26 hand-cleaned AI drift and
   supplied direct Aseprite PNG exports; the eight-frame loop is installed from
   those PNGs. Any final hand adjustments remain owner work. The installer now
-  derives orange full-charge idle variants (`PISG O` and `PISG P–W`) from the
-  same idle art by remapping blue hues; hand-painted charged art and orange
-  firing frames remain owner work, so chunk 2 stays open.
+  derives the orange idle set (`PISG O`, `PISG P–W`), the heavy-shot pulse
+  `PISG X` and the idle fade `PISG Y`/`Z` from the same idle/firing art and the
+  owner's additive glow layers; further hand-painted charged variants remain
+  owner work, so chunk 2 stays open.
 - **Earlier attempts (removed):** the code-drawn set (2026-12-11), the
   `graphics/gun.png` interim (2026-12-14), and the high-res eight-frame
   animation test (2026-12-22 to 25). The duplicate `gun.png` was removed from
@@ -146,8 +154,9 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   `graphics/Sprite-0001.aseprite` were removed from the working tree on
   2026-12-25; they remain in git history. The old charged-shot art
   (`PISC`/`PISE`) and old animation sets were already gone. The current orange
-  idle variants are generated, not hand-painted; hand-made charged art remains
-  future work.
+  idle variants and transition frames are generated from the owner's additive
+  glow layers, not hand-painted; further hand-made charged art remains future
+  work.
 - **Bringing a drawing in:** for the idle loop, the owner's direct Aseprite PNG
   exports are `idle.1..8.png` in `graphics/`.
   `tools/process_gun_raw.py` cleans and resamples those raw exports into

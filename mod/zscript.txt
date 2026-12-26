@@ -444,6 +444,32 @@ class PlasmaPistol : Pistol replaces Pistol
 		CVar gf = CVar.GetCVar("plp_gunframe", player);
 		if (gf != null) { gf.SetInt((level.time / 2) % 8); }
 	}
+	// One-shot blue->orange idle transition. Charge reaches four during the
+	// firing sequence, so the first ReadyIdle after the gun returns to idle sees
+	// the previous charge value and starts the fade. fade counts down as
+	// 4,3,2,1: Y for the first two idle tics and Z for the next two, then the
+	// orange loop. A previous charge of four prevents replaying it every tic.
+	action void UpdateChargeTransition()
+	{
+		if (player == null) { return; }
+		CVar fade = CVar.GetCVar("plp_chargefade", player);
+		CVar seen = CVar.GetCVar("plp_chargeprev", player);
+		if (fade == null || seen == null) { return; }
+
+		int charge = CountInv("PlasmaPistolCharge");
+		int f = fade.GetInt();
+		if (charge < 4)
+		{
+			f = 0;
+		}
+		else
+		{
+			if (seen.GetInt() < 4) { f = 5; }	// detect, then advance below
+			if (f > 0) { f -= 1; }
+		}
+		fade.SetInt(f);
+		seen.SetInt(charge);
+	}
 	// The gun layer bobs independently of the world spawn. When a burst starts
 	// A_WeaponReady stops being called, so the layer's bob decays to centre over
 	// several tics; the bolt still leaves the fixed spawn, so the two drift apart
@@ -501,6 +527,10 @@ class PlasmaPistol : Pistol replaces Pistol
 			if (rq != null) { rq.SetInt(0); }
 			CVar pq = CVar.GetCVar("plp_parry", player);
 			if (pq != null) { pq.SetInt(0); }
+			CVar cf = CVar.GetCVar("plp_chargefade", player);
+			if (cf != null) { cf.SetInt(0); }
+			CVar cp = CVar.GetCVar("plp_chargeprev", player);
+			if (cp != null) { cp.SetInt(0); }
 			pp.rushHeldPrev = false;
 			pp.shieldBrokenUntil = 0;
 			pp.parryWindowStart = 0;
@@ -1210,6 +1240,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() != 0, "ShieldOn");
 	ReadyIdle:
 		PISG A 0 UpdateGunIdleFrame();
+		PISG A 0 UpdateChargeTransition();
 		// Full charge means the next shot is the explosive one: use the orange
 		// idle set. The same eight-frame clock drives both loops.
 		PISG A 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "ChargedIdle");
@@ -1244,9 +1275,12 @@ class PlasmaPistol : Pistol replaces Pistol
 	IdleFrameM:
 		PISG M 1 A_WeaponReady;
 		Goto Ready;
-	// Full-charge idle loop: PISG P-W are the orange variants of G-N. Each state
-	// is one tic and returns through Ready so the shield tick still runs.
+	// Full-charge idle loop: PISG P-W are the orange variants of G-N. The first
+	// four idle tics run the transition Y,Y,Z,Z before the loop settles. Each
+	// state is one tic and returns through Ready so the shield tick still runs.
 	ChargedIdle:
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_chargefade", player).GetInt() >= 3, "IdleTransitionY");
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_chargefade", player).GetInt() >= 1, "IdleTransitionZ");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_gunframe", player).GetInt() == 0, "ChargedIdleFrameP");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_gunframe", player).GetInt() == 1, "ChargedIdleFrameQ");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_gunframe", player).GetInt() == 2, "ChargedIdleFrameR");
@@ -1277,6 +1311,12 @@ class PlasmaPistol : Pistol replaces Pistol
 		Goto Ready;
 	ChargedIdleFrameV:
 		PISG V 1 A_WeaponReady;
+		Goto Ready;
+	IdleTransitionY:
+		PISG Y 1 A_WeaponReady;
+		Goto Ready;
+	IdleTransitionZ:
+		PISG Z 1 A_WeaponReady;
 		Goto Ready;
 	// Shield, stage 1: the state machine only. AltFire records that the button
 	// is down and starts the deflect window; AltHold loops while it is held;
@@ -1350,12 +1390,13 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 5;			// back to idle
 		Goto Ready;
 	HeavyShot:
-		// The heavy shot uses the same transition pose, flash and recoil
-		// frames, with a longer peak and recovery.
-		PISG D 0 FirePlayerBolt(true);
-		PISG D 0 A_TakeInventory("PlasmaPistolCharge", 4);
-		PISG D 0 UpdateBatteryBar();
-		PISG D 1;
+		// The heavy shot swaps the normal firing flash D for the one-tic orange
+		// pulse X, then continues with the same recoil frames. Its duration is
+		// unchanged.
+		PISG X 0 FirePlayerBolt(true);
+		PISG X 0 A_TakeInventory("PlasmaPistolCharge", 4);
+		PISG X 0 UpdateBatteryBar();
+		PISG X 1;
 		PISG E 3;
 		PISG F 3;
 		PISG C 7;
@@ -1385,10 +1426,10 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 5;			// back to idle
 		Goto Ready;
 	HeavyHold:
-		PISG D 0 FirePlayerBolt(true);
-		PISG D 0 A_TakeInventory("PlasmaPistolCharge", 4);
-		PISG D 0 UpdateBatteryBar();
-		PISG D 1;
+		PISG X 0 FirePlayerBolt(true);
+		PISG X 0 A_TakeInventory("PlasmaPistolCharge", 4);
+		PISG X 0 UpdateBatteryBar();
+		PISG X 1;
 		PISG E 3;
 		PISG F 3;
 		PISG C 7;

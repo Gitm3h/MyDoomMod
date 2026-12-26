@@ -20,9 +20,18 @@ Charged idle variants (same geometry; saturated blue parts remapped to orange):
     gun-03.png      -> PISGO0   static idle fallback
     gun-idle-01..08 -> PISGP0..PISGW0   orange idle loop frames 1-8
 
+Derived transition frames:
+    gun-04.png -> orange + graphics/source/orange.pulse.png -> PISGX0
+        one-tic heavy-shot orange pulse
+    gun-03.png -> one-third orange + graphics/source/Y.additive.png -> PISGY0
+        first idle charge-up transition
+    gun-03.png -> two-thirds orange + graphics/source/Z.additive.png -> PISGZ0
+        second idle charge-up transition
+
 The firing frames B-F are not recolored.
 
-The source PNGs live in graphics/generated/. The art is anchored by its visible
+The source PNGs live in graphics/generated/. The additive glow layers in
+graphics/source/ are composited at the final sprite size. The art is anchored by its visible
 left edge and bottom edge, not by the PNG canvas: the sources have different
 widths and transparent margins. BASE sets
 the overall size; the idle frames are BASE, the transition is enlarged relative
@@ -55,7 +64,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 GRAPHICS = os.path.join(ROOT, "graphics")
 GENERATED = os.path.join(GRAPHICS, "generated")
+SOURCE = os.path.join(GRAPHICS, "source")
 SPRITES = os.path.join(ROOT, "mod", "sprites")
+
+PULSE_OVERLAY = os.path.join(SOURCE, "orange.pulse.png")
+CHARGE_FADE_STEPS = (
+    ("Y", 1.0 / 3.0, os.path.join(SOURCE, "Y.additive.png")),
+    ("Z", 2.0 / 3.0, os.path.join(SOURCE, "Z.additive.png")),
+)
 
 # Virtual-screen placement. Measured against the health digits in game: with
 # the old left 82 a visible gap of ~215 px remained; with the visible left
@@ -178,6 +194,50 @@ def recolor_blue_parts(im):
     return out
 
 
+def mix_frames(base, target, amount):
+    """Blend one sprite toward another; alpha is the union of both frames."""
+    out = base.copy()
+    bp = out.load()
+    tp = target.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            br, bg, bb, ba = bp[x, y]
+            tr, tg, tb, ta = tp[x, y]
+            bp[x, y] = (
+                round(br * (1.0 - amount) + tr * amount),
+                round(bg * (1.0 - amount) + tg * amount),
+                round(bb * (1.0 - amount) + tb * amount),
+                max(ba, ta),
+            )
+    return out
+
+
+def add_overlay(base, path):
+    """Add an additive glow layer (resizing it to the installed frame size)."""
+    if not os.path.exists(path):
+        raise SystemExit("missing glow layer: " + path)
+    glow = Image.open(path).convert("RGBA")
+    if glow.size != base.size:
+        glow = resize_premultiplied(glow, base.size)
+    out = base.copy()
+    bp = out.load()
+    gp = glow.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            br, bg, bb, ba = bp[x, y]
+            gr, gg, gb, ga = gp[x, y]
+            if ga == 0:
+                continue
+            a = ga / 255.0
+            bp[x, y] = (
+                min(255, round(br + gr * a)),
+                min(255, round(bg + gg * a)),
+                min(255, round(bb + gb * a)),
+                max(ba, ga),
+            )
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--left", type=int, default=LEFT)
@@ -239,12 +299,36 @@ def main():
             sprite, src_name, out.width, out.height, -frame_left, -frame_top))
 
         charged_sprite = CHARGED_JOBS.get(src_name)
+        orange = None
+        if charged_sprite is not None or src_name in ("gun-03.png", "gun-04.png"):
+            orange = recolor_blue_parts(out)
         if charged_sprite is not None:
-            charged = recolor_blue_parts(out)
             charged_dst = os.path.join(SPRITES, charged_sprite + ".png")
-            charged.save(charged_dst)
+            orange.save(charged_dst)
             with_grab(charged_dst, -frame_left, -frame_top)
             print("%-8s <- %-12s orange idle" % (charged_sprite, src_name))
+
+        # Heavy-shot pulse X: orange version of the firing flash plus the
+        # owner's additive muzzle glow. It replaces D for one heavy-shot tic.
+        if src_name == "gun-04.png":
+            pulse = add_overlay(orange, PULSE_OVERLAY)
+            pulse_dst = os.path.join(SPRITES, "PISGX0.png")
+            pulse.save(pulse_dst)
+            with_grab(pulse_dst, -frame_left, -frame_top)
+            print("%-8s <- %-12s orange pulse + orange.pulse.png" % ("PISGX0", src_name))
+
+        # Idle charge-up frames Y/Z: blue A mixed toward orange A, plus the
+        # owner's additive coil glows.
+        if src_name == "gun-03.png":
+            for label, amount, overlay_path in CHARGE_FADE_STEPS:
+                mixed = mix_frames(out, orange, amount)
+                fade = add_overlay(mixed, overlay_path)
+                fade_dst = os.path.join(SPRITES, "PISG" + label + "0.png")
+                fade.save(fade_dst)
+                with_grab(fade_dst, -frame_left, -frame_top)
+                print("%-8s <- %-12s idle fade %.0f%% + %s" % (
+                    "PISG" + label + "0", src_name, amount * 100,
+                    os.path.basename(overlay_path)))
 
 
 if __name__ == "__main__":

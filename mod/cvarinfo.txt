@@ -15,3 +15,8 @@ user int plp_debug = 0;
 // full charge is showing) is active. Updated from the level clock each tic; a
 // cvar only because weapon state jumps can read it.
 user int plp_gunframe = 0;
+// Internal full-charge idle transition latch. plp_chargeprev remembers the last
+// charge seen while idle; plp_chargefade counts the four transition tics
+// (Y, Y, Z, Z) before the orange loop starts. A cvar because state jumps read it.
+user int plp_chargeprev = 0;
+user int plp_chargefade = 0;

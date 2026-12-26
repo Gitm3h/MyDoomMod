@@ -4,6 +4,26 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Explosive-shot pulse and idle charge fade (working, 2026-12-26)
+
+**Added**
+
+- `PISG X`: a one-tic orange pulse frame for the explosive shot. It replaces
+  D's displayed tic only on heavy shots, so the firing cycle keeps its old
+  length and returns to the normal E/F/C frames.
+- `PISG Y` and `PISG Z`: a two-frame idle transition from blue to orange. When
+  a player reaches full charge and does not fire the explosive shot, the idle
+  gun plays Y, Y, Z, Z and then the orange loop. A one-shot latch prevents the
+  fade from replaying on every idle tick.
+- The owner's additive glow layers (`graphics/source/orange.pulse.png`,
+  `Y.additive.png`, `Z.additive.png`) are composited into the new frames by the
+  gun installer.
+
+**Changed**
+
+- Full charge no longer snaps the idle gun straight from blue to orange; the
+  Y/Z fade plays first. The heavy-shot X pulse uses the same heavy-shot timing.
+
 ## Orange idle gun at full charge (working, 2026-12-26)
 
 **Added**
