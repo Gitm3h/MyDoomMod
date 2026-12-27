@@ -4,6 +4,20 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Three-frame plasma travel loop (working, 2026-12-27)
+
+**Changed**
+
+- Replaced the six-frame in-flight bolt animation with a three-frame loop in
+  the owner's order: `plasma-death.1` frame 7, `plasma-death.2` frame 6,
+  `plasma-death.2` frame 7. `PLSS` (blue), `PLSH` (heavy orange) and `PLSR`
+  (parry red) all use this sequence at 13×13 with `grAb` (8,11), 2 tics per
+  frame.
+- Removed the old D–F travel frames. `make_bolt_sprites.py` now only builds the
+  blocked-melee `PLSO`; `make_bolt_travel_sprites.py` builds the new loop sets.
+- `PLSO`, the impact animations, heavy A_Explode and shield effects are
+  unchanged.
+
 ## Heavy impact bloom (working, 2026-12-27)
 
 **Changed**

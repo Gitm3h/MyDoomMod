@@ -181,6 +181,21 @@ can still animate each 32-unit microstep if that reads better.
   function `A_TakeInventory` silently failed outside an action context, which
   left the gauge full some of the time).
 
+### Bolt travel visuals
+- The plasma bolt in flight now loops a **three-frame** animation at 2 tics
+  per frame, in exactly this order: `plasma-death.1` frame 7 → `plasma-death.2`
+  frame 6 → `plasma-death.2` frame 7. Each source cell is cropped to a 224×224
+  square around its bright mass, given a soft radial edge fade, and downscaled.
+- `PLSS` is the blue set; `PLSH` is the heavy bolt's orange recolour and `PLSR`
+  is the parry-cue red recolour, both rotated to the same hue targets as the
+  previous variants (178° and 113° respectively). All three sets use the same
+  three-frame order.
+- The frames are 13×13 with the existing `grAb` (8,11). The old six-frame
+  travel sets and their unused D–F frames were removed. `PLSO` remains the
+  blocked-melee bloom.
+- `FastPlasmaBall`, `HeavyPlasmaBall` and `RedPlasmaBall` Spawn states now play
+  `ABC` loops; the heavy-impact and ordinary-impact death sets are unchanged.
+
 ### Explosion visuals
 - Ordinary plasma impacts and parryable-bolt deaths alternate between two sets:
   - **First death → `PLSE` A–F:** six frames from the **bottom row** of
@@ -404,7 +419,7 @@ final weapon: chunk 2 stays open.
   the `PIHF A` second heavy flash, the `PIHS A`/`PIHS B` C-pose surge frames, the
   under/over heavy electricity frames, the new 8-panel electricity grid and the
   seven active full-glow arc overlays (panel 5's duplicate omitted), the new
-  current owner-sheet shield blast and dedicated rush-sheet upper-hemisphere sets, the alternating ordinary-plasma `PLSE`/`PLSD` sets from `plasma-death.1.jpeg` and frames 6–12 of `plasma-death.2.jpeg`, the full-size orange heavy `PLSP`/`PLSQ` sets, the orange
+  current owner-sheet shield blast and dedicated rush-sheet upper-hemisphere sets, the three-frame travel loop `PLSS`/`PLSH`/`PLSR` from PD1 frame 7 and PD2 frames 6/7, the alternating ordinary-plasma `PLSE`/`PLSD` sets from `plasma-death.1.jpeg` and frames 6–12 of `plasma-death.2.jpeg`, the full-size orange heavy `PLSP`/`PLSQ` sets, the orange
   charged idle variants, the
   X/Y/Z transition frames, the heavy `[`/`]` recoil frames, the firing anchor
   and the A–Z plus `[`/`]` wiring compile and load clean (2026-12-27). A local 2026-12-26
@@ -568,7 +583,8 @@ own events.
 | `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2; bottom row is `PLSE`), and `plasma-death.2.jpeg` (6×2; frames 6–12 are the `PLSD` alternate). |
 | `graphics/generated/` | Processed gun sources `gun-01..06.png` and `gun-idle-01..08.png` installed by the tools. |
 | `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, and the old palette `preview.png`. |
-| `tools/make_bolt_sprites.py` | Builds `PLSS`, `PLSR`, `PLSH` and `PLSO`; `PLSE` and `PLSD` are intentionally omitted so this script cannot overwrite the plasma-death impact art. |
+| `tools/make_bolt_sprites.py` | Builds only `PLSO` (blocked-melee bloom) now; the travel and ordinary/heavy impact sets are built from the plasma-death sheets by the other tools. |
+| `tools/make_bolt_travel_sprites.py` | Builds `PLSS`, `PLSH` and `PLSR` A–C with the three-frame travel loop: PD1 frame 7, PD2 frame 6, PD2 frame 7 at 13×13. |
 | `tools/make_plasma_death_sprites.py` | Builds `PLSE` A–F (48×48) and full-size orange `PLSP` A–F (80×80) from the bottom row of `graphics/plasma-death.1.jpeg`, plus `PLSD` A–G (48×81) and full-size orange `PLSQ` A–G (80×135) from frames 6–12 of `graphics/plasma-death.2.jpeg`. |
 | `tools/make_shield_explosions.py` | Slices `graphics/shield-blast.jpeg` into `PLSB` and `graphics/shield-rush.jpeg` into the upper-hemisphere `PLSG` sets used by `ShieldBlastBloom` and `ShieldRushBloom`. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |

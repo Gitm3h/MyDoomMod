@@ -228,7 +228,7 @@ class FastPlasmaBall : PlasmaBall
 				}
 			}
 		}
-		PLSS ABCDEF 2 Bright;	// the mod's own bolt art, six frames
+		PLSS ABC 2 Bright;	// three-frame travel loop from the death sheets
 		Loop;
 	}
 }
@@ -242,7 +242,7 @@ class RedPlasmaBall : FastPlasmaBall
 	States
 	{
 	Spawn:
-		PLSR ABCDEF 2 Bright;
+		PLSR ABC 2 Bright;
 		Loop;
 	}
 }
@@ -265,7 +265,7 @@ class HeavyPlasmaBall : FastPlasmaBall
 	States
 	{
 	Spawn:
-		PLSH ABCDEF 2 Bright;	// its own orange art, so it always reads as explosive
+		PLSH ABC 2 Bright;	// its own orange art, so it always reads as explosive
 		Loop;
 	Death:
 		// The blast itself lands on the first frame; the frames after it are the

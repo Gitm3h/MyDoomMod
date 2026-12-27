@@ -1,17 +1,11 @@
-"""Build the bolt and explosion sprite sets from the authored art.
+"""Build the remaining owned orange explosion set (PLSO) from Aseprite exports.
 
-Reads the Aseprite exports (PNG frames) and writes the sprite sets the game uses,
-with colour variants derived by rotating hue and offsets written as valid PNG
-`grAb` chunks.
+PLSO is the small blocked-melee plasma bloom.  The in-flight bolt loop and the
+ordinary/heavy impacts now come from the plasma-death sheets and are built by
+make_bolt_travel_sprites.py and make_plasma_death_sprites.py.  This script
+deliberately leaves those sets alone.
 
-    PLSS A-F   bolt, blue          (authored)
-    PLSR A-F   bolt, red           (cue for parryable bolts)
-    PLSH A-F   bolt, orange        (explosive bolt in flight)
-    PLSO A-F   explosion, orange   (explosive bolt impact)
-
-The ordinary blue impact sets (PLSE and the PLSD alternate) come from the
-owner's `graphics/plasma-death.1.jpeg` and `graphics/plasma-death.2.jpeg`; build
-them with make_plasma_death_sprites.py instead of this script.
+    PLSO A-F   explosion, orange   (blocked-melee bloom)
 
 Usage:
     python tools/make_bolt_sprites.py [--source <folder>]
@@ -33,10 +27,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPRITES = os.path.join(ROOT, "mod", "sprites")
 LETTERS = "ABCDEF"
 
-BOLT_OFFSET = (8, 11)      # hand-tuned against the pistol
 EXPL_OFFSET = (19, 20)     # centred; confirmed correct in game
 ORANGE = 160               # blue -> orange hue rotation
-RED = 130                  # blue -> red
 
 
 def chunk(typ, data):
@@ -94,18 +86,12 @@ def main():
     ap.add_argument("--source", default=os.path.join(ROOT, "dist", "_bolt_export"))
     args = ap.parse_args()
 
-    bolt = [os.path.join(args.source, "bolt-%d.png" % i) for i in range(6)]
     expl = [os.path.join(args.source, "boltd-%d.png" % i) for i in range(6)]
-    for p in bolt + expl:
+    for p in expl:
         if not os.path.exists(p):
             raise SystemExit("missing source frame: " + p)
 
     jobs = [
-        ("PLSS", bolt, 0, BOLT_OFFSET),
-        # PLSE and PLSD are built from the plasma-death sheets by
-        # tools/make_plasma_death_sprites.py; never overwrite them here.
-        ("PLSR", bolt, RED, BOLT_OFFSET),
-        ("PLSH", bolt, ORANGE, BOLT_OFFSET),
         ("PLSO", expl, ORANGE, EXPL_OFFSET),
     ]
     for prefix, frames, shift, offset in jobs:
