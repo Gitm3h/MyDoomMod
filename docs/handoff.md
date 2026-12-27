@@ -87,9 +87,9 @@ Last session: 2026-12-25/27, implementation chat, extended the idle loop to
               switched the travel sets to the owner's new plasma-bolts.png 3x3
               sheet (rows blue/orange/red, columns A-C); then split each color
               row dark/bright by Otsu luminance and made dark pixels 40% alpha;
-              then shrank the travel sprites from 32x32 to 27x27; then remapped
-              the red row's 330-360 degree purple band into true red (0-5
-              degrees)
+              then shrank the travel sprites from 32x32 to 27x27; then removed
+              the earlier red hue clamp and remapped the red row through a
+              warm red lightning ramp sampled from the owner's reference
 
 ---
 

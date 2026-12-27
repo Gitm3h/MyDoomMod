@@ -4,6 +4,15 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Red lightning color ramp for parry bolts (working, 2026-12-27)
+
+**Changed**
+
+- Replaced the red-row hue clamp with a luminance ramp sampled from the owner's
+  red-lightning reference (black backdrop excluded): deep crimson shadows,
+  saturated red midtones, orange hot rims and warm-white cores. Only `PLSR` is
+  remapped; blue and orange rows and the dark-alpha split are unchanged.
+
 ## Red-corrected parry travel bolts (working, 2026-12-27)
 
 **Changed**

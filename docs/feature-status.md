@@ -187,10 +187,10 @@ can still animate each 32-unit microstep if that reads better.
   columns A–C are the looped animation, 2 tics per frame. Each color row is
   split into dark and bright pixels by an Otsu luminance threshold (blue 139,
   orange 151, red 132); dark pixels get 40% alpha while bright pixels keep the
-  source alpha. The red row's 330–360° magenta/purple hues are remapped into
-  the 0–5° red range before export so that bolt reads true red rather than
-  pink-purple. Each cell is resized to 27×27 (about 15% smaller) with the burst
-  centred at `grAb` (13,13).
+  source alpha. The red row is remapped through a warm red ramp sampled from the
+  owner's red-lightning reference (black backdrop excluded): deep crimson darks
+  → saturated red midtones → orange hot rims → warm white cores. Each cell is
+  resized to 27×27 (about 15% smaller) with the burst centred at `grAb` (13,13).
 - The sheet's red row is a true red, and its orange row is the heavy-bolt orange;
   no hue rotation is applied. All three sets use the same A-B-C order.
 - `FastPlasmaBall` overrides the engine `PlasmaBall` default: in-flight bolts are
