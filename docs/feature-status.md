@@ -194,10 +194,10 @@ built from `6.png`. It also has nine orange full-charge idle variants (`PISG O`
 and `PISG P–W`), three transition frames (`PISG X`, `PISG Y`, `PISG Z`), two
 heavy-only recoil frames (`PISG [` and `PISG ]`), three heavy-return frames
 under the separate `PIHR` sprite name (`A`–`C`), the heavy second-flash frame
-`PIHF A`, and three heavy C-pose surge frames under `PIHS` (`A`–`C`), all derived
+`PIHF A`, and two heavy C-pose surge frames under `PIHS` (`A`/`B`), all derived
 from the same art by the installer. The first two electricity arcs appear on
 the firing flashes; the three biggest surges sit under the gun on the peak and
-early return frames; two clean return frames follow; then three smaller surges
+early return frames; two clean return frames follow; then two smaller surges
 sit over the gun on the C pose before the heavy recovery ends. The shot resolves
 on the flash frame D, or on the orange pulse X for a heavy shot. This is not the
 final weapon: chunk 2 stays open.
@@ -234,8 +234,8 @@ final weapon: chunk 2 stays open.
   (-38,-34), A/G–N use (-10,-53), and B uses (-22,-39). The heavy frames are X
   (-38,-46), `[` (-38,-50) and `]` (-38,-42); the heavy-return `PIHR` frames are
   A `(-38,-46)`, B `(-38,-38)` and C `(-38,-34)`; the second-flash `PIHF A` is
-  `(-38,-46)`, the same 16 px drop as X; the C-pose surge frames `PIHS A`,
-  `PIHS B` and `PIHS C` use C's `(-38,-30)` anchor. The
+  `(-38,-46)`, the same 16 px drop as X; the C-pose surge frames `PIHS A` and
+  `PIHS B` use C's `(-38,-30)` anchor. The
   tool scales in premultiplied alpha with LANCZOS and takes `--base`, `--left`,
   `--fire-left`, `--bottom`, `--depth2`, `--depth1` and `--recoil-drop`; the
   source PNGs are `graphics/generated/gun-03/02/01/04/05/06.png`
@@ -252,19 +252,21 @@ final weapon: chunk 2 stays open.
   pixels. The projectile spawn offsets are unchanged.
 - **Heavy-shot effect layers (2026-12-27, rebuilt from the full grid):** the
   owner's new electricity grid is `graphics/source/electricity-8panel.png`
-  (eight panels in four columns by two rows). All eight panels are now used.
-  The full-frame 184×138 overlay sources in `graphics/source/heavy-arcs/` were
+  (eight panels in four columns by two rows). Panels 4 and 5 are the same bolt
+  layout, so panel 5 is dropped; all seven unique panels are active. The
+  full-frame 184×138 overlay sources in `graphics/source/heavy-arcs/` were
   rebuilt from the whole 336×378 grid cells at 28% scale (94×106) so the
   complete glow is retained while the effects are much smaller:
-  `first.png` and `first2.png` (panels 1–2), `big1.png`–`big3.png` (panels 3–5)
-  and `small1.png`–`small3.png` (panels 6–8). `first.png` is over `PISG X`,
-  `first2.png` over `PIHF A`; `big1`–`big3` are **under** the gun on `PISG [`,
-  `PIHR A` and `PISG ]`; `PIHR B`/`PIHR C` are clean; and `small1`–`small3` are
-  **over** the gun in the `PIHS A`–`PIHS C` C-pose frames. The earlier 4-panel
-  `graphics/source/electricity.png` is kept for history but is no longer used by
-  the installer. The owner supplied `graphics/source/2nd.flash.png` for the
-  second flash. `full-recoil.png` is a convenience copy of the installed heavy
-  peak sprite for reference work; it is not consumed by the installer.
+  `first.png` (panel 1), `first2.png` (panel 2), `big1.png`–`big3.png` (panels
+  3, 4 and 6) and `small1.png`–`small2.png` (panels 7 and 8). `first.png` is
+  over `PISG X`, `first2.png` over `PIHF A`; `big1`–`big3` are **under** the gun
+  on `PISG [`, `PIHR A` and `PISG ]`; `PIHR B`/`PIHR C` are clean; and
+  `small1`/`small2` are **over** the gun in the `PIHS A`/`PIHS B` C-pose frames.
+  The earlier 4-panel `graphics/source/electricity.png` is kept for history but
+  is no longer used by the installer. The owner supplied
+  `graphics/source/2nd.flash.png` for the second flash. `full-recoil.png` is a
+  convenience copy of the installed heavy peak sprite for reference work; it is
+  not consumed by the installer.
 - **Raw sources and processing (2026-12-25; idle extended 2026-12-26):** the
   owner's six high-res pose exports are `graphics/4.png` (aim, 1152×864),
   `5.png` (transition, 1152×864), `6.png` (idle, 1152×888), `2.png` (flash,
@@ -301,13 +303,13 @@ final weapon: chunk 2 stays open.
   `PISG D` (or `PISG X` for a heavy shot) with the charge change on the same
   zero-duration state. A normal shot then shows `D` 1, `E` 2, `F` 2 and `C` 5.
   A heavy shot shows `X` 1, `PIHF A` 1, `[` 5, `PIHR A` 4, `]` 4, `PIHR B` 4,
-  `PIHR C` 4, `PIHS A` 3, `PIHS B` 3 and `PIHS C` 3. `first.png` sits over X and
-  `first2.png` over PIHF; `big1`–`big3` are under the gun on `[`, `PIHR A` and
-  `]`; `PIHR B`/`PIHR C` are clean; and `PIHS A`–`PIHS C` are the C pose with
-  `small1`–`small3` over the gun. At the end of PIHS C, `A_ReFire` is checked on
-  a zero-duration C state: if the trigger is held it enters `Hold`/`HeavyHold`;
-  if released the normal tail plays `PISG B` for 4 tics then `PISG A` for 5,
-  while the heavy tail plays B 8 and A 6. `Hold` waits `C 4`, resolves its shot
+  `PIHR C` 4, `PIHS A` 4, `PIHS B` 4 and a final `C` 1. `first.png` sits over X
+  and `first2.png` over PIHF; `big1`–`big3` are under the gun on `[`, `PIHR A`
+  and `]`; `PIHR B`/`PIHR C` are clean; and `PIHS A`/`PIHS B` are the C pose
+  with `small1`/`small2` over the gun. The last C tic is clean. At the end of
+  it, `A_ReFire` is checked on a zero-duration C state: if the trigger is held
+  it enters `Hold`/`HeavyHold`; if released the normal tail plays `PISG B` for
+  4 tics then `PISG A` for 5, while the heavy tail plays B 8 and A 6. `Hold` waits `C 4`, resolves its shot
   on `D` (or `X` for `HeavyHold`), and runs the D/E/F/C cycle (or the heavy
   cycle). `A_GunFlash` is not used; the flash is baked into D, with fading
   smoke/sparks in E and a clean F.
@@ -329,10 +331,10 @@ final weapon: chunk 2 stays open.
   F 2, C 5, then `A_ReFire`; on release B 4 and A 5 follow. The held-fire
   interval stays 14 tics (Hold's C 4 wait plus the 10-tic D/E/F/C cycle).
   Explosive: B 4 lead-in, the shot resolves on X0, then X 1, `PIHF A` 1, `[` 5,
-  `PIHR A` 4, `]` 4, `PIHR B` 4, `PIHR C` 4, `PIHS A` 3, `PIHS B` 3, `PIHS C` 3,
-  then `A_ReFire`. The 9-tic C hold is split 3/3/3 without changing its total.
-  The second flash takes one tic from the old 6-tic peak hold, so the heavy
-  recovery stays 32 tics. On release the heavy tail runs B 8 and A 6; if held,
+  `PIHR A` 4, `]` 4, `PIHR B` 4, `PIHR C` 4, `PIHS A` 4, `PIHS B` 4, C 1, then
+  `A_ReFire`. The 9-tic C hold is split 4/4/1 without changing its total. The
+  second flash takes one tic from the old 6-tic peak hold, so the heavy recovery
+  stays 32 tics. On release the heavy tail runs B 8 and A 6; if held,
   Hold's C 4 follows. That doubles the delay to fire again: held 18 → 36 tics
   and released 23 → 46 tics.
 - **Bolt origin (centred 2026-12-26):** `FirePlayerBolt` no longer applies a
@@ -358,9 +360,10 @@ final weapon: chunk 2 stays open.
   resolution and aspect. Enemy and parried bolts are untouched. Autoaim is
   unchanged.
 - **Verified:** the 28-frame `PISG` set, the three `PIHR` heavy-return frames,
-  the `PIHF A` second heavy flash, the `PIHS A`–`PIHS C` C-pose surge frames, the
-  under/over heavy electricity frames, the new 8-panel electricity grid and all
-  eight rebuilt full-glow arc overlays, the orange charged idle variants, the
+  the `PIHF A` second heavy flash, the `PIHS A`/`PIHS B` C-pose surge frames, the
+  under/over heavy electricity frames, the new 8-panel electricity grid and the
+  seven active full-glow arc overlays (panel 5's duplicate omitted), the orange
+  charged idle variants, the
   X/Y/Z transition frames, the heavy `[`/`]` recoil frames, the firing anchor
   and the A–Z plus `[`/`]` wiring compile and load clean (2026-12-27). A local 2026-12-26
   gameplay capture with the centred firing pose shows the crosshair inside the
@@ -526,7 +529,7 @@ own events.
 | `tools/make_bolt_sprites.py` | Builds the five bolt/explosion sets and derives their colour variants. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
-| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the orange idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A–C` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
+| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the orange idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

@@ -42,14 +42,14 @@ Heavy-shot first arc on the firing flashes:
     gun-04.png -> orange D + 2nd.flash.png + heavy-arcs/first2.png -> PIHFA0
     gun-04.png -> orange D + orange.pulse.png + heavy-arcs/first.png -> PISGX0
 
-Heavy-shot electricity from all eight panels of the new grid (heavy-arcs/,
-rebuilt at 28% of the grid cells so the full glow fits):
-    PISG[0 <- big1.png UNDER gun
-    PIHRA0 <- big2.png UNDER gun
-    PISG]0 <- big3.png UNDER gun
-    PIHSA0 <- clean C + small1.png OVER gun
-    PIHSB0 <- clean C + small2.png OVER gun
-    PIHSC0 <- clean C + small3.png OVER gun
+Heavy-shot electricity from the seven unique panels of the new grid (panels 4
+and 5 are the same bolt layout, so panel 5 is dropped; heavy-arcs/, rebuilt at
+28% of the full grid cells so the glow fits):
+    PISG[0 <- big1.png (panel 3) UNDER gun
+    PIHRA0 <- big2.png (panel 4) UNDER gun
+    PISG]0 <- big3.png (panel 6) UNDER gun
+    PIHSA0 <- clean C + small1.png (panel 7) OVER gun
+    PIHSB0 <- clean C + small2.png (panel 8) OVER gun
     PIHRB0/PIHRC0 stay clean
 
 The firing frames B-F are not recolored.
@@ -106,7 +106,6 @@ HEAVY_UNDER_ARCS = {
 HEAVY_C_OVER_ARCS = {
     "PIHSA0": "small1.png",
     "PIHSB0": "small2.png",
-    "PIHSC0": "small3.png",
 }
 CHARGE_FADE_STEPS = (
     ("Y", 1.0 / 3.0, os.path.join(SOURCE, "Y.additive.png")),

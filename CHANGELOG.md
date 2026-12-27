@@ -8,15 +8,17 @@ checkpoint carries its own tag.
 
 **Changed**
 
-- Rebuilt the heavy arc overlays from all eight panels of
+- Rebuilt the heavy arc overlays from the seven unique panels of
   `graphics/source/electricity-8panel.png`, taking the complete 336×378 grid
   cells at 28% scale (94×106) so the full glow is retained while the effects are
-  much smaller. The crop-derived six-arc pass is superseded.
-- `PISG X` and `PIHF A` now carry `first.png`/`first2.png` over the firing
-  flashes; `big1`–`big3` stay under the gun; `PIHR B`/`PIHR C` stay clean; the
-  smaller over-gun surges are now `small1`–`small3` on the new `PIHS A`–`PIHS C`
-  frames. The 9-tic C hold is split 3/3/3, leaving the 32-tic recovery and the
-  36/46-tic delay unchanged.
+  much smaller. Panels 4 and 5 are the same bolt layout, so panel 5 is dropped.
+  The crop-derived six-arc pass and the interim all-eight-panel pass are
+  superseded.
+- `PISG X` and `PIHF A` carry `first.png`/`first2.png` over the firing flashes;
+  `big1`–`big3` use panels 3, 4 and 6 under the gun; `PIHR B`/`PIHR C` stay
+  clean; the smaller over-gun surges are `small1`/`small2` (panels 7 and 8) on
+  `PIHS A`/`PIHS B`. The 9-tic C hold is split 4/4/1, leaving the 32-tic
+  recovery and the 36/46-tic delay unchanged.
 
 ## Layered heavy-shot electricity from the 8-panel grid (working, 2026-12-27)
 
