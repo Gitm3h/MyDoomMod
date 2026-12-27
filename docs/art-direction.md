@@ -22,7 +22,9 @@ These owner-supplied sheets are the current standard:
   explosive-bolt impacts. They reuse the shapes, not a new source sheet.
 - **Travel bolts:** the in-flight loop uses PD1 frame 7 → PD2 frame 6 → PD2
   frame 7 at 32×32, with blue `PLSS`, heavy-orange `PLSH` and parry-red `PLSR`
-  variants. The frames are cropped from the same plasma-death sheets.
+  variants. The frames are cropped from the same plasma-death sheets. The low
+  intensity halo is trimmed and flight is normal-blended, fully opaque; the
+  death states switch back to additive for the impact glow.
 
 The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
 2 tics. `PLSE` is the bottom row of the first 6×2 plasma-death sheet, 48×48 at
@@ -31,8 +33,9 @@ seven frames × 3 tics. The heavy `PLSP`/`PLSQ` variants are full-size 80×80 an
 80×135, recoloured to the heavy bolt's orange and alternated independently;
 their actor adds a slight bloom (1.10× growing to 1.25× with an alpha fade)
 so the heavier attack reads larger as it fades. The travel bolt loop is three
-32×32 frames at 2 tics each. All of these use additive blending. Black cells/keyed backgrounds are part of the
-effect, not a visible box.
+32×32 frames at 2 tics each; it is normal-blended in flight and switches to
+additive only at death. All the impact and shield effects use additive blending.
+Black cells/keyed backgrounds are part of the effect, not a visible box.
 
 ## What the look is
 
@@ -67,8 +70,9 @@ Unless the owner explicitly asks for one of these, do not mix them in:
   plasma colors without approval. Blue/cyan is the ordinary-plasma family;
   orange/gold is the heavy/shield family.
 - Photoreal smoke, dust, or fire-only effects.
-- Normal-blending changes chosen just to simplify the art; the additive glow
-  and bright overlapping layers are part of this style.
+- Normal-blending the impact/shield effects (the in-flight travel bolt is the
+  deliberate exception: normal-blended and opaque, with its halo trimmed). The
+  additive glow and bright overlapping layers are part of the impact style.
 - A new sheet or generator with a different palette, rendering model, or motion
   grammar.
 

@@ -4,6 +4,17 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Crisper in-flight plasma bolts (working, 2026-12-27)
+
+**Changed**
+
+- In-flight plasma bolts now override the engine `PlasmaBall` default: they
+  render **normal-blended at alpha 1.0** instead of additive at alpha 0.75.
+  Death states still switch to additive for impact glow.
+- Trimmed low-intensity halo from the three travel frames (alpha threshold 48)
+  so the 32×32 starbursts stay crisp. Time-in-flight colors, frame order,
+  sizes and offsets are unchanged.
+
 ## True-red parry-cue travel bolts (working, 2026-12-27)
 
 **Changed**

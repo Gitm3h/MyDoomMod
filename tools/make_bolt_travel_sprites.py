@@ -9,8 +9,9 @@ The loop is exactly the frames the owner specified, in this order:
 Frames are 32x32 so the starburst rays and ring structure survive; the burst
 core is centred on the `grAb` origin (16,16).  Each source cell is cropped to a
 224x224 square around its bright mass, given a soft radial edge fade, then
-downscaled.  The blue set is direct; the heavy (orange) and parry (red) sets
-are hue-rotated from the same three frames.
+downscaled.  Low-intensity halo is trimmed (threshold 48) so the frames read
+crisp under normal blending.  The blue set is direct; the heavy (orange) and
+parry (red) sets are hue-rotated from the same three frames.
 
 Usage:
     python tools/make_bolt_travel_sprites.py
@@ -42,7 +43,9 @@ CROP_SIZE = 224
 SIZE = 32
 OFFSET = (SIZE // 2, SIZE // 2)
 FADE_START = 0.88
-ALPHA_THRESHOLD = 8
+# Trim the low-intensity halo; the in-flight bolt is normal-blended and needs
+# crisp edges rather than an additive-looking glow.
+ALPHA_THRESHOLD = 48
 # Heavy keeps the orange target; the parry cue is rotated to a true red rather
 # than the older magenta-leaning hue.
 HEAVY_SHIFT = 178

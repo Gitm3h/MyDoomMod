@@ -191,9 +191,12 @@ can still animate each 32-unit microstep if that reads better.
   target at 153° instead of the older magenta-leaning red. All three sets use
   the same three-frame order.
 - The frames are 32×32 with the burst core centred at `grAb` (16,16): the
-  previous 13×13 footprint discarded too much of the starburst detail. The old
-  six-frame travel sets and their unused D–F frames were removed. `PLSO` remains
-  the blocked-melee bloom.
+  previous 13×13 footprint discarded too much of the starburst detail. The low
+  intensity halo is trimmed (alpha threshold 48), and `FastPlasmaBall` now
+  overrides the engine `PlasmaBall` default: in-flight bolts are normal-blended
+  and fully opaque instead of additive at 0.75 alpha. Death states switch back
+  to additive for the impact glow. The old six-frame travel sets and their
+  unused D–F frames were removed. `PLSO` remains the blocked-melee bloom.
 - `FastPlasmaBall`, `HeavyPlasmaBall` and `RedPlasmaBall` Spawn states now play
   `ABC` loops; the heavy-impact and ordinary-impact death sets are unchanged.
 

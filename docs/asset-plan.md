@@ -201,7 +201,7 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
 The two plasma visuals, from art by the project owner.
 
 - **Delivered:** three-frame travel sets `PLSS` A–C, `PLSR` A–C and `PLSH`
-  A–C (32×32, centred), using PD1 frame 7, PD2 frame 6, PD2 frame 7 in that order;
+  A–C (32×32, centred, halo-trimmed, normal-blended in flight), using PD1 frame 7, PD2 frame 6, PD2 frame 7 in that order;
   ordinary blue impact `PLSE` from the bottom row of
   `graphics/plasma-death.1.jpeg` (48×48, six frames) and its
   alternate `PLSD` from frames 6–12 of `graphics/plasma-death.2.jpeg` (48×81,
