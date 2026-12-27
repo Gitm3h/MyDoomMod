@@ -4,6 +4,17 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Updated shield-blast sheet (working, 2026-12-27)
+
+**Changed**
+
+- Replaced the cel-shaded shield sets with the owner's updated
+  `graphics/shield-blast.jpeg` 5×2 sheet, sliced row-major into ten frames.
+  `PLSB` is the full blast and `PLSG` masks the lower half for the ground rush;
+  both return to additive blending so the sheet's glow survives. The outer 7%
+  of each cell is faded before the 144 px / 160 px downscale.
+- The earlier smooth-orb, first-sheet and cel-shaded passes are superseded.
+
 ## Cel-shaded red-plasma shield explosions (working, 2026-12-27)
 
 **Changed**
