@@ -4,6 +4,16 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Dynamic lights on plasma bolts (working, 2026-12-27)
+
+**Changed**
+
+- Each plasma projectile now attaches a real dynamic point light at spawn with
+  `A_AttachLight`: blue (128,128,255, matching the vanilla `PLASMABALL` light)
+  for ordinary bolts, warm orange (255,160,70) for heavy bolts and red
+  (255,64,64) for parry cues, all radius 84 and attenuated. The lights follow
+  the bolts and are removed at the end of their impact animations.
+
 ## Restore the in-flight plasma glow (working, 2026-12-27)
 
 **Changed**

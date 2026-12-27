@@ -198,6 +198,13 @@ can still animate each 32-unit microstep if that reads better.
   D–F frames were removed. `PLSO` remains the blocked-melee bloom.
 - `FastPlasmaBall`, `HeavyPlasmaBall` and `RedPlasmaBall` Spawn states now play
   `ABC` loops; the heavy-impact and ordinary-impact death sets are unchanged.
+- Each projectile attaches a dynamic point light at spawn with `A_AttachLight`
+  (radius 84, attenuated). Ordinary bolts use the vanilla `PLASMABALL` color
+  (128,128,255), heavy bolts use warm orange (255,160,70), and parry cues use
+  red (255,64,64). The engine's `lights.pk3` binds its lights to the exact
+  `PlasmaBall` class and frames, which these subclasses do not inherit. The
+  attached light follows the bolt through impact and is removed at the end of
+  each death animation.
 
 ### Explosion visuals
 - Ordinary plasma impacts and parryable-bolt deaths alternate between two sets:

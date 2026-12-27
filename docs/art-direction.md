@@ -27,6 +27,8 @@ These owner-supplied sheets are the current standard:
   sheet alpha, so the dark mass stays translucent. The rows use the sheet's
   original colors; no hue remap. Flight inherits the engine PlasmaBall additive
   style at alpha 0.75; the death states use additive at 1.0 for impact glow.
+  Each bolt also carries a matching dynamic point light (blue, heavy-orange or
+  parry-red) with radius 84 and attenuation.
 
 The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
 2 tics. `PLSE` is the bottom row of the first 6×2 plasma-death sheet, 48×48 at

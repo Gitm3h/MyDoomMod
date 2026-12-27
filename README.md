@@ -31,6 +31,7 @@ docs/               roadmap, asset plan, process, feature status, engine notes
 | Ammo | Clip | **Cell** (the pistol draws on the plasma rifle's ammo) |
 | Every 5th bolt | — | `HeavyPlasmaBall`: 20 direct + `A_Explode(64, 112)`, rocket explosion sound, fire-coloured |
 | Impact marks | none | `PlasmaScorch` for bolts, rocket-style `Scorch` for the heavy one |
+| Projectile light | — | each bolt attaches a matching dynamic point light: blue, heavy-orange or parry-red |
 
 ## Why the bolts left no marks
 
@@ -46,6 +47,16 @@ match no generator, so the engine never gave them a decal generator — the bolt
 flew, exploded, and left nothing. The `Decal` property sets that same generator
 per actor, which is the safe fix (writing your own `decaldef.txt` would replace
 the game's entire decal table, since only one DECALDEF lump is read).
+
+## Why the custom bolts needed their own dynamic lights
+
+`lights.pk3` binds the plasma rifle's light to the exact `PlasmaBall` class and
+its `PLSS`/`PLSE` frames, and the rocket's to its frames. `FastPlasmaBall`,
+`HeavyPlasmaBall` and `RedPlasmaBall` inherit the look but not those
+class-keyed lights, so they flew dark. Each projectile now calls `A_AttachLight`
+at spawn: ordinary bolts use the vanilla blue `PLASMABALL` color and size, heavy
+bolts glow warm orange and parry cues red. The light follows the bolt and is
+removed when its impact animation ends.
 
 ## Why there is a player class
 
