@@ -199,13 +199,12 @@ can still animate each 32-unit microstep if that reads better.
   removed. `PLSO` remains the blocked-melee bloom.
 - `FastPlasmaBall`, `HeavyPlasmaBall` and `RedPlasmaBall` Spawn states now play
   `ABC` loops; the heavy-impact and ordinary-impact death sets are unchanged.
-- Each projectile attaches a dynamic point light at spawn with `A_AttachLight`
-  (radius 84, attenuated). Ordinary bolts use the vanilla `PLASMABALL` color
-  (128,128,255), heavy bolts use warm orange (255,160,70), and parry cues use
-  red (255,64,64). The engine's `lights.pk3` binds its lights to the exact
-  `PlasmaBall` class and frames, which these subclasses do not inherit. The
-  attached light follows the bolt through impact and is removed at the end of
-  each death animation.
+- `mod/GLDEFS` defines the custom dynamic lights and binds them by actor class
+  and frame: blue (128,128,255) on `PLSS` A–C, warm orange (255,160,70) on
+  `PLSH` A–C and red (255,64,64) on `PLSR` A–C, all radius 84 and attenuated.
+  The engine's `lights.pk3` binds its lights to the exact `PlasmaBall` class and
+  frames, which these subclasses do not inherit. Frame-bound lights turn off
+  automatically when the flight state ends.
 
 ### Explosion visuals
 - Ordinary plasma impacts and parryable-bolt deaths alternate between two sets:
@@ -253,10 +252,11 @@ can still animate each 32-unit microstep if that reads better.
 - Both sets are truecolor 160×160 with `grAb` (80,80), built by
   `tools/make_shield_explosions.py`. The earlier smooth-orb, first-sheet and
   cel-shaded passes are superseded.
-- `ShieldBlastBloom` and `ShieldRushBloom` each attach a warm orange-gold
-  dynamic point light at spawn (`A_AttachLight`, RGB 255/170/80, radius 112,
-  attenuated) and remove it after the final 20-tic frame. This makes the
-  detonation light the surrounding room and geometry.
+- `ShieldBlastBloom` and `ShieldRushBloom` use a warm orange-gold GLDEFS light
+  (RGB 255/170/80, radius 144, attenuated) on every `PLSB`/`PLSG` frame. Its
+  24-unit height offset is required because these actors are `+NOINTERACTION`,
+  which tells UZDoom to skip its usual lift-light-off-the-floor correction.
+  The light turns off with the final frame.
 
 ### Weapon sprite set (asset-plan chunk 2) — owner's refined gun set + eight-frame idle loop (2026-12-26)
 The pistol has fourteen blue installed frames: idle, transition, aim/firing

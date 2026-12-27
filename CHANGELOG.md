@@ -4,6 +4,17 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## GLDEFS frame lights for bolts and shields (working, 2026-12-27)
+
+**Changed**
+
+- Replaced the runtime `A_AttachLight` calls with a root `GLDEFS` lump, the same
+  mechanism UZDoom uses for vanilla plasma and rocket lights. It binds blue,
+  warm-orange and red lights to the travel frame sets and a warm-gold light to
+  the shield bloom frames.
+- The shield light has a 24-unit height offset (its actors are
+  `+NOINTERACTION`) and a larger 144-unit radius.
+
 ## Dynamic lights on shield blast and rush (working, 2026-12-27)
 
 **Changed**

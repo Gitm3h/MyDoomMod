@@ -1,0 +1,88 @@
+// Dynamic lights for the custom plasma projectiles and shield blooms.
+//
+// lights.pk3 binds its lights to the vanilla PlasmaBall and Rocket classes by
+// name/frame, so the subclasses FastPlasmaBall, HeavyPlasmaBall and
+// RedPlasmaBall do not inherit them.  These are the mod's own frame lights.
+//
+// GLDEFS offset coordinates are X/Y/Z relative to the actor's sprite, where Y is
+// height.  The shield blooms use +NOINTERACTION (so UZDoom deliberately skips
+// its usual lift-out-of-the-floor clamp); the +24 height offset keeps the rush
+// light above the floor.
+
+pointlight PLP_BOLT_BLUE
+{
+	color 0.5 0.5 1.0
+	size 84
+	attenuate 1
+}
+
+pointlight PLP_BOLT_HEAVY
+{
+	color 1.0 0.627 0.275
+	size 84
+	attenuate 1
+}
+
+pointlight PLP_BOLT_RED
+{
+	color 1.0 0.251 0.251
+	size 84
+	attenuate 1
+}
+
+pointlight PLP_SHIELD_GOLD
+{
+	color 1.0 0.667 0.314
+	size 144
+	attenuate 1
+	offset 0 24 0
+}
+
+object FastPlasmaBall
+{
+	frame PLSSA { light PLP_BOLT_BLUE }
+	frame PLSSB { light PLP_BOLT_BLUE }
+	frame PLSSC { light PLP_BOLT_BLUE }
+}
+
+object RedPlasmaBall
+{
+	frame PLSRA { light PLP_BOLT_RED }
+	frame PLSRB { light PLP_BOLT_RED }
+	frame PLSRC { light PLP_BOLT_RED }
+}
+
+object HeavyPlasmaBall
+{
+	frame PLSHA { light PLP_BOLT_HEAVY }
+	frame PLSHB { light PLP_BOLT_HEAVY }
+	frame PLSHC { light PLP_BOLT_HEAVY }
+}
+
+object ShieldBlastBloom
+{
+	frame PLSBA { light PLP_SHIELD_GOLD }
+	frame PLSBB { light PLP_SHIELD_GOLD }
+	frame PLSBC { light PLP_SHIELD_GOLD }
+	frame PLSBD { light PLP_SHIELD_GOLD }
+	frame PLSBE { light PLP_SHIELD_GOLD }
+	frame PLSBF { light PLP_SHIELD_GOLD }
+	frame PLSBG { light PLP_SHIELD_GOLD }
+	frame PLSBH { light PLP_SHIELD_GOLD }
+	frame PLSBI { light PLP_SHIELD_GOLD }
+	frame PLSBJ { light PLP_SHIELD_GOLD }
+}
+
+object ShieldRushBloom
+{
+	frame PLSGA { light PLP_SHIELD_GOLD }
+	frame PLSGB { light PLP_SHIELD_GOLD }
+	frame PLSGC { light PLP_SHIELD_GOLD }
+	frame PLSGD { light PLP_SHIELD_GOLD }
+	frame PLSGE { light PLP_SHIELD_GOLD }
+	frame PLSGF { light PLP_SHIELD_GOLD }
+	frame PLSGG { light PLP_SHIELD_GOLD }
+	frame PLSGH { light PLP_SHIELD_GOLD }
+	frame PLSGI { light PLP_SHIELD_GOLD }
+	frame PLSGJ { light PLP_SHIELD_GOLD }
+}

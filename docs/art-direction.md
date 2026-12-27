@@ -12,7 +12,8 @@ These owner-supplied sheets are the current standard:
   (A–J).
 - `graphics/shield-rush.jpeg` — grounded shield rush; the upper half is
   installed as `PLSG` (A–J). Both shield bloom actors carry a warm orange-gold
-  dynamic point light (radius 112) for the duration of the burst.
+  GLDEFS point light (radius 144, height offset 24) for the duration of the
+  burst.
 - `graphics/plasma-death.1.jpeg` **bottom row only** — ordinary blue plasma
   impact, installed as `PLSE` (A–F). The top row is rejected because its
   side-on projectile perspective is wrong for an impact.
@@ -28,7 +29,7 @@ These owner-supplied sheets are the current standard:
   sheet alpha, so the dark mass stays translucent. The rows use the sheet's
   original colors; no hue remap. Flight is normal-blended at actor alpha 1.0;
   the death states use additive at 1.0 for impact glow. Each bolt also carries
-  a matching dynamic point light (blue, heavy-orange or parry-red) with radius
+  a matching GLDEFS point light (blue, heavy-orange or parry-red) with radius
   84 and attenuation.
 
 The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
@@ -38,9 +39,9 @@ seven frames × 3 tics. The heavy `PLSP`/`PLSQ` variants are full-size 80×80 an
 80×135, recoloured to the heavy bolt's orange and alternated independently;
 their actor adds a slight bloom (1.10× growing to 1.25× with an alpha fade)
 so the heavier attack reads larger as it fades. The travel bolt loop is three
-27×27 frames at 2 tics each; flight is normal-blended at alpha 1.0 (the
-attached dynamic light supplies its glow) and death uses additive at 1.0. All
-the impact and shield effects use additive blending.
+27×27 frames at 2 tics each; flight is normal-blended at alpha 1.0 (the GLDEFS
+light supplies its glow) and death uses additive at 1.0. All the impact and
+shield effects use additive blending.
 Black cells/keyed backgrounds are part of the effect, not a visible box.
 
 ## What the look is
@@ -78,8 +79,8 @@ Unless the owner explicitly asks for one of these, do not mix them in:
 - Photoreal smoke, dust, or fire-only effects.
 - Normal-blending the impact/shield effects. The in-flight travel bolt is the
   deliberate exception: normal-blended at actor alpha 1.0, with its glow coming
-  from an attached dynamic light. The additive glow and bright overlapping
-  layers are part of the effect style.
+  from a GLDEFS dynamic light. The additive glow and bright overlapping layers
+  are part of the effect style.
 - A new sheet or generator with a different palette, rendering model, or motion
   grammar.
 

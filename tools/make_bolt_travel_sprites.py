@@ -16,7 +16,7 @@ the dark mass show through.  The red row keeps the sheet's original red colors
 (no hue remap).  Cells are then resized to 27x27 (about 15% smaller than the
 previous 32x32 set) and centred at grAb (13,13).  In-flight bolts use
 RenderStyle Normal at alpha 1.0 for their authored colors; the glow is the
-dynamic point light attached in ZScript. Death states use Add at 1.0.
+GLDEFS frame light. Death states use Add at 1.0.
 
 Usage:
     python tools/make_bolt_travel_sprites.py

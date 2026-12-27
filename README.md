@@ -12,6 +12,7 @@ mod/zscript.txt     actors, weapon, player class, the whole shield
 mod/mapinfo.txt     selects the player class (see "Why there is a player class")
 mod/keyconf.txt     shield and parry bindings, under Options -> Customize Controls
 mod/cvarinfo.txt    the two settings those bindings write
+mod/GLDEFS          dynamic lights for the custom plasma bolts and shield blooms
 build.ps1           zips mod/ into dist/PlasmaPistol.pk3
 run.ps1             launches UZDoom with the PK3 loaded
 test.ps1            loads the PK3 and reports ZScript errors
@@ -31,8 +32,8 @@ docs/               roadmap, asset plan, process, feature status, engine notes
 | Ammo | Clip | **Cell** (the pistol draws on the plasma rifle's ammo) |
 | Every 5th bolt | — | `HeavyPlasmaBall`: 20 direct + `A_Explode(64, 112)`, rocket explosion sound, fire-coloured |
 | Impact marks | none | `PlasmaScorch` for bolts, rocket-style `Scorch` for the heavy one |
-| Projectile light | — | each bolt attaches a matching dynamic point light: blue, heavy-orange or parry-red |
-| Shield light | — | shield blast and ground rush each attach a warm orange-gold dynamic light |
+| Projectile light | — | each bolt carries a matching dynamic point light: blue, heavy-orange or parry-red |
+| Shield light | — | shield blast and ground rush carry a warm orange-gold dynamic light |
 
 ## Why the bolts left no marks
 
@@ -54,12 +55,13 @@ the game's entire decal table, since only one DECALDEF lump is read).
 `lights.pk3` binds the plasma rifle's light to the exact `PlasmaBall` class and
 its `PLSS`/`PLSE` frames, and the rocket's to its frames. `FastPlasmaBall`,
 `HeavyPlasmaBall` and `RedPlasmaBall` inherit the look but not those
-class-keyed lights, so they flew dark. Each projectile now calls `A_AttachLight`
-at spawn: ordinary bolts use the vanilla blue `PLASMABALL` color and size, heavy
-bolts glow warm orange and parry cues red. The light follows the bolt and is
-removed when its impact animation ends. The shield blast and shield rush bloom
-actors likewise attach a warm orange-gold point light (radius 112) for the
-length of their burst.
+class-keyed lights, so they flew dark. `mod/GLDEFS` now binds frame lights
+directly to the custom classes: ordinary bolts use the vanilla blue
+`PLASMABALL` color and size, heavy bolts glow warm orange and parry cues red.
+The shield blast and shield rush bloom actors use a warm orange-gold point light
+with radius 144. Their light definition has a 24-unit height offset because the
+blooms are `+NOINTERACTION`, and UZDoom skips its usual lift-off-the-floor
+correction for such actors.
 
 ## Why there is a player class
 

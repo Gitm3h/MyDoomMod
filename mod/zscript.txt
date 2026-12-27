@@ -204,7 +204,6 @@ class FastPlasmaBall : PlasmaBall
 		PLSE D 3 Bright;
 		PLSE E 3 Bright;
 		PLSE F 3 Bright;
-		TNT1 A 0 A_RemoveLight('plasmaBoltLight');
 		Stop;
 	DeathAlt:
 		PLSD A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); }
@@ -215,7 +214,6 @@ class FastPlasmaBall : PlasmaBall
 		PLSD E 3 Bright;
 		PLSD F 3 Bright;
 		PLSD G 3 Bright;
-		TNT1 A 0 A_RemoveLight('plasmaBoltLight');
 		Stop;
 	Spawn:
 		// A bolt fired from inside the shield is spawned after that tic's scan and
@@ -234,7 +232,6 @@ class FastPlasmaBall : PlasmaBall
 				}
 			}
 		}
-		TNT1 A 0 A_AttachLight('plasmaBoltLight', DynamicLight.PointLight, Color(255, 128, 128, 255), 84, 84, DynamicLight.LF_ATTENUATE);
 		PLSS ABC 2 Bright;	// three-frame travel loop from the death sheets
 		Loop;
 	}
@@ -249,7 +246,6 @@ class RedPlasmaBall : FastPlasmaBall
 	States
 	{
 	Spawn:
-		TNT1 A 0 A_AttachLight('plasmaBoltLight', DynamicLight.PointLight, Color(255, 255, 64, 64), 84, 84, DynamicLight.LF_ATTENUATE);
 		PLSR ABC 2 Bright;
 		Loop;
 	}
@@ -273,7 +269,6 @@ class HeavyPlasmaBall : FastPlasmaBall
 	States
 	{
 	Spawn:
-		TNT1 A 0 A_AttachLight('plasmaBoltLight', DynamicLight.PointLight, Color(255, 255, 160, 70), 84, 84, DynamicLight.LF_ATTENUATE);
 		PLSH ABC 2 Bright;	// its own orange art, so it always reads as explosive
 		Loop;
 	Death:
@@ -302,7 +297,6 @@ class HeavyPlasmaBall : FastPlasmaBall
 		PLSP D 3 Bright { A_SetScale(1.19); alpha = 0.90; }
 		PLSP E 3 Bright { A_SetScale(1.22); alpha = 0.70; }
 		PLSP F 3 Bright { A_SetScale(1.25); alpha = 0.45; }
-		TNT1 A 0 A_RemoveLight('plasmaBoltLight');
 		Stop;
 	HeavyDeathAlt:
 		PLSQ A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); A_Explode(64, 112); }
@@ -313,7 +307,6 @@ class HeavyPlasmaBall : FastPlasmaBall
 		PLSQ E 3 Bright { A_SetScale(1.20); alpha = 0.85; }
 		PLSQ F 3 Bright { A_SetScale(1.225); alpha = 0.65; }
 		PLSQ G 3 Bright { A_SetScale(1.25); alpha = 0.40; }
-		TNT1 A 0 A_RemoveLight('plasmaBoltLight');
 		Stop;
 	}
 }
@@ -359,7 +352,6 @@ class ShieldBlastBloom : Actor
 	States
 	{
 	Spawn:
-		TNT1 A 0 A_AttachLight('shieldBlastLight', DynamicLight.PointLight, Color(255, 255, 170, 80), 112, 112, DynamicLight.LF_ATTENUATE);
 		PLSB A 2 Bright;
 		PLSB B 2 Bright;
 		PLSB C 2 Bright;
@@ -370,7 +362,6 @@ class ShieldBlastBloom : Actor
 		PLSB H 2 Bright;
 		PLSB I 2 Bright;
 		PLSB J 2 Bright;
-		TNT1 A 0 A_RemoveLight('shieldBlastLight');
 		Stop;
 	}
 }
@@ -391,7 +382,6 @@ class ShieldRushBloom : Actor
 	States
 	{
 	Spawn:
-		TNT1 A 0 A_AttachLight('shieldRushLight', DynamicLight.PointLight, Color(255, 255, 170, 80), 112, 112, DynamicLight.LF_ATTENUATE);
 		PLSG A 2 Bright;
 		PLSG B 2 Bright;
 		PLSG C 2 Bright;
@@ -402,7 +392,6 @@ class ShieldRushBloom : Actor
 		PLSG H 2 Bright;
 		PLSG I 2 Bright;
 		PLSG J 2 Bright;
-		TNT1 A 0 A_RemoveLight('shieldRushLight');
 		Stop;
 	}
 }
