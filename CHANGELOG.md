@@ -4,6 +4,16 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Warmer-gold charged gun idle (working, 2026-12-27)
+
+**Changed**
+
+- Recolored the charged idle set `PISG O` / `PISG P–W` to a warmer gold with
+  deeper red-orange darks and brighter highlights, matching the shield
+  blast/rush palette more closely. The `PISG Y`/`Z` charge-up mixes use the same
+  gold base. The heavy-shot firing flashes `PISG X` / `PIHF A` keep the previous
+  orange remap.
+
 ## Shield hold keeps the gun idle animation (working, 2026-12-27)
 
 **Changed**

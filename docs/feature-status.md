@@ -270,7 +270,7 @@ can still animate each 32-unit microstep if that reads better.
 ### Weapon sprite set (asset-plan chunk 2) — owner's refined gun set + eight-frame idle loop (2026-12-26)
 The pistol has fourteen blue installed frames: idle, transition, aim/firing
 base, three recoil frames (flash, peak, recovery), plus eight idle-loop frames
-built from `6.png`. It also has nine orange full-charge idle variants (`PISG O`
+built from `6.png`. It also has nine warm-gold full-charge idle variants (`PISG O`
 and `PISG P–W`), three transition frames (`PISG X`, `PISG Y`, `PISG Z`), two
 heavy-only recoil frames (`PISG [` and `PISG ]`), three heavy-return frames
 under the separate `PIHR` sprite name (`A`–`C`), the heavy second-flash frame
@@ -384,7 +384,7 @@ final weapon: chunk 2 stays open.
   `Ready`, which avoids calling `RaiseShield` every frame. Each mirrored frame
   still carries `A_WeaponReady` so the blast fire event keeps working.
   `PISG A` remains the static blue idle fallback used by shield entry/cooldown
-  and the firing-return tails; `PISG O` remains an unused static orange
+  and the firing-return tails; `PISG O` remains an unused static warm-gold
   fallback. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on
   `PISG D` (or `PISG X` for a heavy shot) with the charge change on the same
   zero-duration state. A normal shot then shows `D` 1, `E` 2, `F` 2 and `C` 5.
@@ -399,18 +399,20 @@ final weapon: chunk 2 stays open.
   on `D` (or `X` for `HeavyHold`), and runs the D/E/F/C cycle (or the heavy
   cycle). `A_GunFlash` is not used; the flash is baked into D, with fading
   smoke/sparks in E and a clean F.
-- **Charged gun (orange idle + heavy-shot pulse):** the old orange charged art
+- **Charged gun (warm-gold idle + heavy-shot pulse):** the old orange charged art
   (`PISC`/`PISE`) is gone. `install_gun_frames.py` remaps saturated blue hues to
-  orange to derive `PISG O` (static fallback) and `PISG P–W` (the eight loop
-  frames) from the blue idle sources. At charge 4 the next shot is explosive:
-  `ReadyIdle` fades `Y → Y → Z → Z` then runs the orange loop, and the charged
-  shield hold uses that same transition and orange loop via its mirrored states.
-  The heavy shot swaps the one-tic D
-  display for `PISG X`, an orange D remap plus the owner's additive
-  `orange.pulse.png` layer, and follows it with `PIHF A`; the flashes now carry
-  the first two grid arcs over the gun. `PISG Y`/`Z` add the owner's
+  a warmer gold matched to the shield blast/rush palette — deeper red-orange in
+  the dark channels and gold highlights, with saturation raised toward the
+  explosion's hot filaments. This derives `PISG O` (static fallback) and
+  `PISG P–W` (the eight loop frames) from the blue idle sources. At charge 4 the
+  next shot is explosive: `ReadyIdle` fades `Y → Y → Z → Z` then runs the gold
+  loop, and the charged shield hold uses that same transition and gold loop via
+  its mirrored states. The heavy shot swaps the one-tic D display for `PISG X`,
+  an orange D remap plus the owner's additive `orange.pulse.png` layer, and
+  follows it with `PIHF A`; the flashes now carry the first two grid arcs over
+  the gun and keep the previous orange remap. `PISG Y`/`Z` add the owner's
   `Y.additive.png` and `Z.additive.png` layers over one-third and two-thirds
-  orange idle mixes.
+  gold idle mixes.
   Normal firing frames B–F stay blue, and the battery gauge still shows the
   charge. The `plp_gunframe` cvar drives the same eight-frame clock for both idle
   loops. Additional hand-painted charged variants remain future owner-led work.
@@ -458,7 +460,7 @@ final weapon: chunk 2 stays open.
   optic and the muzzle directly under it. The owner confirmed the D-frame projectile and the original four-frame idle
   loop on 2026-12-25, supplied the remaining four idle frames, and on 2026-12-26
   hand-cleaned AI drift and supplied direct Aseprite PNG exports; those PNGs are
-  the active idle input. The centered firing pose, the orange idle pulse/fade,
+  the active idle input. The centered firing pose, the warm-gold idle pulse/fade,
   the cleaned eight-frame loop, the 4 px recoil drop, recoil/bob/Hold behavior
   and the bob-following helper still need a playtest with a real trigger.
 
@@ -620,7 +622,7 @@ own events.
 | `tools/make_shield_explosions.py` | Slices `graphics/shield-blast.jpeg` into `PLSB` and `graphics/shield-rush.jpeg` into the upper-hemisphere `PLSG` sets used by `ShieldBlastBloom` and `ShieldRushBloom`. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
-| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the orange idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
+| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

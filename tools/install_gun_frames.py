@@ -16,16 +16,17 @@ Mapping (source frames -> sprites):
     gun-idle-07.png -> PISGM0   idle loop frame 7
     gun-idle-08.png -> PISGN0   idle loop frame 8
 
-Charged idle variants (same geometry; saturated blue parts remapped to orange):
+Charged idle variants (same geometry; saturated blue parts remapped to the
+shield blast/rush's warmer gold):
     gun-03.png      -> PISGO0   static idle fallback
-    gun-idle-01..08 -> PISGP0..PISGW0   orange idle loop frames 1-8
+    gun-idle-01..08 -> PISGP0..PISGW0   gold charged idle loop frames 1-8
 
 Derived transition frames:
     gun-04.png -> orange + graphics/source/orange.pulse.png -> PISGX0
         one-tic heavy-shot orange pulse
-    gun-03.png -> one-third orange + graphics/source/Y.additive.png -> PISGY0
+    gun-03.png -> one-third gold + graphics/source/Y.additive.png -> PISGY0
         first idle charge-up transition
-    gun-03.png -> two-thirds orange + graphics/source/Z.additive.png -> PISGZ0
+    gun-03.png -> two-thirds gold + graphics/source/Z.additive.png -> PISGZ0
         second idle charge-up transition
 
 Heavy-shot-only recoil variants (normal D/E/F drop 4 virtual pixels):
@@ -221,6 +222,13 @@ BLUE_MIN_SAT = 0.35
 BLUE_MIN_VALUE = 0.15
 ORANGE_HUE_LIGHT = 0.10
 ORANGE_HUE_DARK = 0.02
+# Charged idle glow, tuned to the shield blast/rush palette: deeper red-orange
+# in the dark channels, brighter gold in the highlights, with the saturation
+# raised toward the explosion's hot filaments.
+GOLD_HUE_BASE = 0.04
+GOLD_HUE_PER_VALUE = 0.055
+GOLD_SAT_SCALE = 1.5
+GOLD_SAT_ADD = 0.12
 
 sys.path.insert(0, HERE)
 from set_sprite_offsets import with_grab  # noqa: E402
@@ -231,8 +239,8 @@ def resize_premultiplied(im, size):
     return im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
 
 
-def recolor_blue_parts(im):
-    """Remap saturated blue/cyan parts to orange for the full-charge idle art."""
+def recolor_blue_parts(im, gold=False):
+    """Remap saturated blue/cyan parts to orange (or charged-idle gold)."""
     out = im.copy()
     pixels = out.load()
     for y in range(out.height):
@@ -246,8 +254,13 @@ def recolor_blue_parts(im):
             if h < BLUE_HUE_LOW or h > BLUE_HUE_HIGH:
                 continue
             t = (h - BLUE_HUE_LOW) / (BLUE_HUE_HIGH - BLUE_HUE_LOW)
-            new_h = ORANGE_HUE_LIGHT + t * (ORANGE_HUE_DARK - ORANGE_HUE_LIGHT)
-            nr, ng, nb = colorsys.hsv_to_rgb(new_h, s, v)
+            if gold:
+                new_h = GOLD_HUE_BASE + v * GOLD_HUE_PER_VALUE
+                new_s = min(1.0, s * GOLD_SAT_SCALE + GOLD_SAT_ADD)
+            else:
+                new_h = ORANGE_HUE_LIGHT + t * (ORANGE_HUE_DARK - ORANGE_HUE_LIGHT)
+                new_s = s
+            nr, ng, nb = colorsys.hsv_to_rgb(new_h, new_s, v)
             pixels[x, y] = (round(nr * 255), round(ng * 255), round(nb * 255), a)
     return out
 
@@ -400,13 +413,16 @@ def main():
 
         charged_sprite = CHARGED_JOBS.get(src_name)
         orange = None
-        if charged_sprite is not None or src_name in ("gun-03.png", "gun-04.png"):
+        charged_gold = None
+        if charged_sprite is not None or src_name == "gun-03.png":
+            charged_gold = recolor_blue_parts(out, gold=True)
+        if src_name == "gun-04.png":
             orange = recolor_blue_parts(out)
         if charged_sprite is not None:
             charged_dst = os.path.join(SPRITES, charged_sprite + ".png")
-            orange.save(charged_dst)
+            charged_gold.save(charged_dst)
             with_grab(charged_dst, -frame_left, -frame_top)
-            print("%-8s <- %-12s orange idle" % (charged_sprite, src_name))
+            print("%-8s <- %-12s gold charged idle" % (charged_sprite, src_name))
 
         # Heavy-shot pulse X: orange version of the firing flash plus the
         # owner's additive muzzle glow. It replaces D for one heavy-shot tic.
@@ -434,11 +450,11 @@ def main():
             print("%-8s <- %-12s orange + 2nd.flash.png + first arc 2 over gun, heavy drop" % (
                 "PIHFA0", src_name))
 
-        # Idle charge-up frames Y/Z: blue A mixed toward orange A, plus the
+        # Idle charge-up frames Y/Z: blue A mixed toward charged-gold A, plus the
         # owner's additive coil glows.
         if src_name == "gun-03.png":
             for label, amount, overlay_path in CHARGE_FADE_STEPS:
-                mixed = mix_frames(out, orange, amount)
+                mixed = mix_frames(out, charged_gold, amount)
                 fade = add_overlay(mixed, overlay_path)
                 fade_dst = os.path.join(SPRITES, "PISG" + label + "0.png")
                 fade.save(fade_dst)

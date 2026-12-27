@@ -162,7 +162,7 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   supplied the remaining four frames, and on 2026-12-26 hand-cleaned AI drift and
   supplied direct Aseprite PNG exports; the eight-frame loop is installed from
   those PNGs. Any final hand adjustments remain owner work. The installer now
-  derives the orange idle set (`PISG O`, `PISG P–W`), the heavy-shot pulse
+  derives the warm-gold charged idle set (`PISG O`, `PISG P–W`), the heavy-shot pulse
   `PISG X`, the second flash `PIHF A`, the under/over heavy arcs and the
   `PIHS A`/`PIHS B` C-pose surges, and the idle fade `PISG Y`/`Z` from the same
   idle/firing art and the owner's glow art; further hand-painted charged
@@ -174,10 +174,10 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   gun studies `draft-0008.aseprite` (root) and
   `graphics/Sprite-0001.aseprite` were removed from the working tree on
   2026-12-25; they remain in git history. The old charged-shot art
-  (`PISC`/`PISE`) and old animation sets were already gone. The current orange
-  idle variants and transition frames are generated from the owner's additive
-  glow layers, not hand-painted; further hand-made charged art remains future
-  work.
+  (`PISC`/`PISE`) and old animation sets were already gone. The current
+  warm-gold charged idle variants and transition frames are generated from the
+  owner's additive glow layers, not hand-painted; further hand-made charged art
+  remains future work.
 - **Bringing a drawing in:** for the idle loop, the owner's direct Aseprite PNG
   exports are `idle.1..8.png` in `graphics/`.
   `tools/process_gun_raw.py` cleans and resamples those raw exports into
@@ -186,8 +186,8 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   `tools/install_gun_frames.py` copies those source
   PNGs into `mod/sprites`, scales the set by `--base`, pulls the transition and
   firing frames with `--depth2`/`--depth1`, and writes offsets so all fourteen
-  base frames share the `--left`/`--bottom` anchors. It also derives the orange
-  charged-idle set (`PISG O`, `PISG P–W`) from the idle frames. The installed
+  base frames share the `--left`/`--bottom` anchors. It also derives the
+  warm-gold charged-idle set (`PISG O`, `PISG P–W`) from the idle frames. The installed
   frames are truecolor RGBA.
   `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
   made at the original frames can also be dropped into `mod/sprites/` and given
