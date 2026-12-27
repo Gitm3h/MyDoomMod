@@ -4,6 +4,15 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Larger travel bolt frames (working, 2026-12-27)
+
+**Changed**
+
+- Enlarged the `PLSS`/`PLSH`/`PLSR` travel frames from 13×13 to 32×32 and
+  recentred them at `grAb` (16,16) so the starburst rays and ring structure
+  remain visible in flight. The three-frame order and 2-tic timing are
+  unchanged.
+
 ## Three-frame plasma travel loop (working, 2026-12-27)
 
 **Changed**

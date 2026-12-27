@@ -21,7 +21,7 @@ These owner-supplied sheets are the current standard:
   recolours of the same two burst shapes (80×80 and 80×135), used to alternate
   explosive-bolt impacts. They reuse the shapes, not a new source sheet.
 - **Travel bolts:** the in-flight loop uses PD1 frame 7 → PD2 frame 6 → PD2
-  frame 7 at 13×13, with blue `PLSS`, heavy-orange `PLSH` and parry-red `PLSR`
+  frame 7 at 32×32, with blue `PLSS`, heavy-orange `PLSH` and parry-red `PLSR`
   variants. The frames are cropped from the same plasma-death sheets.
 
 The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
@@ -31,7 +31,7 @@ seven frames × 3 tics. The heavy `PLSP`/`PLSQ` variants are full-size 80×80 an
 80×135, recoloured to the heavy bolt's orange and alternated independently;
 their actor adds a slight bloom (1.10× growing to 1.25× with an alpha fade)
 so the heavier attack reads larger as it fades. The travel bolt loop is three
-13×13 frames at 2 tics each. All of these use additive blending. Black cells/keyed backgrounds are part of the
+32×32 frames at 2 tics each. All of these use additive blending. Black cells/keyed backgrounds are part of the
 effect, not a visible box.
 
 ## What the look is

@@ -6,10 +6,11 @@ The loop is exactly the frames the owner specified, in this order:
     B  plasma-death.2.jpeg  frame 6
     C  plasma-death.2.jpeg  frame 7
 
-Frames are 13x13 with the existing bolt `grAb` (8,11).  Each source cell is
-cropped to a 224x224 square around its bright mass, given a soft radial edge
-fade, then downscaled.  The blue set is direct; the heavy (orange) and parry
-(red) sets are hue-rotated from the same three frames.
+Frames are 32x32 so the starburst rays and ring structure survive; the burst
+core is centred on the `grAb` origin (16,16).  Each source cell is cropped to a
+224x224 square around its bright mass, given a soft radial edge fade, then
+downscaled.  The blue set is direct; the heavy (orange) and parry (red) sets
+are hue-rotated from the same three frames.
 
 Usage:
     python tools/make_bolt_travel_sprites.py
@@ -38,8 +39,8 @@ LETTERS = "ABC"
 COLUMNS = 6
 ROWS = 2
 CROP_SIZE = 224
-SIZE = 13
-OFFSET = (8, 11)
+SIZE = 32
+OFFSET = (SIZE // 2, SIZE // 2)
 FADE_START = 0.88
 ALPHA_THRESHOLD = 8
 # Rotate to the same hue targets as the existing heavy/parry-cue art.

@@ -190,9 +190,10 @@ can still animate each 32-unit microstep if that reads better.
   is the parry-cue red recolour, both rotated to the same hue targets as the
   previous variants (178° and 113° respectively). All three sets use the same
   three-frame order.
-- The frames are 13×13 with the existing `grAb` (8,11). The old six-frame
-  travel sets and their unused D–F frames were removed. `PLSO` remains the
-  blocked-melee bloom.
+- The frames are 32×32 with the burst core centred at `grAb` (16,16): the
+  previous 13×13 footprint discarded too much of the starburst detail. The old
+  six-frame travel sets and their unused D–F frames were removed. `PLSO` remains
+  the blocked-melee bloom.
 - `FastPlasmaBall`, `HeavyPlasmaBall` and `RedPlasmaBall` Spawn states now play
   `ABC` loops; the heavy-impact and ordinary-impact death sets are unchanged.
 
@@ -584,7 +585,7 @@ own events.
 | `graphics/generated/` | Processed gun sources `gun-01..06.png` and `gun-idle-01..08.png` installed by the tools. |
 | `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, and the old palette `preview.png`. |
 | `tools/make_bolt_sprites.py` | Builds only `PLSO` (blocked-melee bloom) now; the travel and ordinary/heavy impact sets are built from the plasma-death sheets by the other tools. |
-| `tools/make_bolt_travel_sprites.py` | Builds `PLSS`, `PLSH` and `PLSR` A–C with the three-frame travel loop: PD1 frame 7, PD2 frame 6, PD2 frame 7 at 13×13. |
+| `tools/make_bolt_travel_sprites.py` | Builds `PLSS`, `PLSH` and `PLSR` A–C with the three-frame travel loop: PD1 frame 7, PD2 frame 6, PD2 frame 7 at 32×32. |
 | `tools/make_plasma_death_sprites.py` | Builds `PLSE` A–F (48×48) and full-size orange `PLSP` A–F (80×80) from the bottom row of `graphics/plasma-death.1.jpeg`, plus `PLSD` A–G (48×81) and full-size orange `PLSQ` A–G (80×135) from frames 6–12 of `graphics/plasma-death.2.jpeg`. |
 | `tools/make_shield_explosions.py` | Slices `graphics/shield-blast.jpeg` into `PLSB` and `graphics/shield-rush.jpeg` into the upper-hemisphere `PLSG` sets used by `ShieldBlastBloom` and `ShieldRushBloom`. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |

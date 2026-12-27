@@ -201,7 +201,7 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
 The two plasma visuals, from art by the project owner.
 
 - **Delivered:** three-frame travel sets `PLSS` A–C, `PLSR` A–C and `PLSH`
-  A–C (13×13), using PD1 frame 7, PD2 frame 6, PD2 frame 7 in that order;
+  A–C (32×32, centred), using PD1 frame 7, PD2 frame 6, PD2 frame 7 in that order;
   ordinary blue impact `PLSE` from the bottom row of
   `graphics/plasma-death.1.jpeg` (48×48, six frames) and its
   alternate `PLSD` from frames 6–12 of `graphics/plasma-death.2.jpeg` (48×81,
@@ -226,8 +226,9 @@ The two plasma visuals, from art by the project owner.
   `tools/make_shield_explosions.py` slices the current blast and rush sheets
   into their sets. Re-run the relevant tool whenever the art changes.
 - **Offsets** (hand-tuned against the pistol, recorded in the generators): bolt
-  sets `(8,11)`, `PLSO` `(19,20)`, `PLSE` `(24,24)`, `PLSD` `(24,40)`,
-  `PLSP` `(40,40)`, `PLSQ` `(40,67)`, shield sphere/hemisphere sets `(80,80)`.
+  sets `(16,16)` (burst centred), `PLSO` `(19,20)`, `PLSE` `(24,24)`,
+  `PLSD` `(24,40)`, `PLSP` `(40,40)`, `PLSQ` `(40,67)`, shield
+  sphere/hemisphere sets `(80,80)`.
 - **Why derived sets rather than translations:** the art is true-colour, so
   palette translations do nothing to it. Each colour is its own sprite set.
 - **Done when:** bolts and impacts are ours in both colours. Confirmed in game.
