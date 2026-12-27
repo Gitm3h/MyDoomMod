@@ -4,6 +4,15 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Smaller ordinary plasma impacts (working, 2026-12-27)
+
+**Changed**
+
+- Reduced both ordinary plasma impact animations by 40% (linear): `PLSE` is now
+  48×48 with `grAb` (24,24) and `PLSD` is 48×81 with `grAb` (24,40). Their
+  frame counts, timing, additive blending, and PLSE/PLSD alternation are
+  unchanged. Heavy `PLSO` and the shield effects are untouched.
+
 ## Alternating ordinary plasma impacts (working, 2026-12-27)
 
 **Changed**

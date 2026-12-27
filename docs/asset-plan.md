@@ -201,8 +201,8 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
 The two plasma visuals, from art by the project owner.
 
 - **Delivered:** six-frame bolt `PLSS`; ordinary blue impact `PLSE` from the
-  bottom row of `graphics/plasma-death.1.jpeg` (80×80, six frames) and its
-  alternate `PLSD` from frames 6–12 of `graphics/plasma-death.2.jpeg` (80×135,
+  bottom row of `graphics/plasma-death.1.jpeg` (48×48, six frames) and its
+  alternate `PLSD` from frames 6–12 of `graphics/plasma-death.2.jpeg` (48×81,
   seven frames), alternated per ordinary impact; the derived sets `PLSR` red,
   `PLSH` orange and `PLSO` orange explosion. All are PNG in `mod/sprites`.
   The shield blast/rush sets `PLSB` and `PLSG` are separate 10-frame orange
@@ -215,12 +215,12 @@ The two plasma visuals, from art by the project owner.
 - **How they are made:** `tools/make_bolt_sprites.py` reads the Aseprite exports
   and writes `PLSS`, `PLSR`, `PLSH` and `PLSO`, deriving the colour variants by
   rotating hue and writing offsets as valid `grAb` chunks. It no longer writes
-  `PLSE` or `PLSD`. `tools/make_plasma_death_sprites.py` makes `PLSE` (80×80)
-  and `PLSD` (80×135) from the two plasma-death sheets;
+  `PLSE` or `PLSD`. `tools/make_plasma_death_sprites.py` makes `PLSE` (48×48)
+  and `PLSD` (48×81) from the two plasma-death sheets;
   `tools/make_shield_explosions.py` slices the current blast and rush sheets
   into their sets. Re-run the relevant tool whenever the art changes.
 - **Offsets** (hand-tuned against the pistol, recorded in the generators): bolt
-  sets `(8,11)`, `PLSO` `(19,20)`, `PLSE` `(40,40)`, `PLSD` `(40,67)`, shield
+  sets `(8,11)`, `PLSO` `(19,20)`, `PLSE` `(24,24)`, `PLSD` `(24,40)`, shield
   sphere/hemisphere sets `(80,80)`.
 - **Why derived sets rather than translations:** the art is true-colour, so
   palette translations do nothing to it. Each colour is its own sprite set.

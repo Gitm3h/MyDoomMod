@@ -19,8 +19,8 @@ These owner-supplied sheets are the current standard:
   plasma impact, installed as `PLSD` (A–G). Frames 1–5 are not used.
 
 The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
-2 tics. `PLSE` is the bottom row of the first 6×2 plasma-death sheet, 80×80 at
-six frames × 3 tics. `PLSD` is frames 6–12 of the second 6×2 sheet, 80×135 at
+2 tics. `PLSE` is the bottom row of the first 6×2 plasma-death sheet, 48×48 at
+six frames × 3 tics. `PLSD` is frames 6–12 of the second 6×2 sheet, 48×81 at
 seven frames × 3 tics. All of these use additive blending. Black cells/keyed
 backgrounds are part of the effect, not a visible box.
 

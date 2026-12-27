@@ -184,12 +184,12 @@ can still animate each 32-unit microstep if that reads better.
 ### Explosion visuals
 - Ordinary plasma impacts and parryable-bolt deaths alternate between two sets:
   - **First death → `PLSE` A–F:** six frames from the **bottom row** of
-    `graphics/plasma-death.1.jpeg` (frames 7–12), 80×80 with `grAb` (40,40),
+    `graphics/plasma-death.1.jpeg` (frames 7–12), 48×48 with `grAb` (24,24),
     3 tics each (18 tics). The top row is ignored for its wrong side-on
     perspective.
   - **Second death → `PLSD` A–G:** seven frames 6–12 of
     `graphics/plasma-death.2.jpeg` (its top-right starburst followed by the
-    bottom row), 80×135 with `grAb` (40,67), 3 tics each (21 tics).
+    bottom row), 48×81 with `grAb` (24,40), 3 tics each (21 tics).
   `PlasmaPlayer.NextPlasmaImpactAlternate()` advances `plasmaImpactCount` on
   each ordinary `FastPlasmaBall` death; the counter starts at 0, so the first
   impact takes `PLSE` and the second `PLSD`. The count is on the player and is
@@ -557,7 +557,7 @@ own events.
 | `graphics/generated/` | Processed gun sources `gun-01..06.png` and `gun-idle-01..08.png` installed by the tools. |
 | `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, and the old palette `preview.png`. |
 | `tools/make_bolt_sprites.py` | Builds `PLSS`, `PLSR`, `PLSH` and `PLSO`; `PLSE` and `PLSD` are intentionally omitted so this script cannot overwrite the plasma-death impact art. |
-| `tools/make_plasma_death_sprites.py` | Builds `PLSE` A–F from the bottom row of `graphics/plasma-death.1.jpeg` (80×80) and `PLSD` A–G from frames 6–12 of `graphics/plasma-death.2.jpeg` (80×135). |
+| `tools/make_plasma_death_sprites.py` | Builds `PLSE` A–F from the bottom row of `graphics/plasma-death.1.jpeg` (48×48) and `PLSD` A–G from frames 6–12 of `graphics/plasma-death.2.jpeg` (48×81). |
 | `tools/make_shield_explosions.py` | Slices `graphics/shield-blast.jpeg` into `PLSB` and `graphics/shield-rush.jpeg` into the upper-hemisphere `PLSG` sets used by `ShieldBlastBloom` and `ShieldRushBloom`. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |

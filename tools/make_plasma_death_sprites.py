@@ -2,13 +2,13 @@
 
 `graphics/plasma-death.1.jpeg` is a 6x2 sheet.  The top row is the rejected
 side-on projectile/plume perspective; the bottom row is the radial impact
-burst used for PLSE A-F.  Frames are 80x80 with the sprite centre at (40,40),
+burst used for PLSE A-F.  Frames are 48x48 with the sprite centre at (24,24),
 scaled from the bottom-row cells' 224x224 effect area; the outer 7% of the
 radius is faded.
 
 `graphics/plasma-death.2.jpeg` is also 6x2.  Frames 6-12 (its top-right cell
 followed by the full bottom row) are the alternate PLSD A-G set.  They are the
-full 224x378 cells scaled uniformly to 80x135 (centre 40,67), preserving the
+full 224x378 cells scaled uniformly to 48x81 (centre 24,40), preserving the
 source's taller burst.  A stronger elliptical edge fade hides the cell-edge
 glow that would otherwise read as a box under additive blending.
 
@@ -35,10 +35,10 @@ ALT_LETTERS = "ABCDEFG"
 ALT_FIRST_FRAME = 6  # 1-based sheet frame number (frames 6 through 12)
 COLUMNS = 6
 ROWS = 2
-SIZE = 80
+SIZE = 48
 OFFSET = (SIZE // 2, SIZE // 2)
-ALT_SIZE = (80, 135)
-ALT_OFFSET = (40, 67)
+ALT_SIZE = (48, 81)
+ALT_OFFSET = (24, 40)
 ALPHA_THRESHOLD = 8
 FADE_START = 0.93
 ALT_FADE_START = 0.80
