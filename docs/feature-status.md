@@ -257,11 +257,15 @@ can still animate each 32-unit microstep if that reads better.
   24-unit height offset is required because these actors are `+NOINTERACTION`,
   which tells UZDoom to skip its usual lift-light-off-the-floor correction.
   The light turns off with the final frame.
-- The rush itself spawns `RushGlow`, an invisible follower at the player's center
-  (+32 height), lit by the warm-gold `PLP_RUSH_AURA` GLDEFS light (radius 96,
-  attenuated). It follows the player for the lunge. `RushExplode` destroys it
-  after spawning the `ShieldRushBloom`, so the carried glow stops as the
-  larger 144-radius blast light takes over.
+- Pressing the shield-rush key with a full battery (four charges) arms
+  `RushGlow` immediately, before the lunge has necessarily started. It is an
+  invisible follower at the player's center (+32 height), lit by the warm-gold
+  `PLP_RUSH_AURA` GLDEFS light (radius 96, attenuated). The aura lives for the
+  40-tic rush request window; pressing the key again refreshes it and restarts
+  the glow if it had timed out. `RushBegin` extends it through the lunge, and
+  `RushExplode` destroys it after spawning the `ShieldRushBloom`, so the carried
+  glow stops as the larger 144-radius blast light takes over. A press without a
+  full battery does not arm the aura.
 
 ### Weapon sprite set (asset-plan chunk 2) — owner's refined gun set + eight-frame idle loop (2026-12-26)
 The pistol has fourteen blue installed frames: idle, transition, aim/firing

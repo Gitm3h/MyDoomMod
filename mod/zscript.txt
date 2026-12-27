@@ -416,6 +416,8 @@ class RushGlow : Actor
 		Super.Tick();
 		if (glowOwner == null || glowOwner.health <= 0 || level.time > expires)
 		{
+			PlasmaPlayer pp = PlasmaPlayer(glowOwner);
+			if (pp != null && pp.rushGlow == self) { pp.rushGlow = null; }
 			Destroy();
 			return;
 		}
@@ -770,6 +772,29 @@ class PlasmaPistol : Pistol replaces Pistol
 		return CVar.GetCVar("plp_debug", player).GetInt() != 0;
 	}
 
+	// Arm, refresh or extend the carried rush aura. Used both when the rush key
+	// is pressed and when the lunge actually starts, so a press that has to wait
+	// for the shield is already glowing and RushBegin does not create a second
+	// light.
+	action void EnsureRushGlow(PlasmaPlayer pp, Actor me, int duration)
+	{
+		if (pp.rushGlow == null)
+		{
+			RushGlow glow = RushGlow(Spawn("RushGlow", me.pos + (0, 0, 32), ALLOW_REPLACE));
+			if (glow != null)
+			{
+				glow.glowOwner = me;
+				pp.rushGlow = glow;
+			}
+		}
+		RushGlow aura = RushGlow(pp.rushGlow);
+		if (aura != null)
+		{
+			aura.glowOwner = me;
+			aura.expires = level.time + duration;
+		}
+	}
+
 	action void RushBegin(PlasmaPlayer pp, Actor me)
 	{
 		pp.rushActive = true;
@@ -780,14 +805,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		pp.rushDoneTic = level.time;	// first 32-unit step is on the next tic
 		pp.rushUntil = level.time + 20;		// hard cap on the lunge
 		pp.rushHit = null;
-		if (pp.rushGlow != null) { pp.rushGlow.Destroy(); pp.rushGlow = null; }
-		RushGlow glow = RushGlow(Spawn("RushGlow", me.pos + (0, 0, 32), ALLOW_REPLACE));
-		if (glow != null)
-		{
-			glow.glowOwner = me;
-			glow.expires = level.time + 40;
-			pp.rushGlow = glow;
-		}
+		EnsureRushGlow(pp, me, 40);
 		ScriptUtil.TakeInventory(player.mo, 'PlasmaPistolCharge', 4);
 		if (Dbg()) { Console.Printf("RUSH start t=%d", level.time); }
 	}
@@ -1099,6 +1117,14 @@ class PlasmaPistol : Pistol replaces Pistol
 				// presses and almost never land on the same frame, so requiring
 				// them to coincide is what made this "tap both and hope".
 				pp.rushRequestUntil = level.time + 40;
+
+				// The carried glow starts on the key press itself. If the rush has
+				// not actually launched, the press is still buffered for 40 tics;
+				// pressing again restarts both the buffer and the aura.
+				if (CountInv("PlasmaPistolCharge") >= 4)
+				{
+					EnsureRushGlow(pp, me, 40);
+				}
 			}
 			pp.rushHeldPrev = now;
 

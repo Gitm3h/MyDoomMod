@@ -4,6 +4,17 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Rush aura arms on the key press (working, 2026-12-27)
+
+**Changed**
+
+- A full-charge shield-rush key press now arms the player `RushGlow` aura
+  immediately, before `RushBegin`. The 40-tic request buffer keeps it alive;
+  pressing the key again refreshes the buffer and restarts the aura if it had
+  expired. A press without a full battery does not arm it.
+- `RushBegin` extends the aura through the lunge, and `RushExplode` hands off to
+  the radius-144 shield-rush bloom light as before.
+
 ## Shield rush player aura (working, 2026-12-27)
 
 **Changed**

@@ -13,9 +13,10 @@ These owner-supplied sheets are the current standard:
 - `graphics/shield-rush.jpeg` — grounded shield rush; the upper half is
   installed as `PLSG` (A–J). Both shield bloom actors carry a warm orange-gold
   GLDEFS point light (radius 144, height offset 24) for the duration of the
-  burst. During the lunge, an invisible `RushGlow` follower carries a smaller
-  radius-96 gold light around the player; it is destroyed when the explosion
-  bloom takes over.
+  burst. Pressing the shield-rush key with a full battery arms an invisible
+  `RushGlow` follower carrying a smaller radius-96 gold light around the player.
+  It persists through the rush buffer/lunge and is destroyed when the explosion
+  bloom takes over; pressing the key again refreshes it.
 - `graphics/plasma-death.1.jpeg` **bottom row only** — ordinary blue plasma
   impact, installed as `PLSE` (A–F). The top row is rejected because its
   side-on projectile perspective is wrong for an impact.
