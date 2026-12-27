@@ -4,6 +4,20 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Cel-shaded red-plasma shield explosions (working, 2026-12-27)
+
+**Changed**
+
+- Rebuilt both shield effects in a cel-shaded red-plasma style: hard color
+  bands, dark outlines, an irregular energy silhouette, hard-edged plasma
+  filaments and angular shards. Both remain 10 frames x 2 tics and retain the
+  expand-then-implode/fade motion; the rush is the same frames clipped to the
+  upper hemisphere.
+- Switched `ShieldBlastBloom` and `ShieldRushBloom` from additive blending to
+  normal blending so the outlines and flat color bands stay visible.
+- The owner-supplied `graphics/shield-blast.jpeg` sheet pass is superseded and
+  kept only as reference.
+
 ## Chaotic shield blast from owner sprite sheet (working, 2026-12-27)
 
 **Changed**

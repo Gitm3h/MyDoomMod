@@ -277,8 +277,9 @@ class PlasmaBloom : Actor
 }
 
 // ---------------------------------------------------------------------------
-// Shield blast visual: a full orange sphere that expands, then contracts and
-// fades in on itself. The sprite frames carry the size and opacity timing.
+// Shield blast visual: a cel-shaded red-plasma sphere that expands, then
+// contracts and fades in on itself. Normal blending keeps the dark outline and
+// flat color bands; the sprite frames carry the size and opacity timing.
 // ---------------------------------------------------------------------------
 class ShieldBlastBloom : Actor
 {
@@ -286,7 +287,6 @@ class ShieldBlastBloom : Actor
 	{
 		+NOINTERACTION
 		+NOGRAVITY
-		RenderStyle "Add";
 	}
 	States
 	{
@@ -306,8 +306,9 @@ class ShieldBlastBloom : Actor
 }
 
 // ---------------------------------------------------------------------------
-// Shield rush visual: the same orange energy and radius curve, but only the
-// upper half of the sphere so the flat base sits at the ground detonation.
+// Shield rush visual: the same cel-shaded red plasma and radius curve, but only
+// the upper half of the sphere so the flat base sits at the ground detonation.
+// Normal blending keeps the outline and flat color bands.
 // ---------------------------------------------------------------------------
 class ShieldRushBloom : Actor
 {
@@ -315,7 +316,6 @@ class ShieldRushBloom : Actor
 	{
 		+NOINTERACTION
 		+NOGRAVITY
-		RenderStyle "Add";
 	}
 	States
 	{
