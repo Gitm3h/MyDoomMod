@@ -184,8 +184,10 @@ can still animate each 32-unit microstep if that reads better.
 ### Bolt travel visuals
 - The in-flight bolt now comes from the owner-supplied `graphics/plasma-bolts.png`
   3×3 sheet. Rows are blue `PLSS`, heavy-orange `PLSH` and parry-red `PLSR`;
-  columns A–C are the looped animation, 2 tics per frame. The sheet's alpha is
-  used as authored and each cell is resized to 32×32 with the burst centred at
+  columns A–C are the looped animation, 2 tics per frame. Each color row is
+  split into dark and bright pixels by an Otsu luminance threshold (blue 139,
+  orange 151, red 132); dark pixels get 40% alpha while bright pixels keep the
+  source alpha. Each cell is resized to 32×32 with the burst centred at
   `grAb` (16,16).
 - The sheet's red row is a true red, and its orange row is the heavy-bolt orange;
   no hue rotation is applied. All three sets use the same A-B-C order.

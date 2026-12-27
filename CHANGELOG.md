@@ -4,6 +4,15 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Translucent dark travel-bolt colors (working, 2026-12-27)
+
+**Changed**
+
+- Each travel-bolt color row is split into dark and bright pixels with an Otsu
+  luminance threshold (blue 139, orange 151, red 132). Dark pixels get 40%
+  alpha; bright pixels keep the sheet alpha. Frame order, 32×32 size, offsets
+  and normal in-flight blending are unchanged.
+
 ## Travel bolts from plasma-bolts.png (working, 2026-12-27)
 
 **Changed**

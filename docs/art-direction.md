@@ -22,9 +22,10 @@ These owner-supplied sheets are the current standard:
   explosive-bolt impacts. They reuse the shapes, not a new source sheet.
 - **Travel bolts:** `graphics/plasma-bolts.png` is a 3×3 sheet; rows are blue
   `PLSS`, heavy-orange `PLSH` and parry-red `PLSR`, and columns A–C are the
-  in-flight loop at 32×32. The sheet's own alpha is used. Flight is
-  normal-blended and fully opaque; the death states switch back to additive for
-  the impact glow.
+  in-flight loop at 32×32. Each color row is split into dark and bright pixels
+  by luminance (Otsu); dark pixels are 40% alpha and bright pixels keep the
+  sheet alpha, so the dark mass stays translucent. Flight is normal-blended;
+  the death states switch back to additive for the impact glow.
 
 The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
 2 tics. `PLSE` is the bottom row of the first 6×2 plasma-death sheet, 48×48 at
