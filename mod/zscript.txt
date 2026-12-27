@@ -273,6 +273,10 @@ class HeavyPlasmaBall : FastPlasmaBall
 		// the ordinary impact pair, alternating PLSP -> PLSQ on each heavy bolt
 		// death. This is a separate count from the ordinary bolts, so neither
 		// sequence advances the other. Additive blending is switched on only here.
+		//
+		// On top of the frame art, the heavy impact blooms a little: it starts at
+		// 1.10x, grows to 1.25x and walks its alpha down, so the blast keeps
+		// expanding and fades out instead of ending abruptly.
 		TNT1 A 0
 		{
 			if (players[0].mo != null)
@@ -283,22 +287,22 @@ class HeavyPlasmaBall : FastPlasmaBall
 		}
 		TNT1 A 0 A_JumpIf(plasmaAltDeath, "HeavyDeathAlt");
 		PLSP A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); A_Explode(64, 112); }
-		PLSP A 3 Bright;
-		PLSP B 3 Bright;
-		PLSP C 3 Bright;
-		PLSP D 3 Bright;
-		PLSP E 3 Bright;
-		PLSP F 3 Bright;
+		PLSP A 3 Bright { A_SetScale(1.10); }
+		PLSP B 3 Bright { A_SetScale(1.13); }
+		PLSP C 3 Bright { A_SetScale(1.16); }
+		PLSP D 3 Bright { A_SetScale(1.19); alpha = 0.90; }
+		PLSP E 3 Bright { A_SetScale(1.22); alpha = 0.70; }
+		PLSP F 3 Bright { A_SetScale(1.25); alpha = 0.45; }
 		Stop;
 	HeavyDeathAlt:
 		PLSQ A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); A_Explode(64, 112); }
-		PLSQ A 3 Bright;
-		PLSQ B 3 Bright;
-		PLSQ C 3 Bright;
-		PLSQ D 3 Bright;
-		PLSQ E 3 Bright;
-		PLSQ F 3 Bright;
-		PLSQ G 3 Bright;
+		PLSQ A 3 Bright { A_SetScale(1.10); }
+		PLSQ B 3 Bright { A_SetScale(1.125); }
+		PLSQ C 3 Bright { A_SetScale(1.15); }
+		PLSQ D 3 Bright { A_SetScale(1.175); alpha = 0.95; }
+		PLSQ E 3 Bright { A_SetScale(1.20); alpha = 0.85; }
+		PLSQ F 3 Bright { A_SetScale(1.225); alpha = 0.65; }
+		PLSQ G 3 Bright { A_SetScale(1.25); alpha = 0.40; }
 		Stop;
 	}
 }

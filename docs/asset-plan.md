@@ -205,7 +205,8 @@ The two plasma visuals, from art by the project owner.
   alternate `PLSD` from frames 6–12 of `graphics/plasma-death.2.jpeg` (48×81,
   seven frames), alternated per ordinary impact; full-size orange recolours
   `PLSP` (80×80, six frames) and `PLSQ` (80×135, seven frames) for the
-  alternating explosive-bolt impact; and the derived sets `PLSR` red, `PLSH`
+  alternating explosive-bolt impact, with a slight actor bloom from 1.10× to
+  1.25× and alpha fade; and the derived sets `PLSR` red, `PLSH`
   orange and `PLSO` orange explosion. All are PNG in `mod/sprites`.
   The shield blast/rush sets `PLSB` and `PLSG` are separate 10-frame orange
   sets sliced by `tools/make_shield_explosions.py` from two owner sheets

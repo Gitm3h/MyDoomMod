@@ -25,7 +25,9 @@ The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames 
 2 tics. `PLSE` is the bottom row of the first 6×2 plasma-death sheet, 48×48 at
 six frames × 3 tics. `PLSD` is frames 6–12 of the second 6×2 sheet, 48×81 at
 seven frames × 3 tics. The heavy `PLSP`/`PLSQ` variants are full-size 80×80 and
-80×135, recoloured to the heavy bolt's orange and alternated independently. All
+80×135, recoloured to the heavy bolt's orange and alternated independently;
+their actor adds a slight bloom (1.10× growing to 1.25× with an alpha fade)
+so the heavier attack reads larger as it fades. All
 of these use additive blending. Black cells/keyed backgrounds are part of the
 effect, not a visible box.
 

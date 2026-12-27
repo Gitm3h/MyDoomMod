@@ -4,6 +4,16 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Heavy impact bloom (working, 2026-12-27)
+
+**Changed**
+
+- The full-size orange explosive impacts now scale up and fade over their
+  frames: both `PLSP` and `PLSQ` start at 1.10×, grow to 1.25× and lower alpha
+  toward the end. `A_Explode(64, 112)`, the independent heavy-impact
+  alternation and the full-size sprites are unchanged; ordinary impacts and
+  the shield effects are untouched.
+
 ## Full-size orange explosive impacts (working, 2026-12-27)
 
 **Changed**

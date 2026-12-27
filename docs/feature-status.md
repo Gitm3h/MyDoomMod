@@ -202,6 +202,10 @@ can still animate each 32-unit microstep if that reads better.
   (40,40)), second → `PLSQ` A–G (seven frames, 80×135, `grAb` (40,67)), 3 tics
   per frame. A separate `heavyImpactCount` on `PlasmaPlayer` starts at 0, so
   heavy impacts alternate `PLSP → PLSQ` independently of ordinary impacts.
+  On top of the frame art, both branches add a slight bloom: they start at
+  scale 1.10, grow to 1.25, and walk alpha down (to 0.45 on the last `PLSP`
+  frame and 0.40 on the last `PLSQ` frame), so the heavy blast keeps expanding
+  and fades out. Ordinary impacts stay at scale 1.0.
   `A_Explode(64, 112)` still runs on the first frame of either branch. The
   orange tint is the same hue target as the heavy bolt; the old scaled `PLSO`
   sequence is no longer used by heavy bolts. `PLSO` remains for the
