@@ -4,6 +4,20 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Full-size orange explosive impacts (working, 2026-12-27)
+
+**Changed**
+
+- Explosive bolt impacts now use full-size recolours of the two plasma-death
+  animations: `PLSP` A–F at 80×80 and `PLSQ` A–G at 80×135, alternated
+  independently of ordinary impacts via a new `heavyImpactCount` on
+  `PlasmaPlayer`. The orange is rotated to the heavy bolt's hue target.
+- `HeavyPlasmaBall`'s Death state no longer applies the old PLSO scale/alpha
+  sequence; it preserves `A_Explode(64, 112)` on the first frame of either
+  branch and switches to additive blending.
+- `PLSO` remains the blocked-melee `PlasmaBloom` effect. The shield effects are
+  untouched.
+
 ## Smaller ordinary plasma impacts (working, 2026-12-27)
 
 **Changed**

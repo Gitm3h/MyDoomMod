@@ -17,12 +17,17 @@ These owner-supplied sheets are the current standard:
   side-on projectile perspective is wrong for an impact.
 - `graphics/plasma-death.2.jpeg` **frames 6–12** — alternate ordinary blue
   plasma impact, installed as `PLSD` (A–G). Frames 1–5 are not used.
+- **Explosive variants:** `PLSP` A–F and `PLSQ` A–G are full-size orange
+  recolours of the same two burst shapes (80×80 and 80×135), used to alternate
+  explosive-bolt impacts. They reuse the shapes, not a new source sheet.
 
 The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
 2 tics. `PLSE` is the bottom row of the first 6×2 plasma-death sheet, 48×48 at
 six frames × 3 tics. `PLSD` is frames 6–12 of the second 6×2 sheet, 48×81 at
-seven frames × 3 tics. All of these use additive blending. Black cells/keyed
-backgrounds are part of the effect, not a visible box.
+seven frames × 3 tics. The heavy `PLSP`/`PLSQ` variants are full-size 80×80 and
+80×135, recoloured to the heavy bolt's orange and alternated independently. All
+of these use additive blending. Black cells/keyed backgrounds are part of the
+effect, not a visible box.
 
 ## What the look is
 
@@ -65,9 +70,10 @@ Unless the owner explicitly asks for one of these, do not mix them in:
 ## How to check new work
 
 1. Put full frames next to the matching reference: `shield-blast.jpeg` /
-   `shield-rush.jpeg` for orange heavy/shield effects, the bottom row of
-   `plasma-death.1.jpeg` for blue ordinary-plasma effects, and frames 6–12 of
-   `plasma-death.2.jpeg` for the alternate blue impact.
+   `shield-rush.jpeg` for shield effects, the bottom row of
+   `plasma-death.1.jpeg` for the first blue impact, frames 6–12 of
+   `plasma-death.2.jpeg` for the alternate blue impact, and the full-size
+   orange `PLSP`/`PLSQ` recolours for explosive impacts.
 2. Check that the **palette family, glow quality, silhouette vocabulary, and
    explosion-to-implosion motion** still belong to the same family.
 3. Keep the rush's grounded upper-half shape.

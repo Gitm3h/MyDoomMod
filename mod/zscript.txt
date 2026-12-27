@@ -163,7 +163,8 @@ class ShieldBrokenToken : Inventory
 // ---------------------------------------------------------------------------
 class FastPlasmaBall : PlasmaBall
 {
-	// Chosen when this bolt dies: false = PLSE, true = the PLSD alternate.
+	// Chosen when this bolt dies: false = the first impact animation, true =
+	// the alternate. Ordinary bolts use PLSE/PLSD; heavy bolts use PLSP/PLSQ.
 	bool plasmaAltDeath;
 
 	Default
@@ -181,8 +182,8 @@ class FastPlasmaBall : PlasmaBall
 		// Alternate the six-frame PLSE impact and the seven-frame PLSD
 		// alternate on each ordinary plasma-bolt death, starting with PLSE.
 		// The count lives on the player so it survives projectiles going away
-		// and is saved with the player. HeavyPlasmaBall overrides Death, so its
-		// orange PLSO impact does not advance this sequence.
+		// and is saved with the player. HeavyPlasmaBall overrides Death with its
+		// own PLSP/PLSQ pair and does not advance this sequence.
 		TNT1 A 0
 		{
 			if (players[0].mo != null)
@@ -268,18 +269,36 @@ class HeavyPlasmaBall : FastPlasmaBall
 		Loop;
 	Death:
 		// The blast itself lands on the first frame; the frames after it are the
-		// visual: the sprite expands while its alpha walks down to nothing, so it
-		// blooms out instead of just vanishing. Scaling and alpha both apply to
-		// whatever it hit - wall, monster or player - because this is the
-		// projectile's own death sequence. The additive style is switched on only
-		// here so the bolt in flight still looks like a normal plasma ball.
-		PLSO A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); A_Explode(64, 112); }
-		PLSO A 4 Bright { A_SetScale(0.7);  alpha = 0.85; }
-		PLSO B 4 Bright { A_SetScale(1.2);  alpha = 0.65; }
-		PLSO C 4 Bright { A_SetScale(1.9);  alpha = 0.40; }
-		PLSO D 4 Bright { A_SetScale(2.7);  alpha = 0.18; }
-		PLSO E 4 Bright { A_SetScale(3.4);  alpha = 0.05; }
-		PLSO F 4 Bright { A_SetScale(4.0);  alpha = 0.02; }
+		// visual. An explosive impact mixes the two full-size orange recolours of
+		// the ordinary impact pair, alternating PLSP -> PLSQ on each heavy bolt
+		// death. This is a separate count from the ordinary bolts, so neither
+		// sequence advances the other. Additive blending is switched on only here.
+		TNT1 A 0
+		{
+			if (players[0].mo != null)
+			{
+				PlasmaPlayer p = PlasmaPlayer(players[0].mo);
+				if (p != null) { plasmaAltDeath = p.NextHeavyImpactAlternate(); }
+			}
+		}
+		TNT1 A 0 A_JumpIf(plasmaAltDeath, "HeavyDeathAlt");
+		PLSP A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); A_Explode(64, 112); }
+		PLSP A 3 Bright;
+		PLSP B 3 Bright;
+		PLSP C 3 Bright;
+		PLSP D 3 Bright;
+		PLSP E 3 Bright;
+		PLSP F 3 Bright;
+		Stop;
+	HeavyDeathAlt:
+		PLSQ A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); A_Explode(64, 112); }
+		PLSQ A 3 Bright;
+		PLSQ B 3 Bright;
+		PLSQ C 3 Bright;
+		PLSQ D 3 Bright;
+		PLSQ E 3 Bright;
+		PLSQ F 3 Bright;
+		PLSQ G 3 Bright;
 		Stop;
 	}
 }
@@ -1630,6 +1649,9 @@ class PlasmaPlayer : DoomPlayer
 	// not advance it.
 	int plasmaImpactCount;
 
+	// Separate count for heavy (explosive) bolt deaths: even -> PLSP, odd -> PLSQ.
+	int heavyImpactCount;
+
 	// An explosive bolt the shield stopped, or the shield's own blast/rush, has
 	// destroyed it. The shield cannot be raised, blocks no damage, and stops the
 	// walking-speed penalty; it rebuilds once the timer runs out.
@@ -1654,6 +1676,14 @@ class PlasmaPlayer : DoomPlayer
 	{
 		bool alternate = (plasmaImpactCount % 2) == 1;
 		plasmaImpactCount++;
+		return alternate;
+	}
+
+	// Same alternation for heavy/explosive impacts: first PLSP, then PLSQ.
+	bool NextHeavyImpactAlternate()
+	{
+		bool alternate = (heavyImpactCount % 2) == 1;
+		heavyImpactCount++;
 		return alternate;
 	}
 

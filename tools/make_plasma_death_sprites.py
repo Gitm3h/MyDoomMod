@@ -1,4 +1,4 @@
-"""Build the ordinary plasma impact sets (PLSE and the PLSD alternate).
+"""Build the plasma impact sets (ordinary and explosive variants).
 
 `graphics/plasma-death.1.jpeg` is a 6x2 sheet.  The top row is the rejected
 side-on projectile/plume perspective; the bottom row is the radial impact
@@ -12,13 +12,19 @@ full 224x378 cells scaled uniformly to 48x81 (centre 24,40), preserving the
 source's taller burst.  A stronger elliptical edge fade hides the cell-edge
 glow that would otherwise read as a box under additive blending.
 
-FastPlasmaBall's Death state picks between the two sets on each ordinary
-plasma-bolt death and switches to additive blending so the black background
-drops out and the sheet glow survives.
+The explosive-impact sets PLSP/PLSQ use the same two source bursts at full size
+(80x80 and 80x135), rotated 178 degrees to match the heavy bolt's orange target
+hue.  They are the warm counterparts of PLSE/PLSD for HeavyPlasmaBall.
+
+FastPlasmaBall's Death state picks PLSE/PLSD on each ordinary bolt death and
+HeavyPlasmaBall's Death state picks PLSP/PLSQ on each explosive bolt death;
+both switch to additive blending so the black background drops out and the
+sheet glow survives.
 
 Usage:
     python tools/make_plasma_death_sprites.py
 """
+import colorsys
 import os
 import struct
 import zlib
@@ -39,6 +45,13 @@ SIZE = 48
 OFFSET = (SIZE // 2, SIZE // 2)
 ALT_SIZE = (48, 81)
 ALT_OFFSET = (24, 40)
+HEAVY_SIZE = (80, 80)
+HEAVY_OFFSET = (40, 40)
+HEAVY_ALT_SIZE = (80, 135)
+HEAVY_ALT_OFFSET = (40, 67)
+# The blue impact art needs 178 degrees to land on the same orange target hue as
+# the heavy bolt (the bolt art starts from a bluer base and rotates by 160).
+ORANGE = 178
 ALPHA_THRESHOLD = 8
 FADE_START = 0.93
 ALT_FADE_START = 0.80
@@ -94,6 +107,39 @@ def elliptical_fade(width, height, start):
     return fade * fade * (3.0 - 2.0 * fade)
 
 
+def shift_hue(im, degrees):
+    """Rotate hue by `degrees`, preserving alpha (same rule as the heavy bolt)."""
+    src = im.convert("RGBA")
+    out = Image.new("RGBA", src.size)
+    px, dst = src.load(), out.load()
+    for y in range(src.size[1]):
+        for x in range(src.size[0]):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                dst[x, y] = (0, 0, 0, 0)
+                continue
+            h, s, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+            r2, g2, b2 = colorsys.hsv_to_rgb(
+                (h + degrees / 360.0) % 1.0, s, v)
+            dst[x, y] = (int(r2 * 255), int(g2 * 255), int(b2 * 255), a)
+    return out
+
+
+def export_frame(arr, size, offset, prefix, letter, hue_shift=0):
+    small = Image.fromarray(arr).resize(size, Image.LANCZOS)
+    rgb = np.asarray(small).copy()
+    alpha = (rgb.max(axis=2) > ALPHA_THRESHOLD).astype(np.uint8) * 255
+    rgb[alpha == 0] = 0
+    frame = Image.fromarray(np.dstack((rgb, alpha)), "RGBA")
+    if hue_shift:
+        frame = shift_hue(frame, hue_shift)
+    path = os.path.join(SPRITES, "%s%s0.png" % (prefix, letter))
+    save(frame, path, offset)
+    got_size, got_offset = verify(path)
+    print("%s%s  0  %dx%d  offset=%s" % (
+        prefix, letter, got_size[0], got_size[1], got_offset))
+
+
 def main():
     sheet = Image.open(SHEET).convert("RGB")
     cell_w = sheet.width // COLUMNS
@@ -120,16 +166,8 @@ def main():
         arr = np.asarray(burst).astype(np.float32)
         arr *= fade[:, :, None]
         arr = np.clip(arr, 0, 255).astype(np.uint8)
-        small = Image.fromarray(arr).resize((SIZE, SIZE), Image.LANCZOS)
-        rgb = np.asarray(small).copy()
-        alpha = (rgb.max(axis=2) > ALPHA_THRESHOLD).astype(np.uint8) * 255
-        rgb[alpha == 0] = 0
-        frame = Image.fromarray(np.dstack((rgb, alpha)), "RGBA")
-        path = os.path.join(SPRITES, "PLSE%s0.png" % letter)
-        save(frame, path, OFFSET)
-        size, offset = verify(path)
-        print("PLSE%s  0  %dx%d  offset=%s" % (
-            letter, size[0], size[1], offset))
+        export_frame(arr, (SIZE, SIZE), OFFSET, "PLSE", letter)
+        export_frame(arr, HEAVY_SIZE, HEAVY_OFFSET, "PLSP", letter, ORANGE)
 
     alt_sheet = Image.open(ALTERNATE_SHEET).convert("RGB")
     alt_cell_w = alt_sheet.width // COLUMNS
@@ -149,16 +187,9 @@ def main():
         arr = np.asarray(cell).astype(np.float32)
         arr *= alt_fade[:, :, None]
         arr = np.clip(arr, 0, 255).astype(np.uint8)
-        small = Image.fromarray(arr).resize(ALT_SIZE, Image.LANCZOS)
-        rgb = np.asarray(small).copy()
-        alpha = (rgb.max(axis=2) > ALPHA_THRESHOLD).astype(np.uint8) * 255
-        rgb[alpha == 0] = 0
-        frame = Image.fromarray(np.dstack((rgb, alpha)), "RGBA")
-        path = os.path.join(SPRITES, "PLSD%s0.png" % letter)
-        save(frame, path, ALT_OFFSET)
-        size, offset = verify(path)
-        print("PLSD%s  0  %dx%d  offset=%s" % (
-            letter, size[0], size[1], offset))
+        export_frame(arr, ALT_SIZE, ALT_OFFSET, "PLSD", letter)
+        export_frame(arr, HEAVY_ALT_SIZE, HEAVY_ALT_OFFSET, "PLSQ", letter,
+                     ORANGE)
     print("done")
 
 
