@@ -170,8 +170,10 @@ class FastPlasmaBall : PlasmaBall
 	Default
 	{
 		Speed 50;	// vanilla PlasmaBall is 25
-		// Inherit PlasmaBall's RenderStyle Add / Alpha 0.75: this is the
-		// engine's native in-flight plasma glow.
+		// Keep the authored travel-sprite colors crisp. The glow comes from the
+		// dynamic point light attached in Spawn; Death states switch to Add 1.0.
+		RenderStyle "Normal";
+		Alpha 1.0;
 		// Vanilla decals are attached by CLASS NAME in decaldef.txt
 		// ("generator PlasmaBall PlasmaScorch"), so a subclass of PlasmaBall
 		// inherits the look but not the scorch mark. The Decal property sets the

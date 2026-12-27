@@ -25,10 +25,10 @@ These owner-supplied sheets are the current standard:
   in-flight loop at 27×27. Each color row is split into dark and bright pixels
   by luminance (Otsu); dark pixels are 40% alpha and bright pixels keep the
   sheet alpha, so the dark mass stays translucent. The rows use the sheet's
-  original colors; no hue remap. Flight inherits the engine PlasmaBall additive
-  style at alpha 0.75; the death states use additive at 1.0 for impact glow.
-  Each bolt also carries a matching dynamic point light (blue, heavy-orange or
-  parry-red) with radius 84 and attenuation.
+  original colors; no hue remap. Flight is normal-blended at actor alpha 1.0;
+  the death states use additive at 1.0 for impact glow. Each bolt also carries
+  a matching dynamic point light (blue, heavy-orange or parry-red) with radius
+  84 and attenuation.
 
 The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
 2 tics. `PLSE` is the bottom row of the first 6×2 plasma-death sheet, 48×48 at
@@ -37,9 +37,9 @@ seven frames × 3 tics. The heavy `PLSP`/`PLSQ` variants are full-size 80×80 an
 80×135, recoloured to the heavy bolt's orange and alternated independently;
 their actor adds a slight bloom (1.10× growing to 1.25× with an alpha fade)
 so the heavier attack reads larger as it fades. The travel bolt loop is three
-27×27 frames at 2 tics each; flight inherits the engine's additive glow at
-alpha 0.75 and death uses additive at 1.0. All the impact and shield effects
-use additive blending.
+27×27 frames at 2 tics each; flight is normal-blended at alpha 1.0 (the
+attached dynamic light supplies its glow) and death uses additive at 1.0. All
+the impact and shield effects use additive blending.
 Black cells/keyed backgrounds are part of the effect, not a visible box.
 
 ## What the look is
@@ -75,9 +75,10 @@ Unless the owner explicitly asks for one of these, do not mix them in:
   plasma colors without approval. Blue/cyan is the ordinary-plasma family;
   orange/gold is the heavy/shield family.
 - Photoreal smoke, dust, or fire-only effects.
-- Normal-blending the impact/shield effects, or overriding the engine's additive
-  in-flight bolt glow. The additive glow and bright overlapping layers are part
-  of the effect style.
+- Normal-blending the impact/shield effects. The in-flight travel bolt is the
+  deliberate exception: normal-blended at actor alpha 1.0, with its glow coming
+  from an attached dynamic light. The additive glow and bright overlapping
+  layers are part of the effect style.
 - A new sheet or generator with a different palette, rendering model, or motion
   grammar.
 

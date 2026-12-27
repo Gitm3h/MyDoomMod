@@ -201,9 +201,9 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
 The two plasma visuals, from art by the project owner.
 
 - **Delivered:** three-frame travel sets `PLSS` A–C, `PLSR` A–C and `PLSH`
-  A–C (27×27, centred, additive at alpha 0.75 in flight, dark pixels darkened
-  to 40% alpha, colors straight from the sheet, with an attached blue/orange/red
-  dynamic point light) cut from the 3×3 owner
+  A–C (27×27, centred, normal-blended at alpha 1.0 in flight, dark pixels
+  darkened to 40% alpha, colors straight from the sheet, with an attached
+  blue/orange/red dynamic point light) cut from the 3×3 owner
   `graphics/plasma-bolts.png` sheet (rows blue/orange/red, columns A–C);
   ordinary blue impact `PLSE` from the bottom row of
   `graphics/plasma-death.1.jpeg` (48×48, six frames) and its

@@ -192,10 +192,11 @@ can still animate each 32-unit microstep if that reads better.
   centred at `grAb` (13,13).
 - The sheet's red row is a true red, and its orange row is the heavy-bolt orange;
   no hue rotation is applied. All three sets use the same A-B-C order.
-- In-flight bolts inherit the engine `PlasmaBall` render style: additive at
-  alpha 0.75 (the native UZDoom glow). Death states use additive at alpha 1.0
-  for impact glow. The old death-sheet crops, six-frame travel sets and unused
-  D–F frames were removed. `PLSO` remains the blocked-melee bloom.
+- In-flight bolts use `RenderStyle "Normal"` at alpha 1.0 so the authored
+  travel-sprite colors stay crisp. The real glow comes from the attached
+  dynamic point light. Death states use additive at alpha 1.0 for impact glow.
+  The old death-sheet crops, six-frame travel sets and unused D–F frames were
+  removed. `PLSO` remains the blocked-melee bloom.
 - `FastPlasmaBall`, `HeavyPlasmaBall` and `RedPlasmaBall` Spawn states now play
   `ABC` loops; the heavy-impact and ordinary-impact death sets are unchanged.
 - Each projectile attaches a dynamic point light at spawn with `A_AttachLight`

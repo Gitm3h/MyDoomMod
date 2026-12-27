@@ -4,6 +4,15 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Restore normal in-flight blending (working, 2026-12-27)
+
+**Changed**
+
+- `FastPlasmaBall` again renders flight with `RenderStyle "Normal"` and
+  `Alpha 1.0`, restoring the authored travel-sprite colors after the temporary
+  additive-style experiment. The attached blue/orange/red dynamic lights stay;
+  death states remain additive at alpha 1.0.
+
 ## Dynamic lights on plasma bolts (working, 2026-12-27)
 
 **Changed**
