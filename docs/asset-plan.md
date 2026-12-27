@@ -214,7 +214,9 @@ The two plasma visuals, from art by the project owner.
   1.25× and alpha fade; and the retained `PLSO` orange explosion for the
   blocked-melee bloom. All are PNG in `mod/sprites`.
   Both shield bloom actors also carry a warm orange-gold GLDEFS point light
-(radius 144, height offset 24) while their frames play. The shield blast/rush sets `PLSB` and `PLSG` are separate 10-frame orange
+(radius 144, height offset 24) while their frames play. During a shield rush,
+the invisible `RushGlow` follower carries a radius-96 gold light at the player
+until the explosion bloom replaces it. The shield blast/rush sets `PLSB` and `PLSG` are separate 10-frame orange
   sets sliced by `tools/make_shield_explosions.py` from two owner sheets
   (5×2 cells, row-major): `graphics/shield-blast.jpeg` supplies the full-sphere
   blast and `graphics/shield-rush.jpeg` supplies the rush, clipped to its upper

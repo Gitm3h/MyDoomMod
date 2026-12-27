@@ -4,6 +4,15 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Shield rush player aura (working, 2026-12-27)
+
+**Changed**
+
+- `RushBegin` now spawns an invisible `RushGlow` follower carrying a radius-96
+  warm-gold GLDEFS light at the player's center. It follows the player for the
+  lunge; `RushExplode` destroys it as the radius-144 shield-rush bloom light
+  takes over.
+
 ## GLDEFS frame lights for bolts and shields (working, 2026-12-27)
 
 **Changed**

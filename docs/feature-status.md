@@ -257,6 +257,11 @@ can still animate each 32-unit microstep if that reads better.
   24-unit height offset is required because these actors are `+NOINTERACTION`,
   which tells UZDoom to skip its usual lift-light-off-the-floor correction.
   The light turns off with the final frame.
+- The rush itself spawns `RushGlow`, an invisible follower at the player's center
+  (+32 height), lit by the warm-gold `PLP_RUSH_AURA` GLDEFS light (radius 96,
+  attenuated). It follows the player for the lunge. `RushExplode` destroys it
+  after spawning the `ShieldRushBloom`, so the carried glow stops as the
+  larger 144-radius blast light takes over.
 
 ### Weapon sprite set (asset-plan chunk 2) — owner's refined gun set + eight-frame idle loop (2026-12-26)
 The pistol has fourteen blue installed frames: idle, transition, aim/firing

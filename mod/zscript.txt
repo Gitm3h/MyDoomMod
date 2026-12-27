@@ -396,6 +396,39 @@ class ShieldRushBloom : Actor
 	}
 }
 
+// The warm-gold light that carries the player through a shield rush. The light
+// itself comes from the RushGlow class/frame binding in GLDEFS; this actor only
+// follows the player and expires if the rush never reaches its explosion.
+class RushGlow : Actor
+{
+	Actor glowOwner;
+	int expires;
+
+	Default
+	{
+		+NOINTERACTION
+		+NOGRAVITY
+		RenderStyle "None";
+	}
+
+	override void Tick()
+	{
+		Super.Tick();
+		if (glowOwner == null || glowOwner.health <= 0 || level.time > expires)
+		{
+			Destroy();
+			return;
+		}
+		SetOrigin(glowOwner.pos + (0, 0, 32), true);
+	}
+
+	States
+	{
+	Spawn:
+		PLSO A -1;
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Zombiemen carry the player's gun: bolts instead of hitscan pistol shots, and
 // the same every-fifth-shot explosive bolt.
@@ -747,6 +780,14 @@ class PlasmaPistol : Pistol replaces Pistol
 		pp.rushDoneTic = level.time;	// first 32-unit step is on the next tic
 		pp.rushUntil = level.time + 20;		// hard cap on the lunge
 		pp.rushHit = null;
+		if (pp.rushGlow != null) { pp.rushGlow.Destroy(); pp.rushGlow = null; }
+		RushGlow glow = RushGlow(Spawn("RushGlow", me.pos + (0, 0, 32), ALLOW_REPLACE));
+		if (glow != null)
+		{
+			glow.glowOwner = me;
+			glow.expires = level.time + 40;
+			pp.rushGlow = glow;
+		}
 		ScriptUtil.TakeInventory(player.mo, 'PlasmaPistolCharge', 4);
 		if (Dbg()) { Console.Printf("RUSH start t=%d", level.time); }
 	}
@@ -775,6 +816,9 @@ class PlasmaPistol : Pistol replaces Pistol
 			victim.DamageMobj(me, me, 100, 'PlasmaSplash', 0, 0);
 		}
 		ShieldBurstAt(at, me, true);
+
+		// The player's carried glow hands off to the explosion's own light.
+		if (pp.rushGlow != null) { pp.rushGlow.Destroy(); pp.rushGlow = null; }
 
 		A_StartSound("weapons/rocklx", CHAN_WEAPON);
 		A_Quake(6, 10, 0, 0);
@@ -1636,6 +1680,7 @@ class PlasmaPlayer : DoomPlayer
 	bool rushActive;
 	bool rushHeldPrev;
 	Actor rushHit;
+	Actor rushGlow;
 	Vector3 rushStart;
 	Vector3 rushLastPos;
 	int rushStartTic;

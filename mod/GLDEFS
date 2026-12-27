@@ -38,6 +38,14 @@ pointlight PLP_SHIELD_GOLD
 	offset 0 24 0
 }
 
+// Carried on the player during a shield rush; the bloom uses PLP_SHIELD_GOLD.
+pointlight PLP_RUSH_AURA
+{
+	color 1.0 0.667 0.314
+	size 96
+	attenuate 1
+}
+
 object FastPlasmaBall
 {
 	frame PLSSA { light PLP_BOLT_BLUE }
@@ -85,4 +93,9 @@ object ShieldRushBloom
 	frame PLSGH { light PLP_SHIELD_GOLD }
 	frame PLSGI { light PLP_SHIELD_GOLD }
 	frame PLSGJ { light PLP_SHIELD_GOLD }
+}
+
+object RushGlow
+{
+	frame PLSOA { light PLP_RUSH_AURA }
 }

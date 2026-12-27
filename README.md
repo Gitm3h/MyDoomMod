@@ -61,7 +61,9 @@ directly to the custom classes: ordinary bolts use the vanilla blue
 The shield blast and shield rush bloom actors use a warm orange-gold point light
 with radius 144. Their light definition has a 24-unit height offset because the
 blooms are `+NOINTERACTION`, and UZDoom skips its usual lift-off-the-floor
-correction for such actors.
+correction for such actors. While a rush is actually in progress, a smaller
+radius-96 warm-gold light follows the player; it dies when the explosion starts
+and hands off to the shield-rush bloom light.
 
 ## Why there is a player class
 
