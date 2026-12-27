@@ -4,6 +4,15 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Restore plasma-bolts.png red (working, 2026-12-27)
+
+**Changed**
+
+- Removed the red-lightning ramp from `PLSR`; the parry travel row now uses the
+  original red colors from `graphics/plasma-bolts.png`. Blue and heavy-orange
+  rows, the dark/bright alpha split, 27×27 size, offsets and frame order are
+  unchanged.
+
 ## Red lightning color ramp for parry bolts (working, 2026-12-27)
 
 **Changed**

@@ -12,10 +12,8 @@ Rows are colour variants and columns are the animation frames:
 Each color row is analysed with an Otsu luminance split: dark pixels (below
 that row's threshold) get their alpha multiplied by 0.40, while bright pixels
 keep the sheet's alpha.  This keeps the bright core and rays opaque and lets
-the dark mass show through.  After that, the red row is remapped through a warm
-red ramp sampled from the owner's red-lightning reference: deep crimson in the
-darks, saturated red through the midtones, orange in the hot rims and warm
-white in the cores.  Cells are then resized to 27x27 (about 15% smaller than the
+the dark mass show through.  The red row keeps the sheet's original red colors
+(no hue remap).  Cells are then resized to 27x27 (about 15% smaller than the
 previous 32x32 set) and centred at grAb (13,13).  The in-flight bolts are
 normal-blended at alpha 1.0 in ZScript.
 
@@ -43,23 +41,6 @@ VARIANTS = (
     ("PLSH", 1),
     ("PLSR", 2),
 )
-# Luma -> RGB ramp sampled from the red-lightning reference, excluding its
-# black backdrop.  The top end is the warm white lightning core.
-RED_RAMP = (
-    (0.00, (78, 2, 9)),
-    (0.10, (138, 7, 17)),
-    (0.20, (185, 27, 34)),
-    (0.30, (201, 59, 53)),
-    (0.40, (218, 87, 69)),
-    (0.50, (231, 116, 92)),
-    (0.60, (242, 146, 119)),
-    (0.70, (250, 176, 141)),
-    (0.80, (253, 210, 166)),
-    (0.90, (255, 230, 188)),
-    (1.00, (255, 240, 205)),
-)
-
-
 def chunk(typ, data):
     return struct.pack(">i", len(data)) + typ + data + struct.pack(
         ">I", zlib.crc32(typ + data) & 0xFFFFFFFF
@@ -137,17 +118,6 @@ def darken(cell, threshold):
     return Image.fromarray(arr, "RGBA")
 
 
-def redden(cell):
-    """Remap the red row through the reference lightning's red ramp."""
-    arr = np.asarray(cell).astype(np.float32).copy()
-    luma = luminance(arr) / 255.0
-    stops = np.array([stop for stop, _ in RED_RAMP], dtype=np.float32)
-    colors = np.array([rgb for _, rgb in RED_RAMP], dtype=np.float32)
-    for channel in range(3):
-        arr[:, :, channel] = np.interp(luma, stops, colors[:, channel])
-    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
-
-
 def main():
     sheet = Image.open(SHEET).convert("RGBA")
     x_bounds = cell_bounds(sheet.width, COLUMNS)
@@ -169,8 +139,6 @@ def main():
         print("%s dark/bright threshold: %d" % (prefix, threshold))
         for index, letter in enumerate(LETTERS):
             cell = darken(cells[prefix][index], threshold)
-            if prefix == "PLSR":
-                cell = redden(cell)
             # Resize premultiplied so transparent edges do not bleed RGB.
             frame = cell.convert("RGBa").resize(
                 (SIZE, SIZE), Image.LANCZOS
