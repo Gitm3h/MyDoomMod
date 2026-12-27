@@ -41,7 +41,7 @@ not need replacing for a licence reason, only where they are visibly Doom.
 |---|---|---|---|---|
 | 1 | Pistol sprite set `PISG` | Owner art (truecolor) | our weapon | **2** |
 | 2 | Bolt projectile `PLSS`/`PLSR`/`PLSH` | Owner art (truecolor) | `FastPlasmaBall`, `RedPlasmaBall`, `HeavyPlasmaBall` | **3** |
-| 3 | Plasma explosion `PLSE`/`PLSO`; shield explosion `PLSB`/`PLSG` | `PLSE`/`PLSO` owner art; `PLSB`/`PLSG` generated orange originals | bolt/heavy impacts, blocked-melee bloom, shield blast sphere, rush hemisphere | **3** |
+| 3 | Plasma explosion `PLSE`/`PLSO`; shield explosion `PLSB`/`PLSG` | `PLSE`/`PLSO` owner art; `PLSB` from owner's 5×2 shield-blast sheet; `PLSG` generated orange original | bolt/heavy impacts, blocked-melee bloom, shield blast sphere, rush hemisphere | **3** |
 | 4 | Zombieman `POSS` set | Doom | `PlasmaZombie`, 18 frames | **4** |
 | 5 | Ammo pickup sprite (cell) | Doom | `SmallCell` | **5** |
 | 6 | Health/armour pickups | Doom | maps | **5** |
@@ -202,15 +202,16 @@ The two plasma visuals, from art by the project owner.
 
 - **Delivered:** six-frame bolt and six-frame explosion, plus three derived sets
   (`PLSR` red, `PLSH` orange, `PLSO` orange explosion), all PNG in `mod/sprites`.
-  The shield blast/rush sphere sets `PLSB` and `PLSG` are a separate 10-frame
-  orange pair generated in `tools/make_shield_explosions.py`: `PLSB` is a full
-  sphere, `PLSG` is its upper hemisphere for the ground rush. Both expand and
-  then contract/fade; `ShieldBlastBloom` and `ShieldRushBloom` play them.
+  The shield blast/rush sets `PLSB` and `PLSG` are a separate 10-frame orange
+  pair. `PLSB` now comes from the owner-supplied `graphics/shield-blast.jpeg`
+  (5×2 cells, read row-major, downscaled to 144 px inside 160×160 sprites);
+  `PLSG` is the still-generated upper hemisphere for the ground rush.
+  `ShieldBlastBloom` and `ShieldRushBloom` play them.
 - **How they are made:** `tools/make_bolt_sprites.py` reads the Aseprite exports
   and writes all five sets, deriving the colour variants by rotating hue and
   writing offsets as valid `grAb` chunks. `tools/make_shield_explosions.py`
-  builds the shield sphere/hemisphere pair directly. Re-run the relevant tool
-  whenever the art changes.
+  slices `graphics/shield-blast.jpeg` for `PLSB` and generates the `PLSG`
+  hemisphere directly. Re-run the relevant tool whenever the art changes.
 - **Offsets** (hand-tuned against the pistol, recorded in the generators): bolt
   sets `(8,11)`, explosion sets `(19,20)`, shield sphere/hemisphere sets
   `(80,80)`.

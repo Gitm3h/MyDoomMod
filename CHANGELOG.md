@@ -4,6 +4,17 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Chaotic shield blast from owner sprite sheet (working, 2026-12-27)
+
+**Changed**
+
+- Replaced the procedural `PLSB` sphere with the owner's 5×2
+  `graphics/shield-blast.jpeg` sheet, sliced row-major into 10 frames. Each
+  320×320 cell is scaled to 144 px inside a 160×160 sprite and receives a soft
+  radial edge fade; the 10 frames still play at two tics each.
+- The shield rush remains on the generated orange hemisphere until a dedicated
+  ground sheet is supplied.
+
 ## Shield blast sphere and rush ground hemisphere (working, 2026-12-27)
 
 **Added**

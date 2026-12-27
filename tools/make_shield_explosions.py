@@ -1,16 +1,16 @@
-﻿"""Build the shield blast and shield rush explosion sprites.
+"""Build the shield blast and shield rush explosion sprites.
 
-Both effects use the same warm-orange energy palette, the same 10-frame timing
-and the same expanding-then-collapsing radius curve.  The blast set (PLSB) is a
-full sphere.  The rush set (PLSG) is the exact upper half of the same sphere,
-so it reads as a ground-detonated hemisphere with a flat base at the actor
-origin.
+`graphics/shield-blast.jpeg` is the owner-supplied 5x2 sheet for the shield
+blast.  Its cells are read left-to-right, top-to-bottom as frames A-J, scaled
+to 144 px and centred in the 160x160 sprite canvas.  A gentle radial edge fade
+keeps the largest cells from ending in a hard square.  The shield rush still
+uses the generated upper-hemisphere set until a dedicated ground sheet arrives.
 
 Frames are full 160x160 canvases with the sprite centre at (80,80); the 20-tic
 animation runs at two tics per frame.
 
-    PLSB A-J   shield blast, full sphere
-    PLSG A-J   shield rush, upper hemisphere
+    PLSB A-J   shield blast, from graphics/shield-blast.jpeg
+    PLSG A-J   shield rush, generated upper hemisphere
 
 Usage:
     python tools/make_shield_explosions.py
@@ -24,11 +24,18 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPRITES = os.path.join(ROOT, "mod", "sprites")
+BLAST_SHEET = os.path.join(ROOT, "graphics", "shield-blast.jpeg")
 LETTERS = "ABCDEFGHIJ"
 SIZE = 160
 CENTER = (SIZE - 1) / 2.0
 RADIUS_MAX = 62.0
 OFFSET = (SIZE // 2, SIZE // 2)
+BLAST_COLUMNS = 5
+BLAST_ROWS = 2
+BLAST_CONTENT = 144
+BLAST_INSET = (SIZE - BLAST_CONTENT) // 2
+BLAST_ALPHA_THRESHOLD = 8
+BLAST_FADE_START = 0.90
 # Expansion ramp, apex, then collapse and fade back into the detonation point.
 RADII = (0.22, 0.44, 0.64, 0.82, 0.96, 1.00, 0.86, 0.68, 0.47, 0.26)
 LEVELS = (0.50, 0.70, 0.86, 0.96, 1.00, 0.94, 0.82, 0.66, 0.45, 0.22)
@@ -156,15 +163,62 @@ def make_frame(index, hemisphere):
     return Image.fromarray(rgba, "RGBA")
 
 
+def build_blast_from_sheet():
+    """Slice the owner's 5x2 blast sheet into PLSB A-J."""
+    if not os.path.exists(BLAST_SHEET):
+        raise SystemExit("missing shield blast sheet: " + BLAST_SHEET)
+    sheet = Image.open(BLAST_SHEET).convert("RGB")
+    cell_w = sheet.width // BLAST_COLUMNS
+    cell_h = sheet.height // BLAST_ROWS
+    if sheet.width % BLAST_COLUMNS or sheet.height % BLAST_ROWS:
+        raise SystemExit("shield blast sheet is not an even %dx%d grid" % (
+            BLAST_COLUMNS, BLAST_ROWS))
+    yy, xx = np.mgrid[0:cell_h, 0:cell_w].astype(np.float32)
+    radius = np.sqrt((xx - (cell_w - 1) / 2.0) ** 2
+                     + (yy - (cell_h - 1) / 2.0) ** 2)
+    rho = radius / (min(cell_w, cell_h) / 2.0)
+    # Fade the last 10% of the cell's radius so the cells' glow does not end on
+    # a square edge, while leaving the chaotic outer sparks intact.
+    fade = np.clip((1.0 - rho) / (1.0 - BLAST_FADE_START), 0.0, 1.0)
+    fade = fade * fade * (3.0 - 2.0 * fade)
+
+    for i, letter in enumerate(LETTERS):
+        row, col = divmod(i, BLAST_COLUMNS)
+        cell = np.asarray(
+            sheet.crop((col * cell_w, row * cell_h,
+                        (col + 1) * cell_w, (row + 1) * cell_h))
+        ).astype(np.float32)
+        cell *= fade[:, :, None]
+        small = Image.fromarray(
+            np.clip(cell, 0, 255).astype(np.uint8)
+        ).resize((BLAST_CONTENT, BLAST_CONTENT), Image.LANCZOS)
+        arr = np.asarray(small).astype(np.uint8)
+        rgb = arr[:, :, :3].copy()
+        alpha = (rgb.max(axis=2) > BLAST_ALPHA_THRESHOLD).astype(np.uint8) * 255
+        rgb[alpha == 0] = 0
+        frame = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+        frame.alpha_composite(
+            Image.fromarray(np.dstack((rgb, alpha)), "RGBA"),
+            (BLAST_INSET, BLAST_INSET),
+        )
+        path = os.path.join(SPRITES, "PLSB%s0.png" % letter)
+        save(frame, path, OFFSET)
+        size, offset = verify(path)
+        print("%-5s %2s  %dx%d  offset=%s" % (
+            "PLSB" + letter, "0", size[0], size[1], offset))
+
+
 def main():
-    for prefix, hemisphere in (("PLSB", False), ("PLSG", True)):
-        for i, letter in enumerate(LETTERS):
-            im = make_frame(i, hemisphere)
-            path = os.path.join(SPRITES, "%s%s0.png" % (prefix, letter))
-            save(im, path, OFFSET)
-            size, offset = verify(path)
-            print("%-5s %2s  %dx%d  offset=%s" % (
-                prefix + letter, "0", size[0], size[1], offset))
+    build_blast_from_sheet()
+    # PLSG remains the generated ground hemisphere until a dedicated sheet
+    # arrives; build_blast_from_sheet owns PLSB.
+    for i, letter in enumerate(LETTERS):
+        im = make_frame(i, True)
+        path = os.path.join(SPRITES, "PLSG%s0.png" % letter)
+        save(im, path, OFFSET)
+        size, offset = verify(path)
+        print("%-5s %2s  %dx%d  offset=%s" % (
+            "PLSG" + letter, "0", size[0], size[1], offset))
     print("done")
 
 
