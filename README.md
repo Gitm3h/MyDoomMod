@@ -32,6 +32,7 @@ docs/               roadmap, asset plan, process, feature status, engine notes
 | Every 5th bolt | — | `HeavyPlasmaBall`: 20 direct + `A_Explode(64, 112)`, rocket explosion sound, fire-coloured |
 | Impact marks | none | `PlasmaScorch` for bolts, rocket-style `Scorch` for the heavy one |
 | Projectile light | — | each bolt attaches a matching dynamic point light: blue, heavy-orange or parry-red |
+| Shield light | — | shield blast and ground rush each attach a warm orange-gold dynamic light |
 
 ## Why the bolts left no marks
 
@@ -48,7 +49,7 @@ flew, exploded, and left nothing. The `Decal` property sets that same generator
 per actor, which is the safe fix (writing your own `decaldef.txt` would replace
 the game's entire decal table, since only one DECALDEF lump is read).
 
-## Why the custom bolts needed their own dynamic lights
+## Why the custom effects needed their own dynamic lights
 
 `lights.pk3` binds the plasma rifle's light to the exact `PlasmaBall` class and
 its `PLSS`/`PLSE` frames, and the rocket's to its frames. `FastPlasmaBall`,
@@ -56,7 +57,9 @@ its `PLSS`/`PLSE` frames, and the rocket's to its frames. `FastPlasmaBall`,
 class-keyed lights, so they flew dark. Each projectile now calls `A_AttachLight`
 at spawn: ordinary bolts use the vanilla blue `PLASMABALL` color and size, heavy
 bolts glow warm orange and parry cues red. The light follows the bolt and is
-removed when its impact animation ends.
+removed when its impact animation ends. The shield blast and shield rush bloom
+actors likewise attach a warm orange-gold point light (radius 112) for the
+length of their burst.
 
 ## Why there is a player class
 

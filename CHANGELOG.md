@@ -4,6 +4,14 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Dynamic lights on shield blast and rush (working, 2026-12-27)
+
+**Changed**
+
+- `ShieldBlastBloom` and `ShieldRushBloom` now attach a warm orange-gold dynamic
+  point light at spawn (RGB 255/170/80, radius 112, attenuated) and remove it
+  after their final 20-tic frame, so both detonations light nearby geometry.
+
 ## Restore normal in-flight blending (working, 2026-12-27)
 
 **Changed**

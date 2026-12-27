@@ -253,6 +253,10 @@ can still animate each 32-unit microstep if that reads better.
 - Both sets are truecolor 160×160 with `grAb` (80,80), built by
   `tools/make_shield_explosions.py`. The earlier smooth-orb, first-sheet and
   cel-shaded passes are superseded.
+- `ShieldBlastBloom` and `ShieldRushBloom` each attach a warm orange-gold
+  dynamic point light at spawn (`A_AttachLight`, RGB 255/170/80, radius 112,
+  attenuated) and remove it after the final 20-tic frame. This makes the
+  detonation light the surrounding room and geometry.
 
 ### Weapon sprite set (asset-plan chunk 2) — owner's refined gun set + eight-frame idle loop (2026-12-26)
 The pistol has fourteen blue installed frames: idle, transition, aim/firing

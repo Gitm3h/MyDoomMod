@@ -213,7 +213,8 @@ The two plasma visuals, from art by the project owner.
   alternating explosive-bolt impact, with a slight actor bloom from 1.10× to
   1.25× and alpha fade; and the retained `PLSO` orange explosion for the
   blocked-melee bloom. All are PNG in `mod/sprites`.
-  The shield blast/rush sets `PLSB` and `PLSG` are separate 10-frame orange
+  Both shield bloom actors also carry a warm orange-gold dynamic point light
+(radius 112) that follows the burst and is removed with it. The shield blast/rush sets `PLSB` and `PLSG` are separate 10-frame orange
   sets sliced by `tools/make_shield_explosions.py` from two owner sheets
   (5×2 cells, row-major): `graphics/shield-blast.jpeg` supplies the full-sphere
   blast and `graphics/shield-rush.jpeg` supplies the rush, clipped to its upper
