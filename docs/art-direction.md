@@ -24,8 +24,9 @@ These owner-supplied sheets are the current standard:
   `PLSS`, heavy-orange `PLSH` and parry-red `PLSR`, and columns A–C are the
   in-flight loop at 27×27. Each color row is split into dark and bright pixels
   by luminance (Otsu); dark pixels are 40% alpha and bright pixels keep the
-  sheet alpha, so the dark mass stays translucent. Flight is normal-blended;
-  the death states switch back to additive for the impact glow.
+  sheet alpha, so the dark mass stays translucent. The red row's 330–360°
+  magenta/purple band is remapped into true red (0–5°). Flight is
+  normal-blended; the death states switch back to additive for the impact glow.
 
 The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
 2 tics. `PLSE` is the bottom row of the first 6×2 plasma-death sheet, 48×48 at

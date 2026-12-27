@@ -12,13 +12,16 @@ Rows are colour variants and columns are the animation frames:
 Each color row is analysed with an Otsu luminance split: dark pixels (below
 that row's threshold) get their alpha multiplied by 0.40, while bright pixels
 keep the sheet's alpha.  This keeps the bright core and rays opaque and lets
-the dark mass show through.  Cells are then resized to 27x27 (about 15% smaller
+the dark mass show through.  After that, the red row's 330-360 degree
+magenta/purple hues are remapped into 0-5 degree red so the parry-cue bolt stays
+red rather than pink-purple.  Cells are then resized to 27x27 (about 15% smaller
 than the previous 32x32 set) and centred at grAb (13,13).  The in-flight bolts
 are normal-blended at alpha 1.0 in ZScript.
 
 Usage:
     python tools/make_bolt_travel_sprites.py
 """
+import colorsys
 import os
 import struct
 import zlib
@@ -119,6 +122,23 @@ def darken(cell, threshold):
     return Image.fromarray(arr, "RGBA")
 
 
+def redden(cell):
+    """Map the red row's magenta-leaning hues into true red."""
+    arr = np.asarray(cell).astype(np.float32).copy()
+    for y in range(arr.shape[0]):
+        for x in range(arr.shape[1]):
+            r, g, b, a = arr[y, x, :4]
+            if a == 0:
+                continue
+            h, s, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+            degrees = h * 360.0
+            if s > 0.12 and degrees >= 330.0:
+                degrees = (degrees - 330.0) * (5.0 / 30.0)
+                r2, g2, b2 = colorsys.hsv_to_rgb(degrees / 360.0, s, v)
+                arr[y, x, :3] = [r2 * 255, g2 * 255, b2 * 255]
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
+
+
 def main():
     sheet = Image.open(SHEET).convert("RGBA")
     x_bounds = cell_bounds(sheet.width, COLUMNS)
@@ -140,6 +160,8 @@ def main():
         print("%s dark/bright threshold: %d" % (prefix, threshold))
         for index, letter in enumerate(LETTERS):
             cell = darken(cells[prefix][index], threshold)
+            if prefix == "PLSR":
+                cell = redden(cell)
             # Resize premultiplied so transparent edges do not bleed RGB.
             frame = cell.convert("RGBa").resize(
                 (SIZE, SIZE), Image.LANCZOS

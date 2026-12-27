@@ -4,6 +4,13 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Red-corrected parry travel bolts (working, 2026-12-27)
+
+**Changed**
+
+- Remapped the `PLSR` travel row's 330–360° magenta/purple hues into true red
+  (0–5°) before the dark-alpha split. Blue and orange rows are unchanged.
+
 ## Smaller travel bolts (working, 2026-12-27)
 
 **Changed**
