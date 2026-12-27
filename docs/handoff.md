@@ -8,9 +8,9 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests the new heavy-shot effects (second flash PIHF A plus the four electricity stages on the peak/return), the doubled-delay heavy recoil with the PIHR return steps, the deeper heavy-shot kickback (X/[ / ]), the orange full-charge idle with the Y/Y/Z/Z fade and heavy-shot X pulse, the centered C–F firing pose with the midway B transition and bob-only bolt spawn, the cleaned eight-frame idle loop built from the direct PNG exports (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and hand-drawn charged/firing art are owner-led and deferred
+Next action: owner playtests the layered heavy-shot electricity from the new 8-panel grid (first arc over the firing flashes, the three big surges under the gun on the peak/early return, clean PIHR B/C, then the two small surges over the gun on PIHS A/B during the split C hold), the doubled-delay heavy recoil with the PIHR return steps, the deeper heavy-shot kickback (X/[ / ]), the orange full-charge idle with the Y/Y/Z/Z fade and heavy-shot X pulse, the centered C–F firing pose with the midway B transition and bob-only bolt spawn, the cleaned eight-frame idle loop built from the direct PNG exports (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and hand-drawn charged/firing art are owner-led and deferred
 Blocked on: nothing
-Last session: 2026-12-25/26, implementation chat, extended the idle loop to
+Last session: 2026-12-25/27, implementation chat, extended the idle loop to
               eight frames (PISG G–N; idle.1–idle.8 at a 2-tic cadence); the
               owner then hand-cleaned AI drift and supplied direct Aseprite PNG
               exports, which were copied from the Desktop and are the active
@@ -36,7 +36,11 @@ Last session: 2026-12-25/26, implementation chat, extended the idle loop to
               added PIHR A/B/C return steps and doubled the heavy-shot delay to
               the next shot (held 36 tics, released 46 tics); added the second
               heavy flash PIHF A and baked the four owner-supplied electricity
-              stages into the heavy peak/return frames, removed the
+              stages into the heavy peak/return frames; then replaced those
+              baked stages with the new 8-panel grid's under/over arrangement
+              (first arc over both firing flashes, big1-3 under gun, clean
+              PIHR B/C, small1-2 over gun in PIHS A/B after splitting the C hold
+              4/4/1), removed the
               rejected PALETTE and restored truecolor
               gun/bolt art; owner confirmed the D-frame projectile looks right
 

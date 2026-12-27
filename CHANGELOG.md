@@ -4,6 +4,28 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Layered heavy-shot electricity from the 8-panel grid (working, 2026-12-27)
+
+**Added**
+
+- The owner's new 8-panel electricity grid as
+  `graphics/source/electricity-8panel.png`, with six extracted full-frame arc
+  overlays in `graphics/source/heavy-arcs/`: `first`, `big1`–`big3` and
+  `small1`–`small2`.
+- Two heavy C-pose surge frames, `PIHS A` and `PIHS B`, which show the small
+  arcs over the gun.
+
+**Changed**
+
+- Both heavy firing flashes (`PISG X`, `PIHF A`) now carry the first electricity
+  arc over the gun.
+- The three biggest surges are layered **under** the gun on `PISG [`, `PIHR A`
+  and `PISG ]`; `PIHR B`/`PIHR C` are clean; the two smaller surges are layered
+  **over** the gun on `PIHS A`/`PIHS B` before the final C tic.
+- The 9-tic heavy C hold is split 4/4/1 without changing the total. Heavy
+  recovery stays 32 tics and the 36/46-tic delay is unchanged. The earlier baked
+  4-stage electricity overlays are superseded.
+
 ## Heavy second flash and post-shot electricity (working, 2026-12-26)
 
 **Added**

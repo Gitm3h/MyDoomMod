@@ -38,11 +38,17 @@ Heavy-only return steps (separate PIHR sprite name, same E/F art):
     gun-06.png -> PIHRB0 with +4 extra px (total 8)
     gun-06.png -> PIHRC0 with +0 extra px (total 4)
 
-Heavy-shot secondary flash:
-    gun-04.png -> orange D + graphics/source/2nd.flash.png -> PIHFA0
+Heavy-shot second flash + first arc:
+    gun-04.png -> orange D + 2nd.flash.png + heavy-arcs/first.png -> PIHFA0
+    gun-04.png -> orange D + orange.pulse.png + heavy-arcs/first.png -> PISGX0
 
-Heavy-shot electricity (2x2 sheet, stages top-left/top-right/bottom-left/bottom-right):
-    PISG[0 <- stage 1, PIHRA0 <- stage 2, PISG]0 <- stage 3, PIHRB0 <- stage 4
+Heavy-shot electricity from the new 8-panel grid (heavy-arcs/ sources):
+    PISG[0 <- big1.png UNDER gun
+    PIHRA0 <- big2.png UNDER gun
+    PISG]0 <- big3.png UNDER gun
+    PIHSA0 <- clean C + small1.png OVER gun
+    PIHSB0 <- clean C + small2.png OVER gun
+    PIHRB0/PIHRC0 stay clean
 
 The firing frames B-F are not recolored.
 
@@ -85,17 +91,18 @@ SPRITES = os.path.join(ROOT, "mod", "sprites")
 
 PULSE_OVERLAY = os.path.join(SOURCE, "orange.pulse.png")
 SECOND_FLASH_OVERLAY = os.path.join(SOURCE, "2nd.flash.png")
-ELECTRICITY_SHEET = os.path.join(SOURCE, "electricity.png")
-# The electricity sheet is four 576x432 effect panels. At the default 184x138
-# heavy-sprite size, scale each panel to 144x108 and center it on the bore/optic.
-ELECTRICITY_PANEL_SCALE = 0.25
-ELECTRICITY_BASE_SIZE = (184, 138)
-ELECTRICITY_CENTER = (119, 58)
-ELECTRICITY_STAGE_FRAMES = {
-    "PISG[0": 0,
-    "PIHRA0": 1,
-    "PISG]0": 2,
-    "PIHRB0": 3,
+HEAVY_ARC_DIR = os.path.join(SOURCE, "heavy-arcs")
+HEAVY_FIRST_ARC = "first.png"
+# Big surges are layered UNDER the gun so the weapon hides their centres; the
+# late small surges are layered OVER the gun on the recovered C pose.
+HEAVY_UNDER_ARCS = {
+    "PISG[0": "big1.png",
+    "PIHRA0": "big2.png",
+    "PISG]0": "big3.png",
+}
+HEAVY_C_OVER_ARCS = {
+    "PIHSA0": "small1.png",
+    "PIHSB0": "small2.png",
 }
 CHARGE_FADE_STEPS = (
     ("Y", 1.0 / 3.0, os.path.join(SOURCE, "Y.additive.png")),
@@ -291,33 +298,30 @@ def add_overlay(base, path):
     return add_glow_layer(base, glow)
 
 
-def load_electricity_cells():
-    if not os.path.exists(ELECTRICITY_SHEET):
-        raise SystemExit("missing electricity sheet: " + ELECTRICITY_SHEET)
-    sheet = Image.open(ELECTRICITY_SHEET).convert("RGBA")
-    w, h = sheet.size
-    return [
-        sheet.crop((0, 0, w // 2, h // 2)),
-        sheet.crop((w // 2, 0, w, h // 2)),
-        sheet.crop((0, h // 2, w // 2, h)),
-        sheet.crop((w // 2, h // 2, w, h)),
-    ]
+def load_heavy_arc(name):
+    path = os.path.join(HEAVY_ARC_DIR, name)
+    if not os.path.exists(path):
+        raise SystemExit("missing heavy arc: " + path)
+    return Image.open(path).convert("RGBA")
 
 
-def add_electricity(base, cell):
-    """Add one electricity stage around the gun's bore/optic region."""
-    sx = base.width / float(ELECTRICITY_BASE_SIZE[0])
-    sy = base.height / float(ELECTRICITY_BASE_SIZE[1])
-    size = (
-        max(1, round(cell.width * ELECTRICITY_PANEL_SCALE * sx)),
-        max(1, round(cell.height * ELECTRICITY_PANEL_SCALE * sy)),
-    )
-    effect = resize_premultiplied(cell, size)
-    layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
-    cx = ELECTRICITY_CENTER[0] * sx
-    cy = ELECTRICITY_CENTER[1] * sy
-    layer.paste(effect, (round(cx - size[0] / 2.0), round(cy - size[1] / 2.0)))
-    return add_glow_layer(base, layer)
+def add_layer_over(base, overlay):
+    """Normal alpha-composite an effect layer over the sprite."""
+    if overlay.size != base.size:
+        overlay = resize_premultiplied(overlay, base.size)
+    out = base.copy()
+    out.alpha_composite(overlay)
+    return out
+
+
+def add_layer_under(gun, overlay):
+    """Normal alpha-composite the effect layer, then draw the gun over it."""
+    if overlay.size != gun.size:
+        overlay = resize_premultiplied(overlay, gun.size)
+    out = Image.new("RGBA", gun.size, (0, 0, 0, 0))
+    out.alpha_composite(overlay)
+    out.alpha_composite(gun)
+    return out
 
 
 def main():
@@ -333,7 +337,6 @@ def main():
     ap.add_argument("--depth2", "--scale2", dest="depth2", type=float, default=SCALES["gun-02.png"])
     ap.add_argument("--depth1", "--scale1", dest="depth1", type=float, default=SCALES["gun-01.png"])
     args = ap.parse_args()
-    electricity_cells = load_electricity_cells()
     scales = {
         "gun-03.png": args.base * args.depth3,
         "gun-02.png": args.base * args.depth2,
@@ -381,6 +384,17 @@ def main():
         print("%-8s <- %-12s %dx%d  grAb (%d,%d)" % (
             sprite, src_name, out.width, out.height, -frame_left, -frame_top))
 
+        # Heavy-shot small surges on the recovered C pose: arcs OVER the gun.
+        # The normal C frame stays clean for every other use.
+        if src_name == "gun-01.png":
+            for surge_sprite, arc_name in HEAVY_C_OVER_ARCS.items():
+                surge_base = add_layer_over(out, load_heavy_arc(arc_name))
+                surge_dst = os.path.join(SPRITES, surge_sprite + ".png")
+                surge_base.save(surge_dst)
+                with_grab(surge_dst, -frame_left, -frame_top)
+                print("%-8s <- %-12s C + %s over gun" % (
+                    surge_sprite, src_name, arc_name))
+
         charged_sprite = CHARGED_JOBS.get(src_name)
         orange = None
         if charged_sprite is not None or src_name in ("gun-03.png", "gun-04.png"):
@@ -394,22 +408,26 @@ def main():
         # Heavy-shot pulse X: orange version of the firing flash plus the
         # owner's additive muzzle glow. It replaces D for one heavy-shot tic.
         if src_name == "gun-04.png":
-            pulse = add_overlay(orange, PULSE_OVERLAY)
+            first_arc = load_heavy_arc(HEAVY_FIRST_ARC)
+            pulse = add_layer_over(
+                add_overlay(orange, PULSE_OVERLAY), first_arc)
             pulse_dst = os.path.join(SPRITES, "PISGX0.png")
             pulse_top = frame_top + HEAVY_X_EXTRA_DROP
             pulse.save(pulse_dst)
             with_grab(pulse_dst, -frame_left, -pulse_top)
-            print("%-8s <- %-12s orange pulse + orange.pulse.png, heavy drop" % (
+            print("%-8s <- %-12s orange pulse + first arc over gun, heavy drop" % (
                 "PISGX0", src_name))
 
             # Heavy-shot secondary flash: same orange firing pose at the same
-            # drop, but with the distinct second muzzle-flash shape.
-            second = add_overlay(orange, SECOND_FLASH_OVERLAY)
+            # drop, but with the distinct second muzzle-flash shape and the
+            # continuing first arc over the gun.
+            second = add_layer_over(
+                add_overlay(orange, SECOND_FLASH_OVERLAY), first_arc)
             second_dst = os.path.join(SPRITES, "PIHFA0.png")
             second_top = frame_top + HEAVY_X_EXTRA_DROP
             second.save(second_dst)
             with_grab(second_dst, -frame_left, -second_top)
-            print("%-8s <- %-12s orange + 2nd.flash.png, heavy drop" % (
+            print("%-8s <- %-12s orange + 2nd.flash.png + first arc over gun, heavy drop" % (
                 "PIHFA0", src_name))
 
         # Idle charge-up frames Y/Z: blue A mixed toward orange A, plus the
@@ -432,31 +450,27 @@ def main():
             heavy_dst = os.path.join(SPRITES, heavy_sprite + ".png")
             heavy_top = frame_top + extra_drop
             heavy_base = out
-            electric_stage = ELECTRICITY_STAGE_FRAMES.get(heavy_sprite)
-            if electric_stage is not None:
-                heavy_base = add_electricity(
-                    out, electricity_cells[electric_stage])
+            under_arc = HEAVY_UNDER_ARCS.get(heavy_sprite)
+            if under_arc is not None:
+                heavy_base = add_layer_under(out, load_heavy_arc(under_arc))
             heavy_base.save(heavy_dst)
             with_grab(heavy_dst, -frame_left, -heavy_top)
             print("%-8s <- %-12s heavy recoil +%d px%s" % (
                 heavy_sprite, src_name, extra_drop,
-                " + electricity stage %d" % (electric_stage + 1)
-                if electric_stage is not None else ""))
+                " + %s under gun" % under_arc if under_arc is not None else ""))
 
         for return_sprite, extra_drop in HEAVY_RETURN_FRAMES.get(src_name, ()):
             return_dst = os.path.join(SPRITES, return_sprite + ".png")
             return_top = frame_top + extra_drop
             return_base = out
-            electric_stage = ELECTRICITY_STAGE_FRAMES.get(return_sprite)
-            if electric_stage is not None:
-                return_base = add_electricity(
-                    out, electricity_cells[electric_stage])
+            under_arc = HEAVY_UNDER_ARCS.get(return_sprite)
+            if under_arc is not None:
+                return_base = add_layer_under(out, load_heavy_arc(under_arc))
             return_base.save(return_dst)
             with_grab(return_dst, -frame_left, -return_top)
             print("%-8s <- %-12s heavy return +%d px%s" % (
                 return_sprite, src_name, extra_drop,
-                " + electricity stage %d" % (electric_stage + 1)
-                if electric_stage is not None else ""))
+                " + %s under gun" % under_arc if under_arc is not None else ""))
 
 
 if __name__ == "__main__":
