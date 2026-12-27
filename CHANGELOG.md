@@ -4,6 +4,14 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Smaller travel bolts (working, 2026-12-27)
+
+**Changed**
+
+- Reduced the in-flight travel sprites from 32×32 to 27×27 (about 15% smaller)
+  with `grAb` (13,13). Frame order, timing, the dark/bright alpha split and
+  normal in-flight blending are unchanged.
+
 ## Translucent dark travel-bolt colors (working, 2026-12-27)
 
 **Changed**

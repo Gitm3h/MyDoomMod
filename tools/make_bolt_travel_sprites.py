@@ -12,8 +12,9 @@ Rows are colour variants and columns are the animation frames:
 Each color row is analysed with an Otsu luminance split: dark pixels (below
 that row's threshold) get their alpha multiplied by 0.40, while bright pixels
 keep the sheet's alpha.  This keeps the bright core and rays opaque and lets
-the dark mass show through.  Cells are then resized to 32x32 and centred at
-grAb (16,16).  The in-flight bolts are normal-blended at alpha 1.0 in ZScript.
+the dark mass show through.  Cells are then resized to 27x27 (about 15% smaller
+than the previous 32x32 set) and centred at grAb (13,13).  The in-flight bolts
+are normal-blended at alpha 1.0 in ZScript.
 
 Usage:
     python tools/make_bolt_travel_sprites.py
@@ -31,7 +32,7 @@ SHEET = os.path.join(ROOT, "graphics", "plasma-bolts.png")
 LETTERS = "ABC"
 ROWS = 3
 COLUMNS = 3
-SIZE = 32
+SIZE = 27
 OFFSET = (SIZE // 2, SIZE // 2)
 DARK_ALPHA = 0.40
 VARIANTS = (

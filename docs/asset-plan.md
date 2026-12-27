@@ -40,7 +40,7 @@ not need replacing for a licence reason, only where they are visibly Doom.
 | # | Asset | Source today | Used by | Chunk |
 |---|---|---|---|---|
 | 1 | Pistol sprite set `PISG` | Owner art (truecolor) | our weapon | **2** |
-| 2 | Bolt projectile `PLSS`/`PLSR`/`PLSH` | Owner `plasma-bolts.png` 3×3 sheet: rows blue/orange/red, columns A–C; 32×32 travel loop | `FastPlasmaBall`, `RedPlasmaBall`, `HeavyPlasmaBall` | **3** |
+| 2 | Bolt projectile `PLSS`/`PLSR`/`PLSH` | Owner `plasma-bolts.png` 3×3 sheet: rows blue/orange/red, columns A–C; 27×27 travel loop | `FastPlasmaBall`, `RedPlasmaBall`, `HeavyPlasmaBall` | **3** |
 | 3 | Plasma explosion `PLSE`/`PLSD`/`PLSP`/`PLSQ`/`PLSO`; shield explosion `PLSB`/`PLSG` | `PLSE`/`PLSD` from the plasma-death sheets; full-size orange `PLSP`/`PLSQ` recolours of those two; `PLSO` owner art (blocked-melee bloom only); `PLSB`/`PLSG` from the owner's shield sheets | ordinary alternating impacts, explosive alternating impacts, blocked-melee bloom, shield blast sphere, rush hemisphere | **3** |
 | 4 | Zombieman `POSS` set | Doom | `PlasmaZombie`, 18 frames | **4** |
 | 5 | Ammo pickup sprite (cell) | Doom | `SmallCell` | **5** |
@@ -201,7 +201,7 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
 The two plasma visuals, from art by the project owner.
 
 - **Delivered:** three-frame travel sets `PLSS` A–C, `PLSR` A–C and `PLSH`
-  A–C (32×32, centred, normal-blended in flight, dark pixels darkened to 40%
+  A–C (27×27, centred, normal-blended in flight, dark pixels darkened to 40%
   alpha) cut from the 3×3 owner `graphics/plasma-bolts.png` sheet (rows
   blue/orange/red, columns A–C);
   ordinary blue impact `PLSE` from the bottom row of
@@ -228,7 +228,7 @@ The two plasma visuals, from art by the project owner.
   `tools/make_shield_explosions.py` slices the current blast and rush sheets
   into their sets. Re-run the relevant tool whenever the art changes.
 - **Offsets** (hand-tuned against the pistol, recorded in the generators): bolt
-  sets `(16,16)` (burst centred), `PLSO` `(19,20)`, `PLSE` `(24,24)`,
+  sets `(13,13)` (burst centred), `PLSO` `(19,20)`, `PLSE` `(24,24)`,
   `PLSD` `(24,40)`, `PLSP` `(40,40)`, `PLSQ` `(40,67)`, shield
   sphere/hemisphere sets `(80,80)`.
 - **Why derived sets rather than translations:** the art is true-colour, so

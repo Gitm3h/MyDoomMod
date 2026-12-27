@@ -22,7 +22,7 @@ These owner-supplied sheets are the current standard:
   explosive-bolt impacts. They reuse the shapes, not a new source sheet.
 - **Travel bolts:** `graphics/plasma-bolts.png` is a 3×3 sheet; rows are blue
   `PLSS`, heavy-orange `PLSH` and parry-red `PLSR`, and columns A–C are the
-  in-flight loop at 32×32. Each color row is split into dark and bright pixels
+  in-flight loop at 27×27. Each color row is split into dark and bright pixels
   by luminance (Otsu); dark pixels are 40% alpha and bright pixels keep the
   sheet alpha, so the dark mass stays translucent. Flight is normal-blended;
   the death states switch back to additive for the impact glow.
@@ -34,7 +34,7 @@ seven frames × 3 tics. The heavy `PLSP`/`PLSQ` variants are full-size 80×80 an
 80×135, recoloured to the heavy bolt's orange and alternated independently;
 their actor adds a slight bloom (1.10× growing to 1.25× with an alpha fade)
 so the heavier attack reads larger as it fades. The travel bolt loop is three
-32×32 frames at 2 tics each; it is normal-blended in flight and switches to
+27×27 frames at 2 tics each; it is normal-blended in flight and switches to
 additive only at death. All the impact and shield effects use additive blending.
 Black cells/keyed backgrounds are part of the effect, not a visible box.
 
