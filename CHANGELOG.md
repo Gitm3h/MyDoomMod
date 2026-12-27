@@ -4,6 +4,15 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Restore the in-flight plasma glow (working, 2026-12-27)
+
+**Changed**
+
+- Removed the `FastPlasmaBall` normal-blend/alpha-1.0 override so pistol bolts
+  inherit the engine `PlasmaBall`'s additive glow at alpha 0.75 again. Death
+  states still use additive at alpha 1.0. The travel sprites and their
+  dark/bright alpha split are unchanged.
+
 ## Restore plasma-bolts.png red (working, 2026-12-27)
 
 **Changed**

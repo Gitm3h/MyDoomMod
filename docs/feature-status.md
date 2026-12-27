@@ -192,11 +192,10 @@ can still animate each 32-unit microstep if that reads better.
   centred at `grAb` (13,13).
 - The sheet's red row is a true red, and its orange row is the heavy-bolt orange;
   no hue rotation is applied. All three sets use the same A-B-C order.
-- `FastPlasmaBall` overrides the engine `PlasmaBall` default: in-flight bolts are
-  normal-blended and fully opaque instead of additive at 0.75 alpha. Death
-  states switch back to additive for the impact glow. The old death-sheet crops,
-  six-frame travel sets and unused D–F frames were removed. `PLSO` remains the
-  blocked-melee bloom.
+- In-flight bolts inherit the engine `PlasmaBall` render style: additive at
+  alpha 0.75 (the native UZDoom glow). Death states use additive at alpha 1.0
+  for impact glow. The old death-sheet crops, six-frame travel sets and unused
+  D–F frames were removed. `PLSO` remains the blocked-melee bloom.
 - `FastPlasmaBall`, `HeavyPlasmaBall` and `RedPlasmaBall` Spawn states now play
   `ABC` loops; the heavy-impact and ordinary-impact death sets are unchanged.
 
