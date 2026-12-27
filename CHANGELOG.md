@@ -4,6 +4,18 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Dedicated shield-rush sheet (working, 2026-12-27)
+
+**Changed**
+
+- The shield rush now uses the owner's `graphics/shield-rush.jpeg` 5×2 sheet
+  instead of the shield-blast frames. It is sliced row-major to ten frames,
+  scaled to 144 px inside 160×160 sprites, and the lower half is masked so the
+  flat base sits at the ground detonation.
+- The shield blast remains on `graphics/shield-blast.jpeg`; its `PLSB` sprites
+  were not changed. Both effects keep additive blending and the 10×2-tic
+  expand/implode/fade timing.
+
 ## Updated shield-blast sheet (working, 2026-12-27)
 
 **Changed**

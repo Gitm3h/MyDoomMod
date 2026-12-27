@@ -188,10 +188,12 @@ can still animate each 32-unit microstep if that reads better.
   (20 tics total). Each 320×320 cell is scaled to 144 px inside a 160×160 canvas
   with the outer 7% of the radius faded to black, then played with additive
   blending so the black background drops out and the glow survives.
-- Shield rushes use `ShieldRushBloom` / `PLSG`: the same 10 frames with the lower
-  half masked away, so the grounded hemisphere has a flat base at the
-  detonation. The old extra scaled `PlasmaBloom` spawn at the rush site remains
-  removed.
+- Shield rushes use `ShieldRushBloom` / `PLSG`: the owner's dedicated
+  `graphics/shield-rush.jpeg` is processed the same way (5×2, 144 px in a
+  160×160 canvas, outer 7% fade) and its lower half is masked away, so the
+  grounded hemisphere has a flat base at the detonation. The blast sheet is not
+  used for the rush. The old extra scaled `PlasmaBloom` spawn at the rush site
+  remains removed.
 - `ShieldBurstAt` takes a ground flag: heavy-bolt shield hits and the shield's
   own blast use the full sphere, while the rush uses the upper hemisphere.
   Blocked-melee reactions keep the small `PlasmaBloom` / `PLSO` burst.
@@ -375,7 +377,7 @@ final weapon: chunk 2 stays open.
   the `PIHF A` second heavy flash, the `PIHS A`/`PIHS B` C-pose surge frames, the
   under/over heavy electricity frames, the new 8-panel electricity grid and the
   seven active full-glow arc overlays (panel 5's duplicate omitted), the new
-  current owner-sheet shield blast and upper-hemisphere rush sets, the orange
+  current owner-sheet shield blast and dedicated rush-sheet upper-hemisphere sets, the orange
   charged idle variants, the
   X/Y/Z transition frames, the heavy `[`/`]` recoil frames, the firing anchor
   and the A–Z plus `[`/`]` wiring compile and load clean (2026-12-27). A local 2026-12-26
@@ -536,11 +538,11 @@ own events.
 | `mod/keyconf.txt`, `mod/cvarinfo.txt` | Shield and parry bindings, CVars. |
 | `mod/mapinfo.txt` | Player class. |
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
-| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses), `idle.1..8.png` (idle frames), and `shield-blast.jpeg` (current 5×2 shield blast sheet). |
+| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), and `shield-rush.jpeg` (5×2 rush sheet). |
 | `graphics/generated/` | Processed gun sources `gun-01..06.png` and `gun-idle-01..08.png` installed by the tools. |
 | `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, and the old palette `preview.png`. |
 | `tools/make_bolt_sprites.py` | Builds the five bolt/explosion sets and derives their colour variants. |
-| `tools/make_shield_explosions.py` | Slices the current owner `graphics/shield-blast.jpeg` into the `PLSB` sphere and `PLSG` upper-hemisphere 10-frame sets used by `ShieldBlastBloom` and `ShieldRushBloom`. |
+| `tools/make_shield_explosions.py` | Slices `graphics/shield-blast.jpeg` into `PLSB` and `graphics/shield-rush.jpeg` into the upper-hemisphere `PLSG` sets used by `ShieldBlastBloom` and `ShieldRushBloom`. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
 | `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the orange idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |

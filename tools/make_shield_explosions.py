@@ -1,10 +1,11 @@
-﻿"""Build the shield blast and ground-rush explosion sprites from the owner sheet.
+"""Build the shield blast and ground-rush explosion sprites from owner sheets.
 
-`graphics/shield-blast.jpeg` is a 5x2 sheet.  Cells are read row-major as ten
-160x160 frames (A-J).  The blast set (PLSB) is the full sheet; the rush set
-(PLSG) is the same frames with the lower half masked away so its flat base sits
-at the ground detonation.  The cell's outer 7% radius is faded to black to
-remove straight cell-edge glow before downscaling.
+`graphics/shield-blast.jpeg` is the 5x2 sheet for the full sphere blast;
+`graphics/shield-rush.jpeg` is the 5x2 sheet for the ground rush.  Cells are
+read row-major as ten 160x160 frames (A-J).  The blast set (PLSB) is the full
+blast sheet; the rush set (PLSG) is the rush sheet with the lower half masked
+away so its flat base sits at the ground detonation.  Each cell's outer 7%
+radius is faded to black to remove straight cell-edge glow before downscaling.
 
 The actors render with additive blending, so the black background contributes
 nothing and the sheet's orange glow comes through.
@@ -21,7 +22,8 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPRITES = os.path.join(ROOT, "mod", "sprites")
-SHEET = os.path.join(ROOT, "graphics", "shield-blast.jpeg")
+BLAST_SHEET = os.path.join(ROOT, "graphics", "shield-blast.jpeg")
+RUSH_SHEET = os.path.join(ROOT, "graphics", "shield-rush.jpeg")
 LETTERS = "ABCDEFGHIJ"
 ROWS = 2
 COLUMNS = 5
@@ -68,12 +70,12 @@ def verify(path):
     return im.size, offset
 
 
-def frames_from_sheet():
-    sheet = Image.open(SHEET).convert("RGB")
+def frames_from_sheet(sheet_path):
+    sheet = Image.open(sheet_path).convert("RGB")
     cell_w = sheet.width // COLUMNS
     cell_h = sheet.height // ROWS
     if sheet.width % COLUMNS or sheet.height % ROWS:
-        raise SystemExit("shield-blast.jpeg is not an even 5x2 grid")
+        raise SystemExit("%s is not an even 5x2 grid" % os.path.basename(sheet_path))
     yy, xx = np.mgrid[0:cell_h, 0:cell_w].astype(np.float32)
     radius = np.sqrt(
         (xx - (cell_w - 1) / 2.0) ** 2 + (yy - (cell_h - 1) / 2.0) ** 2
@@ -107,8 +109,12 @@ def frames_from_sheet():
 
 
 def main():
-    frames = frames_from_sheet()
-    for hemisphere, prefix in ((False, "PLSB"), (True, "PLSG")):
+    jobs = (
+        (False, "PLSB", BLAST_SHEET),
+        (True, "PLSG", RUSH_SHEET),
+    )
+    for hemisphere, prefix, sheet_path in jobs:
+        frames = frames_from_sheet(sheet_path)
         for index, letter in enumerate(LETTERS):
             frame = frames[index]
             if hemisphere:
