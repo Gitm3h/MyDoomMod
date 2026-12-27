@@ -43,9 +43,10 @@ SIZE = 32
 OFFSET = (SIZE // 2, SIZE // 2)
 FADE_START = 0.88
 ALPHA_THRESHOLD = 8
-# Rotate to the same hue targets as the existing heavy/parry-cue art.
+# Heavy keeps the orange target; the parry cue is rotated to a true red rather
+# than the older magenta-leaning hue.
 HEAVY_SHIFT = 178
-RED_SHIFT = 113
+RED_SHIFT = 153
 VARIANTS = (
     ("PLSS", 0),
     ("PLSH", HEAVY_SHIFT),

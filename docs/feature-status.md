@@ -187,9 +187,9 @@ can still animate each 32-unit microstep if that reads better.
   frame 6 → `plasma-death.2` frame 7. Each source cell is cropped to a 224×224
   square around its bright mass, given a soft radial edge fade, and downscaled.
 - `PLSS` is the blue set; `PLSH` is the heavy bolt's orange recolour and `PLSR`
-  is the parry-cue red recolour, both rotated to the same hue targets as the
-  previous variants (178° and 113° respectively). All three sets use the same
-  three-frame order.
+  is the parry-cue recolour; orange is rotated to 178° and red to a true-red
+  target at 153° instead of the older magenta-leaning red. All three sets use
+  the same three-frame order.
 - The frames are 32×32 with the burst core centred at `grAb` (16,16): the
   previous 13×13 footprint discarded too much of the starburst detail. The old
   six-frame travel sets and their unused D–F frames were removed. `PLSO` remains

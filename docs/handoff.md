@@ -80,7 +80,9 @@ Last session: 2026-12-25/27, implementation chat, extended the idle loop to
               loops with three frames in the owner's order (PD1 frame 7, PD2
               frame 6, PD2 frame 7) for PLSS/PLSH/PLSR and removed the
               obsolete D-F frames; then enlarged the travel frames from 13x13
-              to 32x32 with the burst centred at grAb (16,16)
+              to 32x32 with the burst centred at grAb (16,16); then rotated the
+              parry-cue PLSR travel set to a true red (153 degrees) instead of
+              the magenta-leaning hue
 
 ---
 

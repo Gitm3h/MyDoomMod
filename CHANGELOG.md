@@ -4,6 +4,13 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## True-red parry-cue travel bolts (working, 2026-12-27)
+
+**Changed**
+
+- Rotated the `PLSR` travel frames from the old magenta-leaning hue to a true
+  red (hue shift 153°). `PLSS` blue and `PLSH` heavy-orange are unchanged.
+
 ## Larger travel bolt frames (working, 2026-12-27)
 
 **Changed**
