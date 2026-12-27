@@ -1392,10 +1392,10 @@ class PlasmaPistol : Pistol replaces Pistol
 	HeavyShot:
 		// The heavy shot swaps the normal firing flash D for the one-tic orange
 		// pulse X and adds the second flash PIHF; both flashes carry the first
-		// arc. The big surges sit under the gun on the peak and early return
-		// frames; PIHR B/C are clean; the late small surges sit over the gun on
-		// PIHS A/B before the last C tic. The recovery is 32 tics and the release
-		// tail is longer.
+		// grid arcs. The three big surges sit under the gun on the peak and early
+		// return frames; PIHR B/C are clean; the late small surges sit over the
+		// gun on PIHS A/B/C for the final 9 tics. The recovery is 32 tics and
+		// the release tail is longer.
 		PISG X 0 FirePlayerBolt(true);
 		PISG X 0 A_TakeInventory("PlasmaPistolCharge", 4);
 		PISG X 0 UpdateBatteryBar();
@@ -1406,9 +1406,9 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG "]" 4;
 		PIHR B 4;
 		PIHR C 4;
-		PIHS A 4;
-		PIHS B 4;
-		PISG C 1;
+		PIHS A 3;
+		PIHS B 3;
+		PIHS C 3;
 		PISG C 0 A_ReFire;
 		PISG B 8;			// longer heavy release tail
 		PISG A 6;			// back to idle
@@ -1445,9 +1445,9 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG "]" 4;
 		PIHR B 4;
 		PIHR C 4;
-		PIHS A 4;
-		PIHS B 4;
-		PISG C 1;
+		PIHS A 3;
+		PIHS B 3;
+		PIHS C 3;
 		PISG C 0 A_ReFire;
 		PISG B 8;			// longer heavy release tail
 		PISG A 6;			// back to idle

@@ -38,16 +38,18 @@ Heavy-only return steps (separate PIHR sprite name, same E/F art):
     gun-06.png -> PIHRB0 with +4 extra px (total 8)
     gun-06.png -> PIHRC0 with +0 extra px (total 4)
 
-Heavy-shot second flash + first arc:
-    gun-04.png -> orange D + 2nd.flash.png + heavy-arcs/first.png -> PIHFA0
+Heavy-shot first arc on the firing flashes:
+    gun-04.png -> orange D + 2nd.flash.png + heavy-arcs/first2.png -> PIHFA0
     gun-04.png -> orange D + orange.pulse.png + heavy-arcs/first.png -> PISGX0
 
-Heavy-shot electricity from the new 8-panel grid (heavy-arcs/ sources):
+Heavy-shot electricity from all eight panels of the new grid (heavy-arcs/,
+rebuilt at 28% of the grid cells so the full glow fits):
     PISG[0 <- big1.png UNDER gun
     PIHRA0 <- big2.png UNDER gun
     PISG]0 <- big3.png UNDER gun
     PIHSA0 <- clean C + small1.png OVER gun
     PIHSB0 <- clean C + small2.png OVER gun
+    PIHSC0 <- clean C + small3.png OVER gun
     PIHRB0/PIHRC0 stay clean
 
 The firing frames B-F are not recolored.
@@ -92,7 +94,8 @@ SPRITES = os.path.join(ROOT, "mod", "sprites")
 PULSE_OVERLAY = os.path.join(SOURCE, "orange.pulse.png")
 SECOND_FLASH_OVERLAY = os.path.join(SOURCE, "2nd.flash.png")
 HEAVY_ARC_DIR = os.path.join(SOURCE, "heavy-arcs")
-HEAVY_FIRST_ARC = "first.png"
+HEAVY_X_ARC = "first.png"
+HEAVY_PIHF_ARC = "first2.png"
 # Big surges are layered UNDER the gun so the weapon hides their centres; the
 # late small surges are layered OVER the gun on the recovered C pose.
 HEAVY_UNDER_ARCS = {
@@ -103,6 +106,7 @@ HEAVY_UNDER_ARCS = {
 HEAVY_C_OVER_ARCS = {
     "PIHSA0": "small1.png",
     "PIHSB0": "small2.png",
+    "PIHSC0": "small3.png",
 }
 CHARGE_FADE_STEPS = (
     ("Y", 1.0 / 3.0, os.path.join(SOURCE, "Y.additive.png")),
@@ -408,9 +412,9 @@ def main():
         # Heavy-shot pulse X: orange version of the firing flash plus the
         # owner's additive muzzle glow. It replaces D for one heavy-shot tic.
         if src_name == "gun-04.png":
-            first_arc = load_heavy_arc(HEAVY_FIRST_ARC)
             pulse = add_layer_over(
-                add_overlay(orange, PULSE_OVERLAY), first_arc)
+                add_overlay(orange, PULSE_OVERLAY),
+                load_heavy_arc(HEAVY_X_ARC))
             pulse_dst = os.path.join(SPRITES, "PISGX0.png")
             pulse_top = frame_top + HEAVY_X_EXTRA_DROP
             pulse.save(pulse_dst)
@@ -420,14 +424,15 @@ def main():
 
             # Heavy-shot secondary flash: same orange firing pose at the same
             # drop, but with the distinct second muzzle-flash shape and the
-            # continuing first arc over the gun.
+            # next grid arc over the gun.
             second = add_layer_over(
-                add_overlay(orange, SECOND_FLASH_OVERLAY), first_arc)
+                add_overlay(orange, SECOND_FLASH_OVERLAY),
+                load_heavy_arc(HEAVY_PIHF_ARC))
             second_dst = os.path.join(SPRITES, "PIHFA0.png")
             second_top = frame_top + HEAVY_X_EXTRA_DROP
             second.save(second_dst)
             with_grab(second_dst, -frame_left, -second_top)
-            print("%-8s <- %-12s orange + 2nd.flash.png + first arc over gun, heavy drop" % (
+            print("%-8s <- %-12s orange + 2nd.flash.png + first arc 2 over gun, heavy drop" % (
                 "PIHFA0", src_name))
 
         # Idle charge-up frames Y/Z: blue A mixed toward orange A, plus the

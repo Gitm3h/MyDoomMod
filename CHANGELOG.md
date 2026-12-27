@@ -4,6 +4,20 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Full-glow heavy electricity redo (working, 2026-12-27)
+
+**Changed**
+
+- Rebuilt the heavy arc overlays from all eight panels of
+  `graphics/source/electricity-8panel.png`, taking the complete 336×378 grid
+  cells at 28% scale (94×106) so the full glow is retained while the effects are
+  much smaller. The crop-derived six-arc pass is superseded.
+- `PISG X` and `PIHF A` now carry `first.png`/`first2.png` over the firing
+  flashes; `big1`–`big3` stay under the gun; `PIHR B`/`PIHR C` stay clean; the
+  smaller over-gun surges are now `small1`–`small3` on the new `PIHS A`–`PIHS C`
+  frames. The 9-tic C hold is split 3/3/3, leaving the 32-tic recovery and the
+  36/46-tic delay unchanged.
+
 ## Layered heavy-shot electricity from the 8-panel grid (working, 2026-12-27)
 
 **Added**
