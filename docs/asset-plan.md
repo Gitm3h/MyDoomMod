@@ -192,17 +192,19 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
 - **High-ready shield-rush art:** the approved render is
   `graphics/high-ready.jpeg`; the owner then made the raise animation in
   `graphics/high-ready-raise.ase` with exported frames
-  `graphics/high-ready-raise-0..3.png`. `tools/install_high_ready_frames.py`
-  keys their green, fills the sight lens, removes the final frame's white
-  border, and scales all four by one common factor to the locked **150px**
-  height. The `PISH` set is now: A the wind-up (current gold charged idle,
-  15px left / 30px down), B–E the four Aseprite frames, F–H high-ready
-  bob/tilt, and I–K lunge. The raise uses **three tics per frame** for now;
-  the owner asked to try the Aseprite cadence and will say if it needs to be
-  slower. The final Aseprite frame (PISH E) is the 146×150 high-ready base.
-  The gold charge orb uses `PLOR A–C`, copies of the approved gold heavy-bolt
-  frames with zero offsets, as a non-damaging layer-9 overlay at screen
-  (64,8).
+  `graphics/high-ready-raise-0..3.png`. The `.ase` frames carry white discs
+  marking the desired plasma position in each drawing; those are guides, not
+  part of the gun art. `tools/install_high_ready_frames.py` keys the green,
+  fills the sight lens, removes the markers and border strips, and scales all
+  four by one common factor to the locked **150px** height. The whole raise is
+  anchored at the wind-up point (`-15` left / `+30` down), so the arm exits the
+  bottom of the view instead of leaving the empty gap under the arm. The `PISH`
+  set is now A (wind-up) and B–E (Aseprite 0–3); E is the static high-ready and
+  lunge pose, with no bob, tilt or stretched lunge variants. A lasts 2 tics and
+  each Aseprite frame 5 tics; E is reached at 17 tics. The gold charge orb uses
+  `PLOR A–C`, copies of the approved gold heavy-bolt frames with zero offsets,
+  as a non-damaging layer-9 overlay; it is visible for the whole hold and
+  follows the four plasma-marker positions printed by the tool.
   `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
   made at the original frames can also be dropped into `mod/sprites/` and given
   offsets with `tools/fix_sprite_offsets.py`.

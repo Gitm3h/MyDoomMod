@@ -813,9 +813,9 @@ class PlasmaPistol : Pistol replaces Pistol
 	// The gold charge orb is a non-damaging screen overlay above the high-ready
 	// muzzle, not a projectile.  It uses the approved gold heavy-bolt frames as
 	// PLOR A-C; PLOR carries zero sprite offsets so the overlay's explicit
-	// screen position is the orb's top-left.  It appears once the gun has
-	// reached the high-ready pose and persists through the lunge until the
-	// explosion (or until the window is cancelled).
+	// screen position is the orb's top-left.  It appears as soon as the hold
+	// starts and follows the white plasma markers in the Aseprite raise frames;
+	// it persists through the lunge until the explosion or a cancel.
 	action void HideRushOrb(PlasmaPlayer pp)
 	{
 		if (pp.rushOrbShown)
@@ -830,29 +830,39 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (player == null || player.mo == null) { return; }
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
 		if (pp == null) { return; }
-		bool want = false;
-		if (pp.rushArmPhase == 1)
+
+		// The plasma follows the white marker in each Aseprite frame.  These
+		// are the marker centres converted to PLOR-overlay top-left offsets by
+		// tools/install_high_ready_frames.py: A/B use marker 0, C marker 1, D
+		// marker 2, and E (also the hold and lunge) marker 3.
+		bool want = (pp.rushArmPhase == 1);
+		if (want)
 		{
-			if (pp.rushActive) { want = true; }
-			else if (level.time - pp.rushArmStartTic >= 12) { want = true; }
+			int frame = CVar.GetCVar("plp_rushframe", player).GetInt();
+			int ox = 106;
+			int oy = 83;
+			if (frame == 2) { ox = 125; oy = 68; }
+			else if (frame == 3) { ox = 132; oy = 56; }
+			else if (frame >= 4) { ox = 139; oy = 51; }
+			if (!pp.rushOrbShown)
+			{
+				A_Overlay(9, "RushOrbOverlay");
+				A_OverlayFlags(9, PSPF_ADDBOB, false);
+				A_OverlayFlags(9, PSPF_ADDWEAPON, false);
+				pp.rushOrbShown = true;
+			}
+			A_OverlayOffset(9, ox, oy);
 		}
-		if (want && !pp.rushOrbShown)
-		{
-			A_Overlay(9, "RushOrbOverlay");
-			A_OverlayOffset(9, 64, 8);
-			A_OverlayFlags(9, PSPF_ADDBOB, false);
-			A_OverlayFlags(9, PSPF_ADDWEAPON, false);
-			pp.rushOrbShown = true;
-		}
-		else if (!want && pp.rushOrbShown)
+		else if (pp.rushOrbShown)
 		{
 			HideRushOrb(pp);
 		}
 	}
 
-	// Keep the PISH state selector in sync with the arming phase.  Raise frames
-	// 0-4 are PISH A-E, each held for three tics (wind-up + four Aseprite
-	// frames); the high-ready bob is F-H and the lunge bob is I-K.
+	// Keep the PISH state selector in sync with the arming phase.  PISH A is
+	// the quick wind-up (2 tics); PISH B-E are the four Aseprite frames (5
+	// tics each, with E becoming the held high-ready pose).  There are no
+	// separate bob or lunge variants: E is also the lunge pose.
 	action void UpdateRushArmCVars(PlasmaPlayer pp)
 	{
 		if (player == null) { return; }
@@ -862,19 +872,15 @@ class PlasmaPistol : Pistol replaces Pistol
 
 		if (pp.rushArmPhase == 1)
 		{
-			int idx = 0;
-			if (pp.rushActive)
-			{
-				int t = level.time - pp.rushStartTic;
-				if (t < 0) { t = 0; }
-				idx = 8 + ((t / 2) % 3);
-			}
-			else
+			int idx = 4;
+			if (!pp.rushActive)
 			{
 				int elapsed = level.time - pp.rushArmStartTic;
 				if (elapsed < 0) { elapsed = 0; }
-				if (elapsed < 15) { idx = elapsed / 3; }
-				else { idx = 5 + (((elapsed - 15) / 3) % 3); }
+				if (elapsed < 2) { idx = 0; }
+				else if (elapsed < 7) { idx = 1; }
+				else if (elapsed < 12) { idx = 2; }
+				else if (elapsed < 17) { idx = 3; }
 			}
 			phase.SetInt(1);
 			frame.SetInt(idx);
@@ -882,8 +888,12 @@ class PlasmaPistol : Pistol replaces Pistol
 		else if (pp.rushArmPhase == 2)
 		{
 			int elapsed = level.time - pp.rushLowerStartTic;
-			int idx = pp.rushLowerFrom - (elapsed / 3);
-			if (idx < 0) { idx = 0; }
+			int idx = 0;
+			if (pp.rushLowerFrom > 0)
+			{
+				int toWindup = pp.rushLowerFrom * 5;
+				if (elapsed < toWindup) { idx = pp.rushLowerFrom - (elapsed / 5); }
+			}
 			phase.SetInt(2);
 			frame.SetInt(idx);
 		}
@@ -912,7 +922,11 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (pp.rushArmPhase != 1) { return; }
 		int elapsed = level.time - pp.rushArmStartTic;
 		if (elapsed < 0) { elapsed = 0; }
-		pp.rushLowerFrom = (elapsed >= 15) ? 4 : (elapsed / 3);
+		if (elapsed < 2) { pp.rushLowerFrom = 0; }
+		else if (elapsed < 7) { pp.rushLowerFrom = 1; }
+		else if (elapsed < 12) { pp.rushLowerFrom = 2; }
+		else if (elapsed < 17) { pp.rushLowerFrom = 3; }
+		else { pp.rushLowerFrom = 4; }
 		pp.rushLowerStartTic = level.time;
 		pp.rushArmPhase = 2;
 		ClearRushGlow(pp);
@@ -986,7 +1000,6 @@ class PlasmaPistol : Pistol replaces Pistol
 		ClearRushArm(pp);
 
 		A_StartSound("weapons/rocklx", CHAN_WEAPON);
-		A_Quake(6, 10, 0, 0);
 		BreakOwnShield();
 	}
 
@@ -1004,36 +1017,11 @@ class PlasmaPistol : Pistol replaces Pistol
 		A_Print("Shield destroyed");
 	}
 
-	// No-sprites running feel for the lunge. One visual stride is four of the
-	// 32-unit microsteps, so the 384-unit cap is three strides. The teleport
-	// leaves the engine no velocity to drive its own running bob, so feed it a
-	// running-strength bob, bounce the view position directly, and add a short
-	// quake at each footfall. Called after every successful microstep.
-	action void RushRunningFx(PlasmaPlayer pp)
-	{
-		if (player == null || pp.rushSteps <= 0) { return; }
-		int index = pp.rushSteps - 1;
-		int phase = index % 4;
-		if (index / 4 > 2) { return; }	// three visual steps at most
-
-		// Engine weapon bob. The engine clears player.bob from velocity each tic,
-		// so this has to be refreshed every rush tic.
-		player.bob = 16.0;
-
-		// Camera bob: 0, down, 0, up across the four tics of a stride. Changing
-		// the view height directly affects the camera, not just the weapon.
-		if (phase == 1) { player.viewz -= 3.0; }
-		else if (phase == 3) { player.viewz += 3.0; }
-
-		// The footfall lands at the start of each visual stride.
-		if (phase == 0) { A_Quake(1.5, 4, 0, 0); }
-	}
-
 	// One tic of the lunge. Returns true while it should continue.
 	action bool RushStep(PlasmaPlayer pp, Actor me)
 	{
 		// Weapon zero-duration frames can call ShieldTick twice in one tic.
-		// A step is one 32-unit move; do not double-move or double-apply the bob.
+		// A step is one 32-unit move; do not double-move.
 		if (pp.rushDoneTic == level.time) { return true; }
 		pp.rushDoneTic = level.time;
 
@@ -1055,7 +1043,6 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 
 		pp.rushSteps++;
-		RushRunningFx(pp);
 
 		// Anything alive in front, close enough to be reached.
 		ThinkerIterator it = ThinkerIterator.Create("Actor");
@@ -1306,13 +1293,19 @@ class PlasmaPistol : Pistol replaces Pistol
 			}
 		}
 
-		if (pp.rushArmPhase == 2 &&
-			(level.time - pp.rushLowerStartTic) / 3 > pp.rushLowerFrom)
+		if (pp.rushArmPhase == 2)
 		{
-			pp.rushArmPhase = 0;
-			pp.rushArmStartTic = 0;
-			pp.rushLowerFrom = 0;
-			pp.rushLowerStartTic = 0;
+			int lowElapsed = level.time - pp.rushLowerStartTic;
+			bool lowDone = (pp.rushLowerFrom <= 0)
+				? (lowElapsed >= 2)
+				: (lowElapsed >= pp.rushLowerFrom * 5 + 2);
+			if (lowDone)
+			{
+				pp.rushArmPhase = 0;
+				pp.rushArmStartTic = 0;
+				pp.rushLowerFrom = 0;
+				pp.rushLowerStartTic = 0;
+			}
 		}
 		UpdateRushArmCVars(pp);
 
@@ -1688,7 +1681,8 @@ class PlasmaPistol : Pistol replaces Pistol
 	// selected frame. RushAnimTick is used after the first displayed frame so a
 	// tick that entered here from Ready/ShieldHoldLoop does not call ShieldTick
 	// twice. A quick rush-key tap cancels and reverses before the high-ready
-	// frames; right-click during the raise commits straight to the lunge bob.
+	// frames; right-click during the raise commits straight to the static
+	// muzzle-up lunge pose (PISH E).
 	RushAnimTick:
 		PISG A 0 { ShieldCue(); ShieldTick(); }
 		Goto RushAnimNext;
@@ -1699,13 +1693,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 1, "RushFrameB");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 2, "RushFrameC");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 3, "RushFrameD");
-		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 4, "RushFrameE");
-		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 5, "RushFrameF");
-		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 6, "RushFrameG");
-		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 7, "RushFrameH");
-		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 8, "RushFrameI");
-		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 9, "RushFrameJ");
-		Goto RushFrameK;
+		Goto RushFrameE;
 	RushFrameA:
 		PISH A 1;
 		Goto RushAnimTick;
@@ -1720,24 +1708,6 @@ class PlasmaPistol : Pistol replaces Pistol
 		Goto RushAnimTick;
 	RushFrameE:
 		PISH E 1;
-		Goto RushAnimTick;
-	RushFrameF:
-		PISH F 1;
-		Goto RushAnimTick;
-	RushFrameG:
-		PISH G 1;
-		Goto RushAnimTick;
-	RushFrameH:
-		PISH H 1;
-		Goto RushAnimTick;
-	RushFrameI:
-		PISH I 1;
-		Goto RushAnimTick;
-	RushFrameJ:
-		PISH J 1;
-		Goto RushAnimTick;
-	RushFrameK:
-		PISH K 1;
 		Goto RushAnimTick;
 	RushAnimExit:
 		Goto Ready;

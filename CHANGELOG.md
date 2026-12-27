@@ -4,6 +4,27 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## High-ready raise anchored at the pull-down, marked plasma, no bob/shake (working, 2026-12-28)
+
+**Changed**
+
+- The owner's white discs in `graphics/high-ready-raise.ase` are now treated as
+  plasma-position markers: the tool strips them from the gun frames and the
+  charge orb is visible for the whole hold, moving to each frame's marked
+  position (106,83 → 125,68 → 132,56 → 139,51; the wind-up/first Aseprite frame
+  share the first offset and E/lunge use the last).
+- The raise is anchored at the pull-down position (15px left / 30px down)
+  instead of the normal high-ready footprint, so the arm exits the bottom of
+  the view and the under-arm gap is gone. The high-ready pose is now lower-left
+  while keeping the same 150px art size.
+- `PISH` is trimmed to A–E: A is the 2-tic idle pull-down, B–E are the four
+  Aseprite frames at 5 tics each, and E is the static hold/lunge pose. The
+  high-ready bob, lunge bob/tilt frames and every extra stretch variant are
+  removed.
+- The rush footfall view/weapon bob, footfall quake and explosion quake are
+  removed; the lunge moves at 32-unit steps with the gun and camera steady.
+- The previous 3-tic-per-frame raise and A-H/B-E/F-H/I-K mapping are retired.
+
 ## High-ready raise from the idle wind-up and Aseprite frames (working, 2026-12-27)
 
 **Changed**

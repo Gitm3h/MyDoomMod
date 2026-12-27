@@ -303,23 +303,25 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   firing lockout, so the trigger pull cannot become an immediate normal shot.
 - **Explosion rush** — hold its own key with the gauge full to lift the pistol
   into a high-ready/muzzle-up pose and start a **40-tic** window. The raise
-  first dips the current charged idle gun 15 px left and 30 px down, then plays
-  the four Aseprite rise frames. The warm-gold halo starts with the hold; a
-  gold charge orb condenses above the muzzle once the last rise frame appears.
-  Right-click within the window to commit: the shield comes up and the player
-  lunges up to **384 units**, the charge going off on the first enemy reached,
-  on a wall, or at the end of the lunge. Right-click during the raise commits
-  immediately. The enemy hit takes a heavy direct hit,
-  everything nearby takes the splash, and the shield takes the backblast so the
-  player takes none. The blast shatters the shield and starts its 3-second
-  rebuild. While the lunge runs, the view and weapon bob and up to three steps
-  each add a short screen shake; the **PISH** high-ready/lunge frames stay
-  muzzle-up through it. Releasing the rush key before the right-click, or
-  letting the window expire, lowers the gun and clears the halo/orb. After an
-  expiry the key must be released and pressed again to rearm. Left-click is
-  intentionally suppressed while the gun is in the high-ready states. The rush
-  key goes first; the right-click is the shield key. If the shield is already
-  held, release and click it again inside the window.
+  first dips the current charged idle gun 15 px left and 30 px down, then keeps
+  the gun at that lower-left anchor while the four Aseprite rise frames play;
+  the arm therefore runs out of the bottom of the view instead of ending in a
+  gap. The warm-gold halo and the gold charge orb start with the hold; the orb
+  follows the marked plasma position above the gun through all four rise
+  frames. Right-click within the window to commit: the shield comes up and the
+  player lunges up to **384 units**, the charge going off on the first enemy
+  reached, on a wall, or at the end of the lunge. Right-click during the raise
+  commits immediately. The enemy hit takes a heavy direct hit, everything
+  nearby takes the splash, and the shield takes the backblast so the player
+  takes none. The blast shatters the shield and starts its 3-second rebuild.
+  The lunge is steady: the gun stays static on the high-ready pose and the
+  charge orb, with no view bob, weapon bob or screen shake. Releasing the rush
+  key before the right-click, or letting the window expire, lowers the gun and
+  clears the halo/orb. After an expiry the key must be released and pressed
+  again to rearm. Left-click is intentionally suppressed while the gun is in
+  the high-ready states. The rush key goes first; the right-click is the shield
+  key. If the shield is already held, release and click it again inside the
+  window.
 
 ### One-time setup
 
