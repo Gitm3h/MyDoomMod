@@ -20,11 +20,11 @@ These owner-supplied sheets are the current standard:
 - **Explosive variants:** `PLSP` A–F and `PLSQ` A–G are full-size orange
   recolours of the same two burst shapes (80×80 and 80×135), used to alternate
   explosive-bolt impacts. They reuse the shapes, not a new source sheet.
-- **Travel bolts:** the in-flight loop uses PD1 frame 7 → PD2 frame 6 → PD2
-  frame 7 at 32×32, with blue `PLSS`, heavy-orange `PLSH` and parry-red `PLSR`
-  variants. The frames are cropped from the same plasma-death sheets. The low
-  intensity halo is trimmed and flight is normal-blended, fully opaque; the
-  death states switch back to additive for the impact glow.
+- **Travel bolts:** `graphics/plasma-bolts.png` is a 3×3 sheet; rows are blue
+  `PLSS`, heavy-orange `PLSH` and parry-red `PLSR`, and columns A–C are the
+  in-flight loop at 32×32. The sheet's own alpha is used. Flight is
+  normal-blended and fully opaque; the death states switch back to additive for
+  the impact glow.
 
 The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
 2 tics. `PLSE` is the bottom row of the first 6×2 plasma-death sheet, 48×48 at
@@ -71,8 +71,8 @@ Unless the owner explicitly asks for one of these, do not mix them in:
   orange/gold is the heavy/shield family.
 - Photoreal smoke, dust, or fire-only effects.
 - Normal-blending the impact/shield effects (the in-flight travel bolt is the
-  deliberate exception: normal-blended and opaque, with its halo trimmed). The
-  additive glow and bright overlapping layers are part of the impact style.
+  deliberate exception: normal-blended and opaque). The additive glow and bright
+  overlapping layers are part of the impact style.
 - A new sheet or generator with a different palette, rendering model, or motion
   grammar.
 

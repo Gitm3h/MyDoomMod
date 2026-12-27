@@ -1,59 +1,39 @@
-"""Build the three-frame in-flight plasma bolt loop from the death sheets.
+"""Build the three-frame in-flight plasma bolt sets from plasma-bolts.png.
 
-The loop is exactly the frames the owner specified, in this order:
+`graphics/plasma-bolts.png` is a 3x3 RGBA sheet with transparency baked in.
+Rows are colour variants and columns are the animation frames:
 
-    A  plasma-death.1.jpeg  frame 7
-    B  plasma-death.2.jpeg  frame 6
-    C  plasma-death.2.jpeg  frame 7
+    row 0  PLSS  blue
+    row 1  PLSH  heavy orange
+    row 2  PLSR  parry red
 
-Frames are 32x32 so the starburst rays and ring structure survive; the burst
-core is centred on the `grAb` origin (16,16).  Each source cell is cropped to a
-224x224 square around its bright mass, given a soft radial edge fade, then
-downscaled.  Low-intensity halo is trimmed (threshold 48) so the frames read
-crisp under normal blending.  The blue set is direct; the heavy (orange) and
-parry (red) sets are hue-rotated from the same three frames.
+    columns A, B, C are read left to right.
+
+Each cell is resized from the sheet to 32x32 and centred at grAb (16,16).  The
+frames keep the sheet's own alpha (no halo keying is applied).  The in-flight
+bolts are normal-blended at alpha 1.0 in ZScript.
 
 Usage:
     python tools/make_bolt_travel_sprites.py
 """
-import colorsys
 import os
 import struct
 import zlib
 
-import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPRITES = os.path.join(ROOT, "mod", "sprites")
-SHEETS = {
-    1: os.path.join(ROOT, "graphics", "plasma-death.1.jpeg"),
-    2: os.path.join(ROOT, "graphics", "plasma-death.2.jpeg"),
-}
-# sheet, 1-based frame number, square crop top-left
-FRAMES = (
-    (1, 7, 0, 4),    # A
-    (2, 6, 0, 92),   # B
-    (2, 7, 0, 84),   # C
-)
+SHEET = os.path.join(ROOT, "graphics", "plasma-bolts.png")
 LETTERS = "ABC"
-COLUMNS = 6
-ROWS = 2
-CROP_SIZE = 224
+ROWS = 3
+COLUMNS = 3
 SIZE = 32
 OFFSET = (SIZE // 2, SIZE // 2)
-FADE_START = 0.88
-# Trim the low-intensity halo; the in-flight bolt is normal-blended and needs
-# crisp edges rather than an additive-looking glow.
-ALPHA_THRESHOLD = 48
-# Heavy keeps the orange target; the parry cue is rotated to a true red rather
-# than the older magenta-leaning hue.
-HEAVY_SHIFT = 178
-RED_SHIFT = 153
 VARIANTS = (
     ("PLSS", 0),
-    ("PLSH", HEAVY_SHIFT),
-    ("PLSR", RED_SHIFT),
+    ("PLSH", 1),
+    ("PLSR", 2),
 )
 
 
@@ -92,70 +72,27 @@ def verify(path):
     return im.size, offset
 
 
-def shift_hue(im, degrees):
-    """Rotate hue by `degrees`, preserving alpha."""
-    if degrees == 0:
-        return im
-    out = Image.new("RGBA", im.size)
-    px, dst = im.load(), out.load()
-    for y in range(im.size[1]):
-        for x in range(im.size[0]):
-            r, g, b, a = px[x, y]
-            if a == 0:
-                dst[x, y] = (0, 0, 0, 0)
-                continue
-            h, s, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
-            r2, g2, b2 = colorsys.hsv_to_rgb(
-                (h + degrees / 360.0) % 1.0, s, v)
-            dst[x, y] = (int(r2 * 255), int(g2 * 255), int(b2 * 255), a)
-    return out
-
-
-def source_frame(sheet, frame_number, crop_left, crop_top):
-    cell_w = sheet.width // COLUMNS
-    cell_h = sheet.height // ROWS
-    index = frame_number - 1
-    row, col = divmod(index, COLUMNS)
-    cell = sheet.crop(
-        (col * cell_w, row * cell_h,
-         (col + 1) * cell_w, (row + 1) * cell_h)
-    )
-    crop = cell.crop(
-        (crop_left, crop_top,
-         crop_left + CROP_SIZE, crop_top + CROP_SIZE)
-    )
-    yy, xx = np.mgrid[0:CROP_SIZE, 0:CROP_SIZE].astype(np.float32)
-    radius = np.sqrt(
-        (xx - (CROP_SIZE - 1) / 2.0) ** 2
-        + (yy - (CROP_SIZE - 1) / 2.0) ** 2
-    )
-    rho = radius / (CROP_SIZE / 2.0)
-    fade = np.clip((1.0 - rho) / (1.0 - FADE_START), 0.0, 1.0)
-    fade = fade * fade * (3.0 - 2.0 * fade)
-    arr = np.asarray(crop).astype(np.float32) * fade[:, :, None]
-    small = Image.fromarray(
-        np.clip(arr, 0, 255).astype(np.uint8)
-    ).resize((SIZE, SIZE), Image.LANCZOS)
-    rgb = np.asarray(small).copy()
-    alpha = (rgb.max(axis=2) > ALPHA_THRESHOLD).astype(np.uint8) * 255
-    rgb[alpha == 0] = 0
-    return Image.fromarray(np.dstack((rgb, alpha)), "RGBA")
+def cell_bounds(length, count):
+    return [round(i * length / count) for i in range(count + 1)]
 
 
 def main():
-    sheets = {
-        key: Image.open(path).convert("RGB")
-        for key, path in SHEETS.items()
-    }
-    frames = [
-        source_frame(sheets[sheet], frame_number, left, top)
-        for sheet, frame_number, left, top in FRAMES
-    ]
-    for prefix, degrees in VARIANTS:
-        for letter, frame in zip(LETTERS, frames):
-            out = shift_hue(frame, degrees)
+    sheet = Image.open(SHEET).convert("RGBA")
+    x_bounds = cell_bounds(sheet.width, COLUMNS)
+    y_bounds = cell_bounds(sheet.height, ROWS)
+
+    for prefix, row in VARIANTS:
+        for index, letter in enumerate(LETTERS):
+            cell = sheet.crop(
+                (x_bounds[index], y_bounds[row],
+                 x_bounds[index + 1], y_bounds[row + 1])
+            )
+            # Resize premultiplied so transparent edges do not bleed RGB.
+            frame = cell.convert("RGBa").resize(
+                (SIZE, SIZE), Image.LANCZOS
+            ).convert("RGBA")
             path = os.path.join(SPRITES, "%s%s0.png" % (prefix, letter))
-            save(out, path, OFFSET)
+            save(frame, path, OFFSET)
             size, offset = verify(path)
             print("%s%s  0  %dx%d  offset=%s" % (
                 prefix, letter, size[0], size[1], offset))

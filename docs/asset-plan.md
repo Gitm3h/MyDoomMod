@@ -40,7 +40,7 @@ not need replacing for a licence reason, only where they are visibly Doom.
 | # | Asset | Source today | Used by | Chunk |
 |---|---|---|---|---|
 | 1 | Pistol sprite set `PISG` | Owner art (truecolor) | our weapon | **2** |
-| 2 | Bolt projectile `PLSS`/`PLSR`/`PLSH` | Owner frames: PD1 frame 7, PD2 frame 6, PD2 frame 7; three-frame loop, blue/orange/red variants | `FastPlasmaBall`, `RedPlasmaBall`, `HeavyPlasmaBall` | **3** |
+| 2 | Bolt projectile `PLSS`/`PLSR`/`PLSH` | Owner `plasma-bolts.png` 3×3 sheet: rows blue/orange/red, columns A–C; 32×32 travel loop | `FastPlasmaBall`, `RedPlasmaBall`, `HeavyPlasmaBall` | **3** |
 | 3 | Plasma explosion `PLSE`/`PLSD`/`PLSP`/`PLSQ`/`PLSO`; shield explosion `PLSB`/`PLSG` | `PLSE`/`PLSD` from the plasma-death sheets; full-size orange `PLSP`/`PLSQ` recolours of those two; `PLSO` owner art (blocked-melee bloom only); `PLSB`/`PLSG` from the owner's shield sheets | ordinary alternating impacts, explosive alternating impacts, blocked-melee bloom, shield blast sphere, rush hemisphere | **3** |
 | 4 | Zombieman `POSS` set | Doom | `PlasmaZombie`, 18 frames | **4** |
 | 5 | Ammo pickup sprite (cell) | Doom | `SmallCell` | **5** |
@@ -201,7 +201,8 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
 The two plasma visuals, from art by the project owner.
 
 - **Delivered:** three-frame travel sets `PLSS` A–C, `PLSR` A–C and `PLSH`
-  A–C (32×32, centred, halo-trimmed, normal-blended in flight), using PD1 frame 7, PD2 frame 6, PD2 frame 7 in that order;
+  A–C (32×32, centred, normal-blended in flight) cut from the 3×3 owner
+  `graphics/plasma-bolts.png` sheet (rows blue/orange/red, columns A–C);
   ordinary blue impact `PLSE` from the bottom row of
   `graphics/plasma-death.1.jpeg` (48×48, six frames) and its
   alternate `PLSD` from frames 6–12 of `graphics/plasma-death.2.jpeg` (48×81,
@@ -219,8 +220,8 @@ The two plasma visuals, from art by the project owner.
   survives. The earlier smooth-orb, first-sheet and cel passes are superseded.
 - **How they are made:** `tools/make_bolt_sprites.py` now writes only `PLSO`
   from the Aseprite explosion exports. `tools/make_bolt_travel_sprites.py`
-  crops the three travel frames from the plasma-death sheets and derives the
-  blue, orange and red sets. `tools/make_plasma_death_sprites.py` makes `PLSE`
+  cuts the 3×3 `plasma-bolts.png` sheet into the three colour sets.
+  `tools/make_plasma_death_sprites.py` makes `PLSE`
   (48×48), `PLSD` (48×81), and their full-size orange recolours `PLSP` (80×80)
   and `PLSQ` (80×135) from the two plasma-death sheets;
   `tools/make_shield_explosions.py` slices the current blast and rush sheets

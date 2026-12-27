@@ -4,6 +4,18 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Travel bolts from plasma-bolts.png (working, 2026-12-27)
+
+**Changed**
+
+- Replaced the death-sheet travel crops with the owner's `graphics/plasma-bolts.png`
+  3×3 sheet: rows are blue `PLSS`, heavy-orange `PLSH`, parry-red `PLSR`;
+  columns A–C are the travel loop. Each cell becomes a 32×32 sprite at
+  `grAb` (16,16), using the sheet's own alpha.
+- In-flight normal blending at alpha 1.0 remains; death states still switch to
+  additive. The old death-sheet travel tool path and unused extra frames are
+  removed.
+
 ## Crisper in-flight plasma bolts (working, 2026-12-27)
 
 **Changed**
