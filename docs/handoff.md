@@ -8,7 +8,7 @@ close of a session, read at the opener of every session, by all three chats.
 
 Holder: none
 In flight: nothing
-Next action: owner playtests the full-glow heavy-shot electricity redo from the seven unique panels of the new grid (first two arcs over the firing flashes, the three big surges under the gun on the peak/early return, clean PIHR B/C, then two small surges over the gun on PIHS A/B before the final clean C tic), the doubled-delay heavy recoil with the PIHR return steps, the deeper heavy-shot kickback (X/[ / ]), the orange full-charge idle with the Y/Y/Z/Z fade and heavy-shot X pulse, the centered C–F firing pose with the midway B transition and bob-only bolt spawn, the cleaned eight-frame idle loop built from the direct PNG exports (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and hand-drawn charged/firing art are owner-led and deferred
+Next action: owner playtests the new shield explosion visuals (orange sphere for the shield blast, orange upper-hemisphere ground dome for the shield rush, both expanding then collapsing and fading) alongside the full-glow heavy-shot electricity redo from the seven unique panels of the new grid (first two arcs over the firing flashes, the three big surges under the gun on the peak/early return, clean PIHR B/C, then two small surges over the gun on PIHS A/B before the final clean C tic), the doubled-delay heavy recoil with the PIHR return steps, the deeper heavy-shot kickback (X/[ / ]), the orange full-charge idle with the Y/Y/Z/Z fade and heavy-shot X pulse, the centered C–F firing pose with the midway B transition and bob-only bolt spawn, the cleaned eight-frame idle loop built from the direct PNG exports (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and hand-drawn charged/firing art are owner-led and deferred
 Blocked on: nothing
 Last session: 2026-12-25/27, implementation chat, extended the idle loop to
               eight frames (PISG G–N; idle.1–idle.8 at a 2-tic cadence); the
@@ -47,7 +47,11 @@ Last session: 2026-12-25/27, implementation chat, extended the idle loop to
               promoting panel 6 to the third big surge, dropping small3 and
               PIHS C, and returning the C split to 4/4/1 with PIHS A/B), removed the
               rejected PALETTE and restored truecolor
-              gun/bolt art; owner confirmed the D-frame projectile looks right
+              gun/bolt art; owner confirmed the D-frame projectile looks right;
+              then replaced the shield blast/rush visuals with the generated orange
+              sphere/hemisphere sets (10 frames x 2 tics, expand then implode),
+              adding a ground flag to ShieldBurstAt and removing the extra rush
+              PlasmaBloom spawn
 
 ---
 

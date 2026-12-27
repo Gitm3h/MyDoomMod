@@ -4,6 +4,24 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Shield blast sphere and rush ground hemisphere (working, 2026-12-27)
+
+**Added**
+
+- `ShieldBlastBloom` / `PLSB`: a full orange sphere in 10 frames of 2 tics
+  (20 tics). It expands from a small core, contracts inward and fades out.
+- `ShieldRushBloom` / `PLSG`: the same orange color, texture and radius curve,
+  masked to the upper half so the flat base sits at the ground detonation.
+- `tools/make_shield_explosions.py` builds both truecolor 160×160 sets with
+  centered `grAb` (80,80).
+
+**Changed**
+
+- `ShieldBurstAt` now chooses the sphere or ground hemisphere with a `ground`
+  flag; shield blast and heavy-bolt shield hits use the sphere, the rush uses
+  the hemisphere. The rush's extra scaled `PlasmaBloom` spawn is removed.
+- Blocked-melee feedback still uses the existing small `PlasmaBloom` (`PLSO`).
+
 ## Full-glow heavy electricity redo (working, 2026-12-27)
 
 **Changed**

@@ -253,9 +253,8 @@ class HeavyPlasmaBall : FastPlasmaBall
 
 
 // ---------------------------------------------------------------------------
-// Visual only: the shield burst. Same expanding, fading frames as the heavy
-// bolt's own blast, but no A_Explode - the shield decides who gets hurt, so the
-// player holding it can be skipped.
+// Small visual-only reaction for a blocked melee hit. The shield's own blast
+// and rush use the dedicated sphere/hemisphere actors below.
 // ---------------------------------------------------------------------------
 class PlasmaBloom : Actor
 {
@@ -264,8 +263,6 @@ class PlasmaBloom : Actor
 		+NOINTERACTION
 		+NOGRAVITY
 		RenderStyle "Add";
-		// Uses the orange explosion set (PLSO), the same one an explosive bolt's
-		// impact uses, so a burst on the shield reads as the same event.
 	}
 	States
 	{
@@ -275,6 +272,64 @@ class PlasmaBloom : Actor
 		PLSO C 4 Bright { A_SetScale(1.9); alpha = 0.40; }
 		PLSO D 4 Bright { A_SetScale(2.7); alpha = 0.18; }
 		PLSO E 4 Bright { A_SetScale(3.4); alpha = 0.05; }
+		Stop;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Shield blast visual: a full orange sphere that expands, then contracts and
+// fades in on itself. The sprite frames carry the size and opacity timing.
+// ---------------------------------------------------------------------------
+class ShieldBlastBloom : Actor
+{
+	Default
+	{
+		+NOINTERACTION
+		+NOGRAVITY
+		RenderStyle "Add";
+	}
+	States
+	{
+	Spawn:
+		PLSB A 2 Bright;
+		PLSB B 2 Bright;
+		PLSB C 2 Bright;
+		PLSB D 2 Bright;
+		PLSB E 2 Bright;
+		PLSB F 2 Bright;
+		PLSB G 2 Bright;
+		PLSB H 2 Bright;
+		PLSB I 2 Bright;
+		PLSB J 2 Bright;
+		Stop;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Shield rush visual: the same orange energy and radius curve, but only the
+// upper half of the sphere so the flat base sits at the ground detonation.
+// ---------------------------------------------------------------------------
+class ShieldRushBloom : Actor
+{
+	Default
+	{
+		+NOINTERACTION
+		+NOGRAVITY
+		RenderStyle "Add";
+	}
+	States
+	{
+	Spawn:
+		PLSG A 2 Bright;
+		PLSG B 2 Bright;
+		PLSG C 2 Bright;
+		PLSG D 2 Bright;
+		PLSG E 2 Bright;
+		PLSG F 2 Bright;
+		PLSG G 2 Bright;
+		PLSG H 2 Bright;
+		PLSG I 2 Bright;
+		PLSG J 2 Bright;
 		Stop;
 	}
 }
@@ -657,15 +712,8 @@ class PlasmaPistol : Pistol replaces Pistol
 		{
 			victim.DamageMobj(me, me, 100, 'PlasmaSplash', 0, 0);
 		}
-		ShieldBurstAt(at, me);
+		ShieldBurstAt(at, me, true);
 
-		// The burst helper spawns a small bloom; a rush deserves a real one.
-		Actor big = Spawn("PlasmaBloom", at, ALLOW_REPLACE);
-		if (big != null)
-		{
-			big.scaleX = 3.0;
-			big.scaleY = 3.0;
-		}
 		A_StartSound("weapons/rocklx", CHAN_WEAPON);
 		A_Quake(6, 10, 0, 0);
 		BreakOwnShield();
@@ -1125,8 +1173,8 @@ class PlasmaPistol : Pistol replaces Pistol
 
 	// Detonation shared by a heavy bolt hitting the shield and the shield's own
 	// blast: everything inside the radius is hurt except the shield holder, who
-	// is only shoved.
-	action void ShieldBurstAt(Vector3 blastPos, Actor me)
+	// is only shoved. `ground` selects the hemisphere rush visual.
+	action void ShieldBurstAt(Vector3 blastPos, Actor me, bool ground)
 	{
 		// Damage is applied after collecting, never inside the iterator: killing
 		// an actor mid-iteration is what crashed the earlier scan.
@@ -1156,7 +1204,14 @@ class PlasmaPistol : Pistol replaces Pistol
 			}
 		}
 
-		Spawn("PlasmaBloom", blastPos, ALLOW_REPLACE);
+		if (ground)
+		{
+			Spawn("ShieldRushBloom", blastPos, ALLOW_REPLACE);
+		}
+		else
+		{
+			Spawn("ShieldBlastBloom", blastPos, ALLOW_REPLACE);
+		}
 
 		Vector3 push = me.pos - blastPos;
 		push.z = 0;
@@ -1169,7 +1224,7 @@ class PlasmaPistol : Pistol replaces Pistol
 
 	action void ShieldBurst(Actor bolt, Actor me)
 	{
-		ShieldBurstAt(bolt.pos, me);
+		ShieldBurstAt(bolt.pos, me, false);
 	}
 
 	// The shield's own attack: with a full gauge, primary fire detonates a bolt
@@ -1191,7 +1246,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		double ay = sin(me.angle);
 		Vector3 blastPos = me.pos + (ax * 56.0, ay * 56.0, me.height * 0.5);
 
-		ShieldBurstAt(blastPos, me);
+		ShieldBurstAt(blastPos, me, false);
 		A_StartSound("weapons/rocklx", CHAN_WEAPON);
 		BreakOwnShield();
 	}
