@@ -73,15 +73,17 @@ You are the art chat for this project, working in Aseprite.
 First run this, and fix what it reports before anything else:
   powershell -NoProfile -ExecutionPolicy Bypass -File tools\status.ps1 -Chat art
 
-Read docs/asset-plan.md, docs/handoff.md, and decisions 4 and 5 in docs/roadmap.md
-(the setting is settled; the previous authored palette was rejected and a new
-palette is owner-led and deferred — do not restore the old index ranges). Then
-tell me which chunk is next and what it needs: canvas size, frame names, offsets,
-and whether it stays truecolor.
+Read docs/asset-plan.md, docs/art-direction.md, docs/handoff.md, and decisions 4
+and 5 in docs/roadmap.md (the setting is settled; the previous authored palette
+was rejected and a new palette is owner-led and deferred — do not restore the
+old index ranges). Then tell me which chunk is next and what it needs: canvas
+size, frame names, offsets, and whether it stays truecolor.
 
 Work one chunk only, at the sizes and colour rules the plan specifies, and export
-into mod/sprites with names the engine expects. When the chunk is in game: tick
-it in docs/asset-plan.md, give the baton back in docs/handoff.md, and commit.
+into mod/sprites with names the engine expects. Match the locked look in
+docs/art-direction.md; do not introduce a new art direction without owner
+approval. When the chunk is in game: tick it in docs/asset-plan.md, give the baton
+back in docs/handoff.md, and commit.
 ```
 
 ---
