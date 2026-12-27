@@ -4,6 +4,21 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Ordinary plasma impact from plasma-death sheet (working, 2026-12-27)
+
+**Changed**
+
+- Replaced the ordinary blue impact set `PLSE` with the six-frame bottom row of
+  `graphics/plasma-death.1.jpeg`; the top row is ignored because its side-on
+  projectile perspective is wrong for an impact. The new frames are 80×80 at
+  `grAb` (40,40), still six frames × 3 tics.
+- `FastPlasmaBall`'s Death state now switches to additive blending before frame
+  A so the sheet's black background drops out and its glow survives.
+  `RedPlasmaBall` inherits the same death art. Heavy `PLSO` and both shield
+  effects are unchanged.
+- Added `tools/make_plasma_death_sprites.py`; `tools/make_bolt_sprites.py` no
+  longer writes `PLSE`.
+
 ## Dedicated shield-rush sheet (working, 2026-12-27)
 
 **Changed**

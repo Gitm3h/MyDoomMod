@@ -4,25 +4,33 @@ Status: **locked by the owner on 2026-12-27.** This is the visual reference for
 shield/VFX work from here on. New effect art should match this lane; if a new
 piece wants to leave it, raise that before installing it.
 
-## Reference pair
+## Reference sets
 
-These two owner-supplied sheets are the current standard:
+These owner-supplied sheets are the current standard:
 
 - `graphics/shield-blast.jpeg` — full sphere shield blast, installed as `PLSB`
   (A–J).
 - `graphics/shield-rush.jpeg` — grounded shield rush; the upper half is
   installed as `PLSG` (A–J).
+- `graphics/plasma-death.1.jpeg` **bottom row only** — ordinary blue plasma
+  impact, installed as `PLSE` (A–F). The top row is rejected because its
+  side-on projectile perspective is wrong for an impact. `plasma-death.2.jpeg`
+  is not in use.
 
-Both are 5×2 sheets read row-major, sliced into 160×160 sprites at 10 frames ×
-2 tics, with additive blending. Black cells/keyed backgrounds are part of the
-effect, not a visible box.
+The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
+2 tics. The plasma-death sheet is 6×2; its bottom row becomes 80×80 sprites at
+six frames × 3 tics. All of these use additive blending. Black cells/keyed
+backgrounds are part of the effect, not a visible box.
 
 ## What the look is
 
-- **Truecolor, warm and self-luminous.** White-hot cores, pale yellow/peach
-  heat, saturated orange bodies, deep orange outer glow. Truecolor RGBA; no
-  authored palette is used.
-- **Red/orange-hot plasma energy**, not a clean geometric icon and not smoky
+- **Truecolor and self-luminous.** Truecolor RGBA, no authored palette. Hue
+  follows the energy family:
+  - Ordinary plasma bolts/impacts: blue/cyan with white-hot cores and a deep
+    blue outer glow.
+  - Heavy/shield bursts: orange/gold with white-hot cores, pale yellow/peach
+    heat, saturated orange bodies and a deep orange outer glow.
+- **Superheated plasma energy**, not a clean geometric icon and not smoky
   realism. Read it as an unstable, high-energy detonation.
 - **Layered energy structure:** nested shock rings/shells, radial spikes,
   curling plasma folds, broken arcs, flying embers and small detonation
@@ -43,7 +51,9 @@ Unless the owner explicitly asks for one of these, do not mix them in:
 
 - Cel shading, flat vector color blocks, or dark comic outlines.
 - Clean radial gradients, perfectly smooth glassy orbs, or symmetrical icons.
-- Cool/blue/cyan/purple/green plasma.
+- Swapping the established hue families, or introducing purple/green/other
+  plasma colors without approval. Blue/cyan is the ordinary-plasma family;
+  orange/gold is the heavy/shield family.
 - Photoreal smoke, dust, or fire-only effects.
 - Normal-blending changes chosen just to simplify the art; the additive glow
   and bright overlapping layers are part of this style.
@@ -52,8 +62,10 @@ Unless the owner explicitly asks for one of these, do not mix them in:
 
 ## How to check new work
 
-1. Put full frames next to `shield-blast.jpeg` / `shield-rush.jpeg` at 160 px.
-2. Check that the **palette, glow quality, silhouette vocabulary, and
+1. Put full frames next to the matching reference: `shield-blast.jpeg` /
+   `shield-rush.jpeg` for orange heavy/shield effects, or the bottom row of
+   `plasma-death.1.jpeg` for blue ordinary-plasma effects.
+2. Check that the **palette family, glow quality, silhouette vocabulary, and
    explosion-to-implosion motion** still belong to the same family.
 3. Keep the rush's grounded upper-half shape.
 4. If an effect would require a new direction, flag it before installing; do
@@ -64,4 +76,5 @@ Unless the owner explicitly asks for one of these, do not mix them in:
 The shield effects have already been through a smooth generated orb, an
 earlier symmetrical fire-sheet pass, and a cel-shaded red-plasma pass. Those
 are history, not references. The current `shield-blast.jpeg` +
-`shield-rush.jpeg` pair is the one to follow.
+`shield-rush.jpeg` shield pair and the bottom row of `plasma-death.1.jpeg` for
+blue plasma impacts are the references to follow.

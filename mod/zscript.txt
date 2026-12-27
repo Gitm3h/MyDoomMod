@@ -175,7 +175,13 @@ class FastPlasmaBall : PlasmaBall
 	States
 	{
 	Death:
-		PLSE ABCDEF 3 Bright;
+		PLSE A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); }
+		PLSE A 3 Bright;
+		PLSE B 3 Bright;
+		PLSE C 3 Bright;
+		PLSE D 3 Bright;
+		PLSE E 3 Bright;
+		PLSE F 3 Bright;
 		Stop;
 	Spawn:
 		// A bolt fired from inside the shield is spawned after that tic's scan and
