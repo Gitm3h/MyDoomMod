@@ -108,7 +108,9 @@ Last session: 2026-12-25/27, implementation chat, extended the idle loop to
               larger explosion bloom light takes over; then made a full-charge
               rush key press arm/refresh that aura through the 40-tic request
               buffer, with RushBegin extending it and the helper clearing its
-              owner reference when it self-expires
+              owner reference when it self-expires; then fixed the shield-held
+              gun freeze by mirroring the idle/charged/Y-Z weapon-frame loops
+              into ShieldHoldLoop with shield-specific labels
 
 ---
 

@@ -4,6 +4,17 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Shield hold keeps the gun idle animation (working, 2026-12-27)
+
+**Changed**
+
+- While the shield is held, the weapon no longer loops static `PISG A`/`PISG O`
+  frames. `ShieldHoldLoop` now mirrors the normal idle, full-charge and Y/Z
+  transition loops through shield-specific labels that return to `ShieldHoldLoop`
+  instead of `Ready`, keeping the gun animation running without resetting the
+  shield tap window. `A_WeaponReady` is still present on every displayed frame,
+  so the shield blast fire event keeps working.
+
 ## Rush aura arms on the key press (working, 2026-12-27)
 
 **Changed**

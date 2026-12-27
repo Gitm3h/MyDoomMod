@@ -368,18 +368,24 @@ final weapon: chunk 2 stays open.
   `install_gun_animations.py`) were removed from the repo on 2026-12-25; the
   `.ase` originals are still in the owner's Brainstorming folder and in git
   history. The new recoil frames reuse the PISG D–F letters.
-- **State wiring (A–Z plus `[`/`]`, `PIHR`, `PIHF`):** `Select` and `Deselect` show `PISG A`; the shield
-  hold shows `PISG A`, or `PISG O` while full charge is held. `Ready` runs the
+- **State wiring (A–Z plus `[`/`]`, `PIHR`, `PIHF`):** `Select` and `Deselect` show `PISG A`. `Ready` runs the
   per-tic shield work and jumps to `ReadyIdle`, which cycles
   `PISG G/H/I/J/K/L/M/N` on a 2-tic clock. With full charge `ReadyIdle` jumps to
   `ChargedIdle`; when the charge has just become full, `UpdateChargeTransition`
   plays `PISG Y` for two idle tics and `PISG Z` for two, then `ChargedIdle`
   cycles the orange `PISG P–W` loop. Both loops use `UpdateGunIdleFrame` via the
   `plp_gunframe` cvar; the transition is latched once by `plp_chargeprev` and
-  `plp_chargefade` and is cleared by `ClearChargeOnNewLevel`. Each idle state is
-  one tic and returns through `Ready`, so the per-tic shield work still runs.
-  `PISG A` remains the static blue idle fallback used by shield states and the
-  firing-return tails. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on
+  `plp_chargefade` and is cleared by `ClearChargeOnNewLevel`. Each normal idle
+  state is one tic and returns through `Ready`, so the per-tic shield work still
+  runs. While the shield is held, `ShieldHoldLoop` runs `ShieldCue`/`ShieldTick`
+  and mirrors the same idle, charged and Y/Z transition labels via the
+  shield-specific `ShieldIdleFrame*`, `ShieldChargedFrame*` and
+  `ShieldIdleTransition*` states; those return to `ShieldHoldLoop` instead of
+  `Ready`, which avoids calling `RaiseShield` every frame. Each mirrored frame
+  still carries `A_WeaponReady` so the blast fire event keeps working.
+  `PISG A` remains the static blue idle fallback used by shield entry/cooldown
+  and the firing-return tails; `PISG O` remains an unused static orange
+  fallback. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on
   `PISG D` (or `PISG X` for a heavy shot) with the charge change on the same
   zero-duration state. A normal shot then shows `D` 1, `E` 2, `F` 2 and `C` 5.
   A heavy shot shows `X` 1, `PIHF A` 1, `[` 5, `PIHR A` 4, `]` 4, `PIHR B` 4,
@@ -398,7 +404,8 @@ final weapon: chunk 2 stays open.
   orange to derive `PISG O` (static fallback) and `PISG P–W` (the eight loop
   frames) from the blue idle sources. At charge 4 the next shot is explosive:
   `ReadyIdle` fades `Y → Y → Z → Z` then runs the orange loop, and the charged
-  shield hold uses the orange static frame. The heavy shot swaps the one-tic D
+  shield hold uses that same transition and orange loop via its mirrored states.
+  The heavy shot swaps the one-tic D
   display for `PISG X`, an orange D remap plus the owner's additive
   `orange.pulse.png` layer, and follows it with `PIHF A`; the flashes now carry
   the first two grid arcs over the gun. `PISG Y`/`Z` add the owner's
