@@ -189,15 +189,17 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   base frames share the `--left`/`--bottom` anchors. It also derives the
   warm-gold charged-idle set (`PISG O`, `PISG P–W`) from the idle frames. The installed
   frames are truecolor RGBA.
-- **High-ready shield-rush art:** the approved Gemini render is
-  `graphics/high-ready.jpeg`. `tools/install_high_ready_frames.py` keys its
-  green backdrop, fills the green sight window with a dark lens, trims the
-  four-pixel left border strip, scales it to the locked **150px** height, and
-  builds the `PISH` set: A–H the eight raise/lower steps, I–K the high-ready
-  bob/tilt variants, and L–N the lunge variants. `PISH H` is 145×150 at
-  `grAb (-18,-18)`; A starts at +18°/0.78 scale and sits in the old idle's
-  screen footprint. The raise/lunge are generated from the high-ready render
-  itself, not new hand/AI frames; custom intermediates remain future work.
+- **High-ready shield-rush art:** the approved render is
+  `graphics/high-ready.jpeg`; the owner then made the raise animation in
+  `graphics/high-ready-raise.ase` with exported frames
+  `graphics/high-ready-raise-0..3.png`. `tools/install_high_ready_frames.py`
+  keys their green, fills the sight lens, removes the final frame's white
+  border, and scales all four by one common factor to the locked **150px**
+  height. The `PISH` set is now: A the wind-up (current gold charged idle,
+  15px left / 30px down), B–E the four Aseprite frames, F–H high-ready
+  bob/tilt, and I–K lunge. The raise uses **three tics per frame** for now;
+  the owner asked to try the Aseprite cadence and will say if it needs to be
+  slower. The final Aseprite frame (PISH E) is the 146×150 high-ready base.
   The gold charge orb uses `PLOR A–C`, copies of the approved gold heavy-bolt
   frames with zero offsets, as a non-damaging layer-9 overlay at screen
   (64,8).

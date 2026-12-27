@@ -4,6 +4,23 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## High-ready raise from the idle wind-up and Aseprite frames (working, 2026-12-27)
+
+**Changed**
+
+- Rebuilt the shield-rush raise: frame 1 is the current gold charged idle gun
+  shifted **15 px left and 30 px down**, then the four frames from
+  `graphics/high-ready-raise.ase` (exported as
+  `graphics/high-ready-raise-0..3.png`) play in order. Each raise frame is held
+  for **three tics** for now. The last Aseprite frame is the new 146×150
+  high-ready base.
+- `PISH` is remapped: A is the wind-up, B–E the Aseprite frames, F–H the
+  high-ready bob variants, and I–K the lunge variants. The 40-tic window is
+  unchanged (the raise now takes 15 tics). The charge orb appears when the last
+  raise frame starts and stays through the lunge.
+- This supersedes the previous rotate/grow raise built from the high-ready
+  render alone.
+
 ## High-ready shield rush (working, 2026-12-27)
 
 **Added**

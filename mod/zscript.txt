@@ -834,7 +834,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (pp.rushArmPhase == 1)
 		{
 			if (pp.rushActive) { want = true; }
-			else if (level.time - pp.rushArmStartTic >= 7) { want = true; }
+			else if (level.time - pp.rushArmStartTic >= 12) { want = true; }
 		}
 		if (want && !pp.rushOrbShown)
 		{
@@ -851,7 +851,8 @@ class PlasmaPistol : Pistol replaces Pistol
 	}
 
 	// Keep the PISH state selector in sync with the arming phase.  Raise frames
-	// 0-7 are PISH A-H, the high-ready bob is I-K, and the lunge bob is L-N.
+	// 0-4 are PISH A-E, each held for three tics (wind-up + four Aseprite
+	// frames); the high-ready bob is F-H and the lunge bob is I-K.
 	action void UpdateRushArmCVars(PlasmaPlayer pp)
 	{
 		if (player == null) { return; }
@@ -866,14 +867,14 @@ class PlasmaPistol : Pistol replaces Pistol
 			{
 				int t = level.time - pp.rushStartTic;
 				if (t < 0) { t = 0; }
-				idx = 11 + ((t / 2) % 3);
+				idx = 8 + ((t / 2) % 3);
 			}
 			else
 			{
 				int elapsed = level.time - pp.rushArmStartTic;
 				if (elapsed < 0) { elapsed = 0; }
-				if (elapsed < 8) { idx = elapsed; }
-				else { idx = 8 + (((elapsed - 8) / 3) % 3); }
+				if (elapsed < 15) { idx = elapsed / 3; }
+				else { idx = 5 + (((elapsed - 15) / 3) % 3); }
 			}
 			phase.SetInt(1);
 			frame.SetInt(idx);
@@ -881,7 +882,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		else if (pp.rushArmPhase == 2)
 		{
 			int elapsed = level.time - pp.rushLowerStartTic;
-			int idx = pp.rushLowerFrom - elapsed;
+			int idx = pp.rushLowerFrom - (elapsed / 3);
 			if (idx < 0) { idx = 0; }
 			phase.SetInt(2);
 			frame.SetInt(idx);
@@ -911,7 +912,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (pp.rushArmPhase != 1) { return; }
 		int elapsed = level.time - pp.rushArmStartTic;
 		if (elapsed < 0) { elapsed = 0; }
-		pp.rushLowerFrom = (elapsed < 7) ? elapsed : 7;
+		pp.rushLowerFrom = (elapsed >= 15) ? 4 : (elapsed / 3);
 		pp.rushLowerStartTic = level.time;
 		pp.rushArmPhase = 2;
 		ClearRushGlow(pp);
@@ -1306,7 +1307,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 
 		if (pp.rushArmPhase == 2 &&
-			level.time - pp.rushLowerStartTic > pp.rushLowerFrom)
+			(level.time - pp.rushLowerStartTic) / 3 > pp.rushLowerFrom)
 		{
 			pp.rushArmPhase = 0;
 			pp.rushArmStartTic = 0;
@@ -1704,10 +1705,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 7, "RushFrameH");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 8, "RushFrameI");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 9, "RushFrameJ");
-		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 10, "RushFrameK");
-		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 11, "RushFrameL");
-		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 12, "RushFrameM");
-		Goto RushFrameN;
+		Goto RushFrameK;
 	RushFrameA:
 		PISH A 1;
 		Goto RushAnimTick;
@@ -1740,15 +1738,6 @@ class PlasmaPistol : Pistol replaces Pistol
 		Goto RushAnimTick;
 	RushFrameK:
 		PISH K 1;
-		Goto RushAnimTick;
-	RushFrameL:
-		PISH L 1;
-		Goto RushAnimTick;
-	RushFrameM:
-		PISH M 1;
-		Goto RushAnimTick;
-	RushFrameN:
-		PISH N 1;
 		Goto RushAnimTick;
 	RushAnimExit:
 		Goto Ready;

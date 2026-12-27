@@ -302,12 +302,14 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   four charge, and shatters the shield. A successful blast has a half-second
   firing lockout, so the trigger pull cannot become an immediate normal shot.
 - **Explosion rush** — hold its own key with the gauge full to lift the pistol
-  into a high-ready/muzzle-up pose and start a **40-tic** window. The warm-gold
-  halo starts with the hold; a gold charge orb condenses above the muzzle once
-  the raise completes. Right-click within the window to commit: the shield
-  comes up and the player lunges up to **384 units**, the charge going off on
-  the first enemy reached, on a wall, or at the end of the lunge. Right-click
-  during the raise commits immediately. The enemy hit takes a heavy direct hit,
+  into a high-ready/muzzle-up pose and start a **40-tic** window. The raise
+  first dips the current charged idle gun 15 px left and 30 px down, then plays
+  the four Aseprite rise frames. The warm-gold halo starts with the hold; a
+  gold charge orb condenses above the muzzle once the last rise frame appears.
+  Right-click within the window to commit: the shield comes up and the player
+  lunges up to **384 units**, the charge going off on the first enemy reached,
+  on a wall, or at the end of the lunge. Right-click during the raise commits
+  immediately. The enemy hit takes a heavy direct hit,
   everything nearby takes the splash, and the shield takes the backblast so the
   player takes none. The blast shatters the shield and starts its 3-second
   rebuild. While the lunge runs, the view and weapon bob and up to three steps

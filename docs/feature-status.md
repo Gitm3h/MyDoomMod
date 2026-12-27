@@ -142,22 +142,26 @@ declares the action and sets no binds).
   key and the shield key have one-shot press flags, so a click shorter than a
   game tic is still seen. If the shield is already held, release and press it
   again inside the window.
-- **High-ready art**: `PISH A–H` are the eight one-tic raise/lower steps,
-  `I–K` are three high-ready bob/tilt variants (three tics each), and `L–N` are
-  the lunge/muzzle-up variants (two tics each). The art is scaled to the locked
-  150px height; the raise rotates the high-ready render from +18° / 0.78 scale
-  into its final pose rather than mixing the old idle render in (that
-  cross-fade read as two superimposed guns). The final `PISH H` is 145×150 at
-  `grAb (-18,-18)`. While any `PISH` state is running the normal weapon states
-  (and therefore left-click fire) are not active; release the rush key to
-  leave.
+- **High-ready art**: the raise is now the current gold charged idle
+  (`PISG O`) as a wind-up shifted **15 px left and 30 px down**, then the four
+  frames from the owner's `graphics/high-ready-raise.ase` in order. The
+  Aseprite frames are exported as `graphics/high-ready-raise-0..3.png`, keyed,
+  lens-filled and scaled together so the last frame is the 150px high-ready
+  base. `PISH A` is the wind-up, `B–E` are the Aseprite frames 0–3, `F–H` are
+  the high-ready bob/tilt variants, and `I–K` are the lunge/muzzle-up variants.
+  Every raise frame is held for **three tics**, matching the 3-tic cadence the
+  owner chose for now; the raise takes 15 tics, the bob frames are three tics
+  each, and the lunge frames two tics each. The final `PISH E`/base is 146×150
+  at `grAb (-18,-18)`. While any `PISH` state is running the normal weapon
+  states (and therefore left-click fire) are not active; release the rush key
+  to leave.
 - **Aura and orb**: `RushGlow` starts on the rush-key down, is cleared on
   release/expiry/lower, and is handed off to the explosion light. The charge
   orb is a separate non-damaging **screen overlay** on layer 9 (`PLOR A–C`, the
   approved gold heavy-bolt frames copied with zero offsets) at screen (64,8).
-  It appears once the raise completes, stays above the muzzle through the
-  lunge, and is cleared with the aura on a cancel. It is never a
-  `FastPlasmaBall` and cannot be parried.
+  It appears when the last raise frame (Aseprite frame 3) begins, stays above
+  the muzzle through the lunge, and is cleared with the aura on a cancel. It is
+  never a `FastPlasmaBall` and cannot be parried.
 - **Movement**: the lunge moves the player in checked **32-unit steps**
   (`CheckMove` then `SetOrigin`), 12 steps to a cap of **384 units**. Velocity
   writes lose to movement input and `A_Warp` will not move a player at all; a
@@ -625,7 +629,7 @@ own events.
 | `mod/keyconf.txt`, `mod/cvarinfo.txt` | Shield and parry bindings, CVars. |
 | `mod/mapinfo.txt` | Player class. |
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
-| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2; bottom row is `PLSE`), `plasma-death.2.jpeg` (6×2; frames 6–12 are the `PLSD` alternate), `plasma-bolts.png` (3×3 travel sheet: rows blue/orange/red, columns A–C), and `high-ready.jpeg` (accepted Gemini high-ready render with green backdrop). |
+| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2; bottom row is `PLSE`), `plasma-death.2.jpeg` (6×2; frames 6–12 are the `PLSD` alternate), `plasma-bolts.png` (3×3 travel sheet: rows blue/orange/red, columns A–C), `high-ready.jpeg` (accepted Gemini high-ready render), `high-ready-raise.ase` (owner Aseprite raise animation), and `high-ready-raise-0..3.png` (its exported frames). |
 | `graphics/generated/` | Processed gun sources `gun-01..06.png` and `gun-idle-01..08.png` installed by the tools. |
 | `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, and the old palette `preview.png`. |
 | `tools/make_bolt_sprites.py` | Builds only `PLSO` (blocked-melee bloom) now; travel bolts are cut from `plasma-bolts.png` and the ordinary/heavy impact sets from the plasma-death sheets by the other tools. |
@@ -635,7 +639,7 @@ own events.
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
 | `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
-| `tools/install_high_ready_frames.py` | Builds the `PISH` high-ready shield-rush set from `graphics/high-ready.jpeg`: keys the green, fills the sight lens, trims the left border strip, scales to 150px, and writes raise/lower A–H, bob I–K and lunge L–N. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
+| `tools/install_high_ready_frames.py` | Builds the `PISH` high-ready shield-rush set from the four exported `graphics/high-ready-raise-0..3.png` frames plus `PISG O` for the wind-up: keys the green, fills the sight lens, removes the final frame's white border, scales all Aseprite frames by one common factor to 150px, and writes A (wind-up), B–E (Aseprite 0–3), F–H (bob) and I–K (lunge). Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |
