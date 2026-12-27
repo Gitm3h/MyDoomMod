@@ -127,28 +127,51 @@ Last updated after extending the idle loop to eight frames (chunk 2 still open).
 
 ### Shield explosion rush (built)
 
-With the shield raised and the battery full, the player **lunges** and lets the
+With the battery full, the player holds the rush key to raise the gun into a
+high-ready pose, then right-clicks within the window to lunge and let the
 explosive charge off. Bound to its own key, which the player assigns (the mod
 declares the action and sets no binds).
 
-- **Trigger**: the rush key, pressed while the shield is up and the gauge full.
-  The press is **buffered for 40 tics** (~1.3 s): the two keys are separate
-  presses and rarely land on the same tic, so the request waits and fires as
-  soon as the shield is up and the charge is there. Order does not matter.
+- **Trigger**: hold the rush key with four charges and a working shield. The
+  rising edge starts a **40-tic window from the key-down**; the shield does not
+  have to be up yet. Right-click (the shield press) inside the window commits:
+  it raises the shield and calls `RushBegin`. Right-click during the raise also
+  commits immediately. Releasing the rush key before the right-click plays the
+  reverse transition and cancels; letting the window expire lowers the gun and
+  requires releasing and pressing the rush key again to rearm. Both the rush
+  key and the shield key have one-shot press flags, so a click shorter than a
+  game tic is still seen. If the shield is already held, release and press it
+  again inside the window.
+- **High-ready art**: `PISH A–H` are the eight one-tic raise/lower steps,
+  `I–K` are three high-ready bob/tilt variants (three tics each), and `L–N` are
+  the lunge/muzzle-up variants (two tics each). The art is scaled to the locked
+  150px height; the raise rotates the high-ready render from +18° / 0.78 scale
+  into its final pose rather than mixing the old idle render in (that
+  cross-fade read as two superimposed guns). The final `PISH H` is 145×150 at
+  `grAb (-18,-18)`. While any `PISH` state is running the normal weapon states
+  (and therefore left-click fire) are not active; release the rush key to
+  leave.
+- **Aura and orb**: `RushGlow` starts on the rush-key down, is cleared on
+  release/expiry/lower, and is handed off to the explosion light. The charge
+  orb is a separate non-damaging **screen overlay** on layer 9 (`PLOR A–C`, the
+  approved gold heavy-bolt frames copied with zero offsets) at screen (64,8).
+  It appears once the raise completes, stays above the muzzle through the
+  lunge, and is cleared with the aura on a cancel. It is never a
+  `FastPlasmaBall` and cannot be parried.
 - **Movement**: the lunge moves the player in checked **32-unit steps**
   (`CheckMove` then `SetOrigin`), 12 steps to a cap of **384 units**. Velocity
   writes lose to movement input and `A_Warp` will not move a player at all; a
   checked teleport is the only method here that actually goes where it says.
   A `rushDoneTic` guard ensures one 32-unit step per tic even if two
   zero-duration `ShieldTick` calls land in the same game tic.
-- **Running feel (no sprites yet, 2026-12-26):** the 12 microsteps are grouped
+- **Running feel:** the 12 microsteps are grouped
   into three visual steps of four (128 units each). Each step sets a
   running-strength engine weapon bob (`player.bob`), shifts the view position by
   ±3 map units (0, −3, 0, +3 over the four tics), and starts a short
   **1.5**-intensity, 4-tic quake at the footfall. The effects are applied after
   every successful microstep and continue until the enemy, wall or 384-unit
-  ending stops the lunge. Sprites for the later animation pass are still future
-  work.
+  ending stops the lunge. The high-ready gun stays on the `PISH` lunge frames
+  through the movement.
 - **Endings**, all three verified in the console log:
   - nothing reached → full **384 units** travelled, then the charge goes off;
   - enemy in reach (72 units, front arc) → stop and detonate on it;
@@ -159,23 +182,10 @@ declares the action and sets no binds).
   the shield is held up to take the backblast. The detonation also shatters the
   shield and starts its 3-second rebuild timer. A 3× bloom, the rocket crack and
   a shake play at the point of impact.
-- **Order of the press**: the rush key **first**, then the shield. That is the
-  order that works in play (verified by the player), and the 40-tic buffer is
-  what makes it possible: the press is remembered while the shield comes up.
-  The reverse - holding the shield and then pressing the rush key - is not
-  reliable, and is why the buffer exists rather than a same-tic check.
-
-#### Animation notes (for the later pass)
-
-Because the rush key is pressed first, the shield comes up *as* the lunge begins:
-the animation should show the shield rising into the movement rather than already
-being up and swinging. The lunge is 12 teleport steps of 32 units, so one sprite
-frame per step lines up with the movement without any extra timing code. The three
-endings (distance, enemy, wall) all detonate at the same point in the sequence, so
-the same frames serve all three: shield up, steps, gun up, shield turns to take
-the backblast. The current no-sprite running pass groups those 12 microsteps
-into three visual steps of four (see Running feel above); a later sprite pass
-can still animate each 32-unit microstep if that reads better.
+- **Order of the press**: the rush key **first**, then the right-click. The shield
+  now comes up *with* the lunge at the right-click, so the high-ready window is
+  an aiming beat rather than a buffered "press both" gesture. The old 40-tic
+  request buffer is gone; it is the new 40-tic high-ready window.
 
 - **Cost**: the full 4 charge, taken with `ScriptUtil.TakeInventory` (the action
   function `A_TakeInventory` silently failed outside an action context, which
@@ -257,15 +267,17 @@ can still animate each 32-unit microstep if that reads better.
   24-unit height offset is required because these actors are `+NOINTERACTION`,
   which tells UZDoom to skip its usual lift-light-off-the-floor correction.
   The light turns off with the final frame.
-- Pressing the shield-rush key with a full battery (four charges) arms
-  `RushGlow` immediately, before the lunge has necessarily started. It is an
-  invisible follower at the player's center (+32 height), lit by the warm-gold
-  `PLP_RUSH_AURA` GLDEFS light (radius 96, attenuated). The aura lives for the
-  40-tic rush request window; pressing the key again refreshes it and restarts
-  the glow if it had timed out. `RushBegin` extends it through the lunge, and
-  `RushExplode` destroys it after spawning the `ShieldRushBloom`, so the carried
-  glow stops as the larger 144-radius blast light takes over. A press without a
-  full battery does not arm the aura.
+- Holding the shield-rush key with a full battery (four charges) arms
+  `RushGlow` immediately, before the lunge has started. It is an invisible
+  follower at the player's center (+32 height), lit by the warm-gold
+  `PLP_RUSH_AURA` GLDEFS light (radius 96, attenuated). The aura is tied to the
+  held rush key: releasing it or letting the 40-tic window expire lowers the
+  gun and clears the aura. `RushBegin` extends it through a committed lunge,
+  and `RushExplode` destroys it after spawning the `ShieldRushBloom`, so the
+  carried glow stops as the larger 144-radius blast light takes over. A hold
+  without a full battery does not arm the aura. The separate gold charge orb
+  appears over the muzzle once the raise completes (see the rush trigger
+  bullet above) and is also cleared on the same cancellation paths.
 
 ### Weapon sprite set (asset-plan chunk 2) — owner's refined gun set + eight-frame idle loop (2026-12-26)
 The pistol has fourteen blue installed frames: idle, transition, aim/firing
@@ -452,7 +464,7 @@ final weapon: chunk 2 stays open.
   the `PIHF A` second heavy flash, the `PIHS A`/`PIHS B` C-pose surge frames, the
   under/over heavy electricity frames, the new 8-panel electricity grid and the
   seven active full-glow arc overlays (panel 5's duplicate omitted), the new
-  current owner-sheet shield blast and dedicated rush-sheet upper-hemisphere sets, the three-frame travel loop `PLSS`/`PLSH`/`PLSR` from `plasma-bolts.png`, the alternating ordinary-plasma `PLSE`/`PLSD` sets from `plasma-death.1.jpeg` and frames 6–12 of `plasma-death.2.jpeg`, the full-size orange heavy `PLSP`/`PLSQ` sets, the orange
+  current owner-sheet shield blast and dedicated rush-sheet upper-hemisphere sets, the three-frame travel loop `PLSS`/`PLSH`/`PLSR` from `plasma-bolts.png`, the alternating ordinary-plasma `PLSE`/`PLSD` sets from `plasma-death.1.jpeg` and frames 6–12 of `plasma-death.2.jpeg`, the full-size orange heavy `PLSP`/`PLSQ` sets, the `PISH` high-ready raise/bob/lunge set and `PLOR` orb overlay, the orange
   charged idle variants, the
   X/Y/Z transition frames, the heavy `[`/`]` recoil frames, the firing anchor
   and the A–Z plus `[`/`]` wiring compile and load clean (2026-12-27). A local 2026-12-26
@@ -613,7 +625,7 @@ own events.
 | `mod/keyconf.txt`, `mod/cvarinfo.txt` | Shield and parry bindings, CVars. |
 | `mod/mapinfo.txt` | Player class. |
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
-| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2; bottom row is `PLSE`), `plasma-death.2.jpeg` (6×2; frames 6–12 are the `PLSD` alternate), and `plasma-bolts.png` (3×3 travel sheet: rows blue/orange/red, columns A–C). |
+| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2; bottom row is `PLSE`), `plasma-death.2.jpeg` (6×2; frames 6–12 are the `PLSD` alternate), `plasma-bolts.png` (3×3 travel sheet: rows blue/orange/red, columns A–C), and `high-ready.jpeg` (accepted Gemini high-ready render with green backdrop). |
 | `graphics/generated/` | Processed gun sources `gun-01..06.png` and `gun-idle-01..08.png` installed by the tools. |
 | `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, and the old palette `preview.png`. |
 | `tools/make_bolt_sprites.py` | Builds only `PLSO` (blocked-melee bloom) now; travel bolts are cut from `plasma-bolts.png` and the ordinary/heavy impact sets from the plasma-death sheets by the other tools. |
@@ -623,6 +635,7 @@ own events.
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
 | `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
+| `tools/install_high_ready_frames.py` | Builds the `PISH` high-ready shield-rush set from `graphics/high-ready.jpeg`: keys the green, fills the sight lens, trims the left border strip, scales to 150px, and writes raise/lower A–H, bob I–K and lunge L–N. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

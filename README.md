@@ -61,11 +61,11 @@ directly to the custom classes: ordinary bolts use the vanilla blue
 The shield blast and shield rush bloom actors use a warm orange-gold point light
 with radius 144. Their light definition has a 24-unit height offset because the
 blooms are `+NOINTERACTION`, and UZDoom skips its usual lift-off-the-floor
-correction for such actors. Pressing the shield-rush key with a full battery
-arms a smaller radius-96 warm-gold light at the player immediately. It lives
-through the 40-tic rush input buffer, is refreshed by pressing again, and
-follows the lunge; it dies when the explosion starts and hands off to the
-shield-rush bloom light.
+correction for such actors. Holding the shield-rush key with a full battery
+arms the smaller radius-96 warm-gold light at the player immediately. It lasts
+through the high-ready window while the key is held and follows a committed
+lunge; it dies when the explosion starts and hands off to the shield-rush
+bloom light.
 
 ## Why there is a player class
 
@@ -301,15 +301,23 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   detonates a bolt just in front of you. Short range, no self-damage, costs the
   four charge, and shatters the shield. A successful blast has a half-second
   firing lockout, so the trigger pull cannot become an immediate normal shot.
-- **Explosion rush** — its own key, pressed while the shield is up and the gauge
-  full: the player lunges up to **384 units** and the charge goes off on the
-  first enemy reached, on a wall, or at the end of the lunge. The enemy hit takes
-  a heavy direct hit, everything nearby takes the splash, and the shield takes
-  the backblast so the player takes none. The blast shatters the shield and
-  starts its 3-second rebuild. While the lunge runs, the view and weapon bob and
-  up to three steps each add a short screen shake; sprites to sell the speed are
-  still future. The press is buffered for about a second, so the shield and rush
-  keys do not need to be pressed together.
+- **Explosion rush** — hold its own key with the gauge full to lift the pistol
+  into a high-ready/muzzle-up pose and start a **40-tic** window. The warm-gold
+  halo starts with the hold; a gold charge orb condenses above the muzzle once
+  the raise completes. Right-click within the window to commit: the shield
+  comes up and the player lunges up to **384 units**, the charge going off on
+  the first enemy reached, on a wall, or at the end of the lunge. Right-click
+  during the raise commits immediately. The enemy hit takes a heavy direct hit,
+  everything nearby takes the splash, and the shield takes the backblast so the
+  player takes none. The blast shatters the shield and starts its 3-second
+  rebuild. While the lunge runs, the view and weapon bob and up to three steps
+  each add a short screen shake; the **PISH** high-ready/lunge frames stay
+  muzzle-up through it. Releasing the rush key before the right-click, or
+  letting the window expire, lowers the gun and clears the halo/orb. After an
+  expiry the key must be released and pressed again to rearm. Left-click is
+  intentionally suppressed while the gun is in the high-ready states. The rush
+  key goes first; the right-click is the shield key. If the shield is already
+  held, release and click it again inside the window.
 
 ### One-time setup
 
@@ -318,15 +326,17 @@ The shield is driven by a key **alias** (`+plp_shield`) that sets
 the weapon's alt-fire: alt-fire makes the engine raise a weapon-fire noise alert,
 and that woke monsters across the level when the shield went up.
 
-A `defaultbind` never overrides a binding the player already has, so if right
-mouse was previously bound to `+altattack` you must set it once:
+If right mouse was previously bound to `+altattack`, set it once:
 
 ```text
 bind mouse2 +plp_shield
 ```
 
-or *Customize Controls → Plasma Pistol → Shield (hold)*. Parry is bound to V by
-default; `Parry (deflect)` is listed next to it.
+or *Customize Controls → Plasma Pistol → Shield (hold)*. The mod sets no
+default binds; `Parry (deflect)` and `Shield rush (full charge)` are listed in
+the same menu for you to assign. The right-click is both the shield press and
+the rush commit: hold the rush key first, then click the shield key inside the
+40-tic high-ready window.
 
 ### Why it is built this way
 

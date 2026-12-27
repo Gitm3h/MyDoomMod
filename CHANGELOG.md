@@ -4,6 +4,34 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## High-ready shield rush (working, 2026-12-27)
+
+**Added**
+
+- The approved 150px high-ready render (`graphics/high-ready.jpeg`) is keyed,
+  lens-filled and installed as `PISH A–H` raise/lower frames, `I–K` high-ready
+  bob variants and `L–N` lunge variants by
+  `tools/install_high_ready_frames.py`.
+- The shield rush is now armed by **holding** the rush key at full charge. A
+  40-tic window starts on key-down; right-click (the shield key) commits the
+  lunge, including during the raise. Release or window expiry plays the reverse
+  transition and cancels; after an expiry the rush key must be released and
+  pressed again.
+- A one-shot rush-key press flag catches taps shorter than a game tic. A tap
+  only catches the start/reverse and never reaches the high-ready pose.
+- The gold charge orb is a non-damaging layer-9 overlay (`PLOR A–C`, the gold
+  heavy-bolt frames with zero offsets) above the high-ready muzzle. It appears
+  when the raise completes, stays through the lunge, and clears with the aura
+  when the arm is cancelled or the lunge explodes.
+- The high-ready and lunge states stay muzzle-up; normal left-click fire is
+  suppressed while those states run.
+
+**Changed**
+
+- Removed the old 40-tic rush request/auto-launch behaviour. The aura now
+  follows the held rush key and clears on release/expiry; it still hands off to
+  the explosion light after a committed lunge.
+
 ## Warmer-gold charged gun idle (working, 2026-12-27)
 
 **Changed**

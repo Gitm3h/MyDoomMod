@@ -6,9 +6,23 @@
 //              a tap shorter than one game tic still registers.
 user int plp_shield = 0;
 user int plp_parry = 0;
-// Held down while the rush key is down. The weapon only reacts to the change
-// from 0 to 1, so holding it cannot repeat and a stale value cannot fire.
+// Held down while the rush key is down. Its rising edge opens the 40-tic
+// high-ready window; releasing it before the right-click cancels the arm.
 user int plp_rush = 0;
+// One-shot rush-key press. A tap shorter than a tic still catches the start of
+// the raise and its reverse; the held value above is still what commits.
+// noarchive: a press left over when the game exits must not fire on the next
+// launch.
+user noarchive int plp_rushpress = 0;
+// Set by the shield press alias (right-click) and consumed by ShieldTick, so a
+// click shorter than a tic is still seen as the rush-commit input.  noarchive
+// for the same reason as the rush press flag.
+user noarchive int plp_shieldpress = 0;
+// Internal: high-ready animation phase and PISH frame selector. Phase 1 is
+// raising/high-ready/lunge, 2 is the reverse transition; both are read by the
+// weapon state dispatcher.
+user int plp_rushphase = 0;
+user int plp_rushframe = 0;
 // Diagnostics. Off in play; `set plp_debug 1` turns the debug lines on.
 user int plp_debug = 0;
 // Internal: which of the eight idle-loop frames (PISG G-N normally, P-W when

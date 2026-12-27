@@ -189,6 +189,18 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   base frames share the `--left`/`--bottom` anchors. It also derives the
   warm-gold charged-idle set (`PISG O`, `PISG P–W`) from the idle frames. The installed
   frames are truecolor RGBA.
+- **High-ready shield-rush art:** the approved Gemini render is
+  `graphics/high-ready.jpeg`. `tools/install_high_ready_frames.py` keys its
+  green backdrop, fills the green sight window with a dark lens, trims the
+  four-pixel left border strip, scales it to the locked **150px** height, and
+  builds the `PISH` set: A–H the eight raise/lower steps, I–K the high-ready
+  bob/tilt variants, and L–N the lunge variants. `PISH H` is 145×150 at
+  `grAb (-18,-18)`; A starts at +18°/0.78 scale and sits in the old idle's
+  screen footprint. The raise/lunge are generated from the high-ready render
+  itself, not new hand/AI frames; custom intermediates remain future work.
+  The gold charge orb uses `PLOR A–C`, copies of the approved gold heavy-bolt
+  frames with zero offsets, as a non-damaging layer-9 overlay at screen
+  (64,8).
   `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
   made at the original frames can also be dropped into `mod/sprites/` and given
   offsets with `tools/fix_sprite_offsets.py`.
@@ -214,10 +226,10 @@ The two plasma visuals, from art by the project owner.
   1.25× and alpha fade; and the retained `PLSO` orange explosion for the
   blocked-melee bloom. All are PNG in `mod/sprites`.
   Both shield bloom actors also carry a warm orange-gold GLDEFS point light
-(radius 144, height offset 24) while their frames play. Pressing the rush key
+(radius 144, height offset 24) while their frames play. Holding the rush key
 with a full battery arms an invisible `RushGlow` follower carrying a radius-96
-gold light at the player; the 40-tic request buffer keeps it alive, pressing
-again refreshes it, and the explosion bloom replaces it. The shield blast/rush sets `PLSB` and `PLSG` are separate 10-frame orange
+gold light at the player; it stays while the high-ready window is held, clears
+on a cancel, and the explosion bloom replaces it after a committed lunge. The shield blast/rush sets `PLSB` and `PLSG` are separate 10-frame orange
   sets sliced by `tools/make_shield_explosions.py` from two owner sheets
   (5×2 cells, row-major): `graphics/shield-blast.jpeg` supplies the full-sphere
   blast and `graphics/shield-rush.jpeg` supplies the rush, clipped to its upper

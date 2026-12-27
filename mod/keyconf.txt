@@ -1,17 +1,18 @@
 // The shield's hold key. Pressing it also raises a parry window, so a quick
 // right-mouse *tap* (press and release, possibly inside a single game tic) is a
 // viable way to deflect, while holding still absorbs.
-alias +plp_shield "set plp_shield 1; set plp_parry 1"
+alias +plp_shield "set plp_shield 1; set plp_parry 1; set plp_shieldpress 1"
 alias -plp_shield "set plp_shield 0"
 
 // A dedicated parry action. It only opens the deflect window and does not raise
 // the shield, so it can be used while already holding.
 alias plp_parry_now "set plp_parry 1"
 
-// The rush: with the shield up and the battery full, lunge forward and let the
-// explosive charge off on whatever is reached. A held key rather than a one-shot
-// flag, so the weapon can react to the press itself.
-alias +plp_rush "set plp_rush 1"
+// The rush: with the battery full, hold this to raise the gun into the
+// high-ready pose, then right-click (the shield key above) within 40 tics to
+// lunge. Releasing the rush key lowers the gun and cancels the window. A held
+// key rather than a one-shot flag, so the weapon can react to the press itself.
+alias +plp_rush "set plp_rush 1; set plp_rushpress 1"
 alias -plp_rush "set plp_rush 0"
 
 // These settings are polled by the weapon; see cvarinfo.txt. They are variables
