@@ -14,12 +14,14 @@ These owner-supplied sheets are the current standard:
   installed as `PLSG` (A–J).
 - `graphics/plasma-death.1.jpeg` **bottom row only** — ordinary blue plasma
   impact, installed as `PLSE` (A–F). The top row is rejected because its
-  side-on projectile perspective is wrong for an impact. `plasma-death.2.jpeg`
-  is not in use.
+  side-on projectile perspective is wrong for an impact.
+- `graphics/plasma-death.2.jpeg` **frames 6–12** — alternate ordinary blue
+  plasma impact, installed as `PLSD` (A–G). Frames 1–5 are not used.
 
 The shield sheets are 5×2, sliced row-major into 160×160 sprites at 10 frames ×
-2 tics. The plasma-death sheet is 6×2; its bottom row becomes 80×80 sprites at
-six frames × 3 tics. All of these use additive blending. Black cells/keyed
+2 tics. `PLSE` is the bottom row of the first 6×2 plasma-death sheet, 80×80 at
+six frames × 3 tics. `PLSD` is frames 6–12 of the second 6×2 sheet, 80×135 at
+seven frames × 3 tics. All of these use additive blending. Black cells/keyed
 backgrounds are part of the effect, not a visible box.
 
 ## What the look is
@@ -63,8 +65,9 @@ Unless the owner explicitly asks for one of these, do not mix them in:
 ## How to check new work
 
 1. Put full frames next to the matching reference: `shield-blast.jpeg` /
-   `shield-rush.jpeg` for orange heavy/shield effects, or the bottom row of
-   `plasma-death.1.jpeg` for blue ordinary-plasma effects.
+   `shield-rush.jpeg` for orange heavy/shield effects, the bottom row of
+   `plasma-death.1.jpeg` for blue ordinary-plasma effects, and frames 6–12 of
+   `plasma-death.2.jpeg` for the alternate blue impact.
 2. Check that the **palette family, glow quality, silhouette vocabulary, and
    explosion-to-implosion motion** still belong to the same family.
 3. Keep the rush's grounded upper-half shape.
@@ -76,5 +79,6 @@ Unless the owner explicitly asks for one of these, do not mix them in:
 The shield effects have already been through a smooth generated orb, an
 earlier symmetrical fire-sheet pass, and a cel-shaded red-plasma pass. Those
 are history, not references. The current `shield-blast.jpeg` +
-`shield-rush.jpeg` shield pair and the bottom row of `plasma-death.1.jpeg` for
-blue plasma impacts are the references to follow.
+`shield-rush.jpeg` shield pair, plus `plasma-death.1.jpeg` bottom row and
+`plasma-death.2.jpeg` frames 6–12 for the alternating blue plasma impacts, are
+the references to follow.

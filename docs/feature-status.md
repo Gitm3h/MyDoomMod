@@ -182,12 +182,21 @@ can still animate each 32-unit microstep if that reads better.
   left the gauge full some of the time).
 
 ### Explosion visuals
-- Ordinary plasma impacts and parryable-bolt deaths use the new `PLSE` set:
-  the six frames from the **bottom row** of `graphics/plasma-death.1.jpeg`
-  (frames 7–12). The top row is ignored because its side-on projectile
-  perspective is wrong for an impact. Frames are 80×80 with `grAb` (40,40),
-  3 tics each (18 tics), and `FastPlasmaBall`'s Death state switches to
-  additive blending before frame A. `RedPlasmaBall` inherits that death set.
+- Ordinary plasma impacts and parryable-bolt deaths alternate between two sets:
+  - **First death → `PLSE` A–F:** six frames from the **bottom row** of
+    `graphics/plasma-death.1.jpeg` (frames 7–12), 80×80 with `grAb` (40,40),
+    3 tics each (18 tics). The top row is ignored for its wrong side-on
+    perspective.
+  - **Second death → `PLSD` A–G:** seven frames 6–12 of
+    `graphics/plasma-death.2.jpeg` (its top-right starburst followed by the
+    bottom row), 80×135 with `grAb` (40,67), 3 tics each (21 tics).
+  `PlasmaPlayer.NextPlasmaImpactAlternate()` advances `plasmaImpactCount` on
+  each ordinary `FastPlasmaBall` death; the counter starts at 0, so the first
+  impact takes `PLSE` and the second `PLSD`. The count is on the player and is
+  saved with the game. It advances for every ordinary plasma bolt, including
+  enemy bolts and parried-bolt deaths. `RedPlasmaBall` inherits this Death
+  state. `HeavyPlasmaBall` overrides Death with its own `PLSO` state and does
+  not advance the count. Both branches use additive blending.
 - Heavy bolt impacts still use the existing `PLSO` six-frame orange explosion.
 - Shield blast bursts use `ShieldBlastBloom` / `PLSB`: the owner's updated
   `graphics/shield-blast.jpeg` is sliced row-major into 10 frames of 2 tics
@@ -383,7 +392,7 @@ final weapon: chunk 2 stays open.
   the `PIHF A` second heavy flash, the `PIHS A`/`PIHS B` C-pose surge frames, the
   under/over heavy electricity frames, the new 8-panel electricity grid and the
   seven active full-glow arc overlays (panel 5's duplicate omitted), the new
-  current owner-sheet shield blast and dedicated rush-sheet upper-hemisphere sets, the new ordinary-plasma `PLSE` set from the bottom row of `plasma-death.1.jpeg`, the orange
+  current owner-sheet shield blast and dedicated rush-sheet upper-hemisphere sets, the alternating ordinary-plasma `PLSE`/`PLSD` sets from `plasma-death.1.jpeg` and frames 6–12 of `plasma-death.2.jpeg`, the orange
   charged idle variants, the
   X/Y/Z transition frames, the heavy `[`/`]` recoil frames, the firing anchor
   and the A–Z plus `[`/`]` wiring compile and load clean (2026-12-27). A local 2026-12-26
@@ -544,11 +553,11 @@ own events.
 | `mod/keyconf.txt`, `mod/cvarinfo.txt` | Shield and parry bindings, CVars. |
 | `mod/mapinfo.txt` | Player class. |
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
-| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2 plasma-death sheet; bottom row used as `PLSE`), and `plasma-death.2.jpeg` (unused alternate). |
+| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2; bottom row is `PLSE`), and `plasma-death.2.jpeg` (6×2; frames 6–12 are the `PLSD` alternate). |
 | `graphics/generated/` | Processed gun sources `gun-01..06.png` and `gun-idle-01..08.png` installed by the tools. |
 | `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, and the old palette `preview.png`. |
-| `tools/make_bolt_sprites.py` | Builds `PLSS`, `PLSR`, `PLSH` and `PLSO`; `PLSE` is intentionally omitted so this script cannot overwrite the new impact art. |
-| `tools/make_plasma_death_sprites.py` | Builds `PLSE` A–F from the bottom row of `graphics/plasma-death.1.jpeg` (6×2 sheet), scaling the bottom-row cells to 80×80. |
+| `tools/make_bolt_sprites.py` | Builds `PLSS`, `PLSR`, `PLSH` and `PLSO`; `PLSE` and `PLSD` are intentionally omitted so this script cannot overwrite the plasma-death impact art. |
+| `tools/make_plasma_death_sprites.py` | Builds `PLSE` A–F from the bottom row of `graphics/plasma-death.1.jpeg` (80×80) and `PLSD` A–G from frames 6–12 of `graphics/plasma-death.2.jpeg` (80×135). |
 | `tools/make_shield_explosions.py` | Slices `graphics/shield-blast.jpeg` into `PLSB` and `graphics/shield-rush.jpeg` into the upper-hemisphere `PLSG` sets used by `ShieldBlastBloom` and `ShieldRushBloom`. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |

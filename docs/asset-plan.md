@@ -41,7 +41,7 @@ not need replacing for a licence reason, only where they are visibly Doom.
 |---|---|---|---|---|
 | 1 | Pistol sprite set `PISG` | Owner art (truecolor) | our weapon | **2** |
 | 2 | Bolt projectile `PLSS`/`PLSR`/`PLSH` | Owner art (truecolor) | `FastPlasmaBall`, `RedPlasmaBall`, `HeavyPlasmaBall` | **3** |
-| 3 | Plasma explosion `PLSE`/`PLSO`; shield explosion `PLSB`/`PLSG` | `PLSE` from the bottom row of the owner `plasma-death.1.jpeg` 6×2 sheet; `PLSO` owner art; `PLSB` from the owner's 5×2 shield-blast sheet; `PLSG` from the owner's 5×2 shield-rush sheet | bolt/heavy impacts, blocked-melee bloom, shield blast sphere, rush hemisphere | **3** |
+| 3 | Plasma explosion `PLSE`/`PLSD`/`PLSO`; shield explosion `PLSB`/`PLSG` | `PLSE` from the bottom row of `plasma-death.1.jpeg`; `PLSD` from frames 6–12 of `plasma-death.2.jpeg`; `PLSO` owner art; `PLSB`/`PLSG` from the owner's shield sheets | ordinary alternating impacts, heavy impact, blocked-melee bloom, shield blast sphere, rush hemisphere | **3** |
 | 4 | Zombieman `POSS` set | Doom | `PlasmaZombie`, 18 frames | **4** |
 | 5 | Ammo pickup sprite (cell) | Doom | `SmallCell` | **5** |
 | 6 | Health/armour pickups | Doom | maps | **5** |
@@ -200,26 +200,27 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
 ### 3. Bolt and explosion — S **done**
 The two plasma visuals, from art by the project owner.
 
-- **Delivered:** six-frame bolt `PLSS`; the new ordinary blue impact `PLSE` from
-  the bottom row of `graphics/plasma-death.1.jpeg` (6×2; the top row is rejected
-  for its wrong impact perspective); and the derived sets `PLSR` red,
+- **Delivered:** six-frame bolt `PLSS`; ordinary blue impact `PLSE` from the
+  bottom row of `graphics/plasma-death.1.jpeg` (80×80, six frames) and its
+  alternate `PLSD` from frames 6–12 of `graphics/plasma-death.2.jpeg` (80×135,
+  seven frames), alternated per ordinary impact; the derived sets `PLSR` red,
   `PLSH` orange and `PLSO` orange explosion. All are PNG in `mod/sprites`.
   The shield blast/rush sets `PLSB` and `PLSG` are separate 10-frame orange
   sets sliced by `tools/make_shield_explosions.py` from two owner sheets
   (5×2 cells, row-major): `graphics/shield-blast.jpeg` supplies the full-sphere
   blast and `graphics/shield-rush.jpeg` supplies the rush, clipped to its upper
-  half for the ground hemisphere. The ordinary impact and both shield effects
+  half for the ground hemisphere. The ordinary impacts and both shield effects
   use additive blending so the black cell background drops out and the glow
   survives. The earlier smooth-orb, first-sheet and cel passes are superseded.
 - **How they are made:** `tools/make_bolt_sprites.py` reads the Aseprite exports
   and writes `PLSS`, `PLSR`, `PLSH` and `PLSO`, deriving the colour variants by
   rotating hue and writing offsets as valid `grAb` chunks. It no longer writes
-  `PLSE`. `tools/make_plasma_death_sprites.py` scales the six bottom-row cells
-  to 80×80 for `PLSE`; `tools/make_shield_explosions.py` slices the current
-  blast and rush sheets into their sets. Re-run the relevant tool whenever the
-  art changes.
+  `PLSE` or `PLSD`. `tools/make_plasma_death_sprites.py` makes `PLSE` (80×80)
+  and `PLSD` (80×135) from the two plasma-death sheets;
+  `tools/make_shield_explosions.py` slices the current blast and rush sheets
+  into their sets. Re-run the relevant tool whenever the art changes.
 - **Offsets** (hand-tuned against the pistol, recorded in the generators): bolt
-  sets `(8,11)`, `PLSO` `(19,20)`, ordinary impact `PLSE` `(40,40)`, shield
+  sets `(8,11)`, `PLSO` `(19,20)`, `PLSE` `(40,40)`, `PLSD` `(40,67)`, shield
   sphere/hemisphere sets `(80,80)`.
 - **Why derived sets rather than translations:** the art is true-colour, so
   palette translations do nothing to it. Each colour is its own sprite set.

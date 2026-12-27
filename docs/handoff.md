@@ -9,7 +9,7 @@ close of a session, read at the opener of every session, by all three chats.
 Holder: none
 In flight: nothing
 Art direction: **locked** to the current owner-supplied orange/white additive plasma shield look; read docs/art-direction.md before any new effect work.
-Next action: owner playtests the new ordinary-plasma impact set (bottom row of graphics/plasma-death.1.jpeg, PLSE A-F, 80x80, additive, six frames at 3 tics) alongside the current owner-sheet orange shield blast and dedicated rush-sheet upper-hemisphere explosion (10 frames expanding then collapsing/fading, additive), the full-glow heavy-shot electricity redo from the seven unique panels of the new grid (first two arcs over the firing flashes, the three big surges under the gun on the peak/early return, clean PIHR B/C, then two small surges over the gun on PIHS A/B before the final clean C tic), the doubled-delay heavy recoil with the PIHR return steps, the deeper heavy-shot kickback (X/[ / ]), the orange full-charge idle with the Y/Y/Z/Z fade and heavy-shot X pulse, the centered C–F firing pose with the midway B transition and bob-only bolt spawn, the cleaned eight-frame idle loop built from the direct PNG exports (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and hand-drawn charged/firing art are owner-led and deferred
+Next action: owner playtests the alternating ordinary-plasma impacts (first death PLSE A-F from the bottom row of graphics/plasma-death.1.jpeg at 80x80; second death PLSD A-G from frames 6-12 of graphics/plasma-death.2.jpeg at 80x135; both additive, 3 tics per frame; the player-held count means every ordinary bolt death advances it and heavy PLSO does not) alongside the current owner-sheet orange shield blast and dedicated rush-sheet upper-hemisphere explosion (10 frames expanding then collapsing/fading, additive), the full-glow heavy-shot electricity redo from the seven unique panels of the new grid (first two arcs over the firing flashes, the three big surges under the gun on the peak/early return, clean PIHR B/C, then two small surges over the gun on PIHS A/B before the final clean C tic), the doubled-delay heavy recoil with the PIHR return steps, the deeper heavy-shot kickback (X/[ / ]), the orange full-charge idle with the Y/Y/Z/Z fade and heavy-shot X pulse, the centered C–F firing pose with the midway B transition and bob-only bolt spawn, the cleaned eight-frame idle loop built from the direct PNG exports (and finishes any final hand adjustments), plus the free shield regeneration, self-breaking shield blasts/rush, the rush running bob/shake, 0.5 s shield-blast fire lockout and 2–12 tic parry window, the 4 px D/E/F recoil drop and recoil/bob/Hold; the replacement palette and hand-drawn charged/firing art are owner-led and deferred
 Blocked on: nothing
 Last session: 2026-12-25/27, implementation chat, extended the idle loop to
               eight frames (PISG G–N; idle.1–idle.8 at a 2-tic cadence); the
@@ -68,7 +68,10 @@ Last session: 2026-12-25/27, implementation chat, extended the idle loop to
               plasma impact PLSE with the bottom six frames of the new
               graphics/plasma-death.1.jpeg (top row rejected), switched
               FastPlasmaBall's death to additive, and left the heavy PLSO and
-              shield effects untouched
+              shield effects untouched; then added the PLSD A-G alternate from
+              plasma-death.2 frames 6-12 and made FastPlasmaBall's death state
+              alternate PLSE -> PLSD on each ordinary bolt death via a counter on
+              PlasmaPlayer
 
 ---
 

@@ -163,6 +163,9 @@ class ShieldBrokenToken : Inventory
 // ---------------------------------------------------------------------------
 class FastPlasmaBall : PlasmaBall
 {
+	// Chosen when this bolt dies: false = PLSE, true = the PLSD alternate.
+	bool plasmaAltDeath;
+
 	Default
 	{
 		Speed 50;	// vanilla PlasmaBall is 25
@@ -175,6 +178,20 @@ class FastPlasmaBall : PlasmaBall
 	States
 	{
 	Death:
+		// Alternate the six-frame PLSE impact and the seven-frame PLSD
+		// alternate on each ordinary plasma-bolt death, starting with PLSE.
+		// The count lives on the player so it survives projectiles going away
+		// and is saved with the player. HeavyPlasmaBall overrides Death, so its
+		// orange PLSO impact does not advance this sequence.
+		TNT1 A 0
+		{
+			if (players[0].mo != null)
+			{
+				PlasmaPlayer p = PlasmaPlayer(players[0].mo);
+				if (p != null) { plasmaAltDeath = p.NextPlasmaImpactAlternate(); }
+			}
+		}
+		TNT1 A 0 A_JumpIf(plasmaAltDeath, "DeathAlt");
 		PLSE A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); }
 		PLSE A 3 Bright;
 		PLSE B 3 Bright;
@@ -182,6 +199,16 @@ class FastPlasmaBall : PlasmaBall
 		PLSE D 3 Bright;
 		PLSE E 3 Bright;
 		PLSE F 3 Bright;
+		Stop;
+	DeathAlt:
+		PLSD A 0 Bright { A_SetRenderStyle(1.0, STYLE_Add); }
+		PLSD A 3 Bright;
+		PLSD B 3 Bright;
+		PLSD C 3 Bright;
+		PLSD D 3 Bright;
+		PLSD E 3 Bright;
+		PLSD F 3 Bright;
+		PLSD G 3 Bright;
 		Stop;
 	Spawn:
 		// A bolt fired from inside the shield is spawned after that tic's scan and
@@ -1597,6 +1624,12 @@ class PlasmaPlayer : DoomPlayer
 	// 3 seconds at 35 tics per second = 105 tics.
 	int shieldBrokenUntil;
 
+	// Counts ordinary plasma-bolt deaths. Even count -> PLSE, odd count -> PLSD.
+	// Stored on the player so the alternation survives projectiles being removed
+	// and is saved with the game; heavy bolts use their own death state and do
+	// not advance it.
+	int plasmaImpactCount;
+
 	// An explosive bolt the shield stopped, or the shield's own blast/rush, has
 	// destroyed it. The shield cannot be raised, blocks no damage, and stops the
 	// walking-speed penalty; it rebuilds once the timer runs out.
@@ -1613,6 +1646,15 @@ class PlasmaPlayer : DoomPlayer
 		speed = 1.0;
 		if (player != null) { player.cheats &= ~CF_GODMODE; }
 		ScriptUtil.GiveInventory(self, 'ShieldBrokenToken', 1);
+	}
+
+	// Returns true for the alternate death animation (PLSD) and false for the
+	// first one (PLSE). The first call returns false.
+	bool NextPlasmaImpactAlternate()
+	{
+		bool alternate = (plasmaImpactCount % 2) == 1;
+		plasmaImpactCount++;
+		return alternate;
 	}
 
 	Default

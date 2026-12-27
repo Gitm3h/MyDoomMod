@@ -4,6 +4,20 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Alternating ordinary plasma impacts (working, 2026-12-27)
+
+**Changed**
+
+- Added `PLSD` A–G: the seven frames 6–12 of `graphics/plasma-death.2.jpeg`,
+  80×135 with `grAb` (40,67), played additively. Frames 1–5 of that sheet are not
+  used.
+- Ordinary `FastPlasmaBall` deaths now alternate: first death uses `PLSE`
+  (six frames, 80×80), second uses `PLSD` (seven frames, 80×135), then repeats.
+  The running count is stored on `PlasmaPlayer` and advances for every ordinary
+  plasma-bolt death, including enemy bolts; `HeavyPlasmaBall` keeps its own
+  orange `PLSO` death and does not advance it. `RedPlasmaBall` inherits the
+  alternation.
+
 ## Ordinary plasma impact from plasma-death sheet (working, 2026-12-27)
 
 **Changed**

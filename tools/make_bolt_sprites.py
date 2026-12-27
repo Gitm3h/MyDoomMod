@@ -9,9 +9,9 @@ with colour variants derived by rotating hue and offsets written as valid PNG
     PLSH A-F   bolt, orange        (explosive bolt in flight)
     PLSO A-F   explosion, orange   (explosive bolt impact)
 
-PLSE is the ordinary blue impact set and comes from the owner's
-`graphics/plasma-death.1.jpeg`; build it with make_plasma_death_sprites.py
-instead of this script.
+The ordinary blue impact sets (PLSE and the PLSD alternate) come from the
+owner's `graphics/plasma-death.1.jpeg` and `graphics/plasma-death.2.jpeg`; build
+them with make_plasma_death_sprites.py instead of this script.
 
 Usage:
     python tools/make_bolt_sprites.py [--source <folder>]
@@ -102,8 +102,8 @@ def main():
 
     jobs = [
         ("PLSS", bolt, 0, BOLT_OFFSET),
-        # PLSE is built from graphics/plasma-death.1.jpeg by
-        # tools/make_plasma_death_sprites.py; do not overwrite it here.
+        # PLSE and PLSD are built from the plasma-death sheets by
+        # tools/make_plasma_death_sprites.py; never overwrite them here.
         ("PLSR", bolt, RED, BOLT_OFFSET),
         ("PLSH", bolt, ORANGE, BOLT_OFFSET),
         ("PLSO", expl, ORANGE, EXPL_OFFSET),
