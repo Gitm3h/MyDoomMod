@@ -4,6 +4,16 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Orb moved further right and up (working, 2026-12-28)
+
+**Changed**
+
+- The charge orb moves **3 px right and 5 px up** from the previous position:
+  weapon-relative offsets are now 114,83 → 133,68 → 140,56 → 147,51. Relative
+  to the Aseprite markers the total nudge is now +8 right and 0 vertically.
+  The tool's nudge constants use the same values. The weapon-layer baseline
+  and automatic drop are unchanged; no timing or input behavior changed.
+
 ## Orb moved away from the muzzle (working, 2026-12-28)
 
 **Changed**

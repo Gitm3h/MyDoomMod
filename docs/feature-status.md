@@ -166,9 +166,9 @@ declares the action and sets no binds).
   separate non-damaging **screen overlay** on layer 9 (`PLOR A–C`, the approved
   gold heavy-bolt frames copied with zero offsets). It appears when the slow
   rise begins (not during the fast lower) and follows the white marker in each
-  Aseprite frame (weapon-relative orb offsets 111,88 → 130,73 → 137,61 → 144,56;
-  these include the +5 right / +5 down nudge). The layer uses `PSPF_ADDWEAPON`,
-  so the engine adds its **32 px `WEAPONTOP` baseline** and the current
+  Aseprite frame (weapon-relative orb offsets 114,83 → 133,68 → 140,56 → 147,51;
+  these include the +8 right nudge with no vertical offset). The layer uses
+  `PSPF_ADDWEAPON`, so the engine adds its **32 px `WEAPONTOP` baseline** and the current
   weapon-layer drop automatically; the orb therefore sits in front of the
   muzzle at every rise frame instead of floating above it. It stays through the
   lunge and is cleared with the aura on abort/recovery. It is never a
