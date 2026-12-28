@@ -47,6 +47,10 @@ ORB_SOURCE = os.path.join(SPRITES, "PLSH%s0.png")
 SCREEN_LEFT = 3
 SCREEN_BOTTOM = 198
 SCREEN_SIZE = (320, 220)
+# Owner-tuned orb placement: every PLOR offset printed below (and used by
+# ZScript) is shifted this many screen pixels right/down from the marker centre.
+ORB_NUDGE_X = 2
+ORB_NUDGE_Y = 8
 
 
 def content_bbox(im):
@@ -267,7 +271,8 @@ def main():
         sy = SCREEN_BOTTOM - (b[3] - my) * scale
         # The marker's sprite is placed by its cropped content bbox, whose
         # top-left is SCREEN_LEFT / (SCREEN_BOTTOM - scaled height).
-        top_left = (round(sx - ocx), round(sy - ocy))
+        top_left = (round(sx - ocx + ORB_NUDGE_X),
+                    round(sy - ocy + ORB_NUDGE_Y))
         orb_offsets.append(top_left)
         print("plasma %d: centre screen (%0.2f,%0.2f) orb top-left %s"
               % (i, sx, sy, top_left))

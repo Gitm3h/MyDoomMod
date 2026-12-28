@@ -4,6 +4,16 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Charge orb nudged right/down (working, 2026-12-28)
+
+**Changed**
+
+- The charge orb is now **2 px right and 8 px down** for every rise, hold and
+  lunge frame: overlay top-left offsets are 108,91 → 127,76 → 134,64 → 141,59.
+  The Aseprite installation tool applies the same nudge to its printed marker
+  offsets, so regenerating the frames preserves the placement. No gameplay,
+  timing or input behavior changed.
+
 ## Switch-style rush lower, forced tap, slow off-screen rise (working, 2026-12-28)
 
 **Changed**

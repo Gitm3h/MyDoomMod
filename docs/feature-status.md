@@ -166,7 +166,7 @@ declares the action and sets no binds).
   separate non-damaging **screen overlay** on layer 9 (`PLOR A–C`, the approved
   gold heavy-bolt frames copied with zero offsets). It appears when the slow
   rise begins (not during the fast lower) and follows the white marker in each
-  Aseprite frame (overlay top-left offsets 106,83 → 125,68 → 132,56 → 139,51),
+  Aseprite frame (overlay top-left offsets 108,91 → 127,76 → 134,64 → 141,59),
   with the current weapon-layer drop added to Y. It stays through the lunge and
   is cleared with the aura on abort/recovery. It is never a `FastPlasmaBall`
   and cannot be parried.
