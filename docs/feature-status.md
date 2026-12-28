@@ -153,14 +153,14 @@ declares the action and sets no binds).
   exported as `graphics/high-ready-raise-0..15.png`. The installer selects the
   first 12 frames and uses **frame 12** as the final high-ready pose; frames
   13–16 (the full-arm tail) are not used. Frame 12 is scaled to the locked
-  **135px** high-ready height (10% smaller than the previous 150px target) and
-  the earlier selected frames share that scale.
+  **120px** high-ready height (80% of the original 150px target: 20% total
+  smaller) and the earlier selected frames share that scale.
   The complete left arm is kept, with no bob, tilt, stretch or extra lunge
   frames. They are `PISH A–L`; **L is the static high-ready and lunge pose**.
   Twelve frames play at **2 tics each** over a **24-tic** rise; the
   weapon-layer drop still reduces linearly from 105 px to 0, reaching
   high-ready at **32 tics** from the initial key-down and leaving 8 tics in the
-  40-tic window. `PISH L` is 157×135 at `grAb (-3,-63)`, anchored at the
+  40-tic window. `PISH L` is 139×120 at `grAb (-3,-78)`, anchored at the
   pull-down point. The fast lower and idle recovery show `PISG O`; the 105 px
   drop is applied to the weapon layer with `A_WeaponOffset` and removed again
   at the end. The rise frames keep the normal weapon states (and left-click
@@ -173,8 +173,8 @@ declares the action and sets no binds).
   across the twelve rise frames. The remade frames have no white markers, so
   the path reuses the previously tuned final relation: the orb top-left sits
   two pixels left of and three pixels below the gun art's upper-right corner.
-  The resulting weapon-relative offsets are 74,172 → 85,160 → 87,145 → 87,132
-  → 91,121 → 119,110 → 130,102 → 138,95 → 144,89 → 153,78 → 157,71 → 158,66.
+  The resulting weapon-relative offsets are 65,175 → 76,164 → 77,151 → 77,139
+  → 81,130 → 106,120 → 115,113 → 123,106 → 128,102 → 136,92 → 140,85 → 140,81.
   The layer uses `PSPF_ADDWEAPON`, so the engine adds its **32 px `WEAPONTOP`
   baseline** and the current weapon-layer drop automatically. It stays through
   the lunge and is cleared with the aura on abort/recovery. It is never a
@@ -652,7 +652,7 @@ own events.
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
 | `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
-| `tools/install_high_ready_frames.py` | Builds the twelve-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..15.png` remade frames: keys the green, fills the sight lens, removes border strips, selects source frames 1–12 and scales them together so frame 12 is the locked 135px high-ready height, anchors them lower-left, and writes A–L. The frames have no white markers; the tool derives the orb path from the tuned top-right relation and prints the weapon-relative orb offsets used by ZScript. Frames 13–16 are not used. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
+| `tools/install_high_ready_frames.py` | Builds the twelve-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..15.png` remade frames: keys the green, fills the sight lens, removes border strips, selects source frames 1–12 and scales them together so frame 12 is the locked 120px high-ready height, anchors them lower-left, and writes A–L. The frames have no white markers; the tool derives the orb path from the tuned top-right relation and prints the weapon-relative orb offsets used by ZScript. Frames 13–16 are not used. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

@@ -904,19 +904,19 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (want)
 		{
 			int frame = CVar.GetCVar("plp_rushframe", player).GetInt();
-			int ox = 74;
-			int oy = 172;
-			if (frame == 1) { ox = 85; oy = 160; }
-			else if (frame == 2) { ox = 87; oy = 145; }
-			else if (frame == 3) { ox = 87; oy = 132; }
-			else if (frame == 4) { ox = 91; oy = 121; }
-			else if (frame == 5) { ox = 119; oy = 110; }
-			else if (frame == 6) { ox = 130; oy = 102; }
-			else if (frame == 7) { ox = 138; oy = 95; }
-			else if (frame == 8) { ox = 144; oy = 89; }
-			else if (frame == 9) { ox = 153; oy = 78; }
-			else if (frame == 10) { ox = 157; oy = 71; }
-			else if (frame >= 11) { ox = 158; oy = 66; }
+			int ox = 65;
+			int oy = 175;
+			if (frame == 1) { ox = 76; oy = 164; }
+			else if (frame == 2) { ox = 77; oy = 151; }
+			else if (frame == 3) { ox = 77; oy = 139; }
+			else if (frame == 4) { ox = 81; oy = 130; }
+			else if (frame == 5) { ox = 106; oy = 120; }
+			else if (frame == 6) { ox = 115; oy = 113; }
+			else if (frame == 7) { ox = 123; oy = 106; }
+			else if (frame == 8) { ox = 128; oy = 102; }
+			else if (frame == 9) { ox = 136; oy = 92; }
+			else if (frame == 10) { ox = 140; oy = 85; }
+			else if (frame >= 11) { ox = 140; oy = 81; }
 			if (!pp.rushOrbShown)
 			{
 				A_Overlay(9, "RushOrbOverlay");
