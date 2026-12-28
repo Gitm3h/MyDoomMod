@@ -291,10 +291,14 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
     cannot be raised for 3 seconds, then rebuilds automatically.
 - **Hold pose** — once the shield has been held for about half a second
   (18 tics), the gun switches from the idle loop to the idle-to-fire transition
-  pose (`PISG B`, or the warm-gold `PICB A` version when the battery is full);
-  a full battery also alternates every 2 tics between `PICB A` and its glowing
-  `PICB B` frame. Releasing returns to the normal idle loop. A quick tap never
-  shows this pose. The shield's own tap/absorb window is unchanged.
+  pose (`PISG B`, or the warm-gold `PICB A` version when the battery is full).
+  With a full battery the pose starts with the ready/button-flick sequence
+  (`PICB A` 4 tics, `PICB C` 4, `PICB D` 4), then alternates every 2 tics
+  between `PICB A` and its glowing `PICB B` frame. Releasing or losing the
+  shield while still charged, without firing the blast, plays the two charged
+  flick frames and then returns to the charged idle loop; the shot stays
+  charged. A quick tap never shows this pose. The shield's own tap/absorb
+  window is unchanged.
 - **Walking speed** while the shield is raised, even with always-run on.
 - **Parry** — press the parry key (or tap right mouse) as a bolt arrives, and it
   is sent back the way it came. Bolts closing within **300 units turn red and
@@ -308,8 +312,9 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   four charge, and shatters the shield. A successful blast has a 46-tic rearm
   delay matching the heavy shot's released-to-ready time, so the trigger pull
   cannot become an immediate normal shot. During that delay the gun snaps to the
-  glowing hold pose at strong recoil, rises slowly through the regular
-  uncharged hold pose over 32 tics, and then returns to idle.
+  glowing hold pose at strong recoil for 4 tics, then plays the uncharged
+  ready/flick sequence once while rising over 32 tics (`PISG B` 8 tics,
+  `PIRF C` 4, `PIRF D` 4, then `PISG B` for the rest), then returns to idle.
 - **Explosion rush** — hold its own key with the gauge full. The rush starts
   with the usual weapon-switch lowering: the charged idle gun slides straight
   down off-screen at **2.5x** the normal lower speed, and this lower always

@@ -4,6 +4,35 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Ready-pose flick pass and one-shot blast recovery (working, 2026-12-28)
+
+**Added**
+
+- The owner's new ready pose replaces the transition source in
+  `graphics/5.png`; `PISG B`, `PICB A` and `PICB B` were regenerated from it.
+  The two additional thumb-flick frames are stored as
+  `graphics/ready.2.png` and `graphics/ready.3.png` (the owner's Desktop
+  `6.png`/`7.png`). They produced the new charged `PICB C`/`PICB D` frames
+  and uncharged `PIRF C`/`PIRF D` frames.
+- `shieldChargedPoseActive` records that the charged hold pose was active so
+  `ShieldOff` can choose the charged flick exit.
+
+**Changed**
+
+- The full-charge shield-hold introduction after the half-second hold
+  detection now plays `PICB A` (4 tics) → `PICB C` (4) → `PICB D` (4), then
+  settles into the existing 2-tic `PICB A`/`PICB B` glow pulse. The two new
+  flick frames play once per hold.
+- Leaving a charged hold without firing the blast (shield release, or a shield
+  break while the shot is still charged) now exits through `PICB C` (4) →
+  `PICB D` (4) into the charged idle loop. The exit starts immediately, plays
+  the charged frames, and leaves the charge at 4.
+- The successful-blast recovery now plays the uncharged ready/flick sequence
+  once at 4 tics per frame while the 32-tic slow rise runs: `PISG B` for 8
+  tics, `PIRF C` for 4, `PIRF D` for 4, then `PISG B` for the remaining 16
+  recovery tics, followed by `PISG A` for 10 idle tics. The 46-tic rearm delay
+  and no-`A_WeaponReady` lockout are unchanged.
+
 ## Shield-blast hand-feel pass and charged hold pulse (working, 2026-12-28)
 
 **Changed**

@@ -27,6 +27,11 @@ Mark each ✔ / ✘ and file a known issue for anything ✘.
 - [ ] Melee from the front is blocked; melee from behind hurts.
 - [ ] Walking speed drops while the shield is raised, and returns afterwards.
 - [ ] Raising the shield does not wake distant monsters.
+- [ ] With a full battery, the charged hold pose plays the ready/flick intro at
+      4/4/4 tics, then the 2-tic pulse; releasing without the blast plays the two
+      charged flick frames and returns to charged idle with the shot still full.
+- [ ] A partial charge holds the blue ready pose and does not show the charged
+      flick intro or exit.
 
 ## Parry
 
@@ -42,6 +47,9 @@ Mark each ✔ / ✘ and file a known issue for anything ✘.
 - [ ] With a full gauge and the shield up, primary fire detonates in front of the
       player, with no self-damage, and empties the gauge.
 - [ ] With a partial gauge and the shield up, nothing fires and nothing is spent.
+- [ ] A successful blast recovery plays the uncharged flick sequence once
+      (ready pose 8 tics, two flick frames 4 tics each) during the slow rise,
+      then the idle cooldown; it does not loop.
 
 ## Rush
 

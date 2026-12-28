@@ -3,6 +3,7 @@
 Mapping (owner's files, in current numbering):
     4.png (aim / firing base) -> gun-01.png
     5.png (transition)        -> gun-02.png
+    ready.2.png / ready.3.png -> gun-ready-02/03.png (ready-flick frames)
     6.png (idle)              -> gun-03.png
     2.png (firing flash)      -> gun-04.png
     1.png (recoil peak)       -> gun-05.png
@@ -38,6 +39,8 @@ JOBS = [
     ("2.png", "gun-04.png"),
     ("1.png", "gun-05.png"),
     ("3.png", "gun-06.png"),
+    ("ready.2.png", "gun-ready-02.png"),
+    ("ready.3.png", "gun-ready-03.png"),
     ("idle.1.png", "gun-idle-01.png"),
     ("idle.2.png", "gun-idle-02.png"),
     ("idle.3.png", "gun-idle-03.png"),

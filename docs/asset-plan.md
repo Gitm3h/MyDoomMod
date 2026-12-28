@@ -93,7 +93,7 @@ snaps are in git history (`e306b63` through `909cfa5`); do not restore them.
 ### 2. Weapon sprite set — M *(open; 2026-12-25 gun set + idle loop installed)*
 Our own weapon in place of `PISG`. Not final: chunk stays open.
 
-- **Current in-build set (2026-12-25; idle extended 2026-12-26):** six pose
+- **Current in-build set (2026-12-25; idle extended 2026-12-26; ready/flick 2026-12-28):** six pose
   frames are installed as `PISG` A–F at `BASE = 0.85`: idle (`gun-03.png`),
   transition (`gun-02.png`), aim/firing base (`gun-01.png`), firing flash
   (`gun-04.png`), recoil peak (`gun-05.png`) and recovery (`gun-06.png`), plus
@@ -114,7 +114,11 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   (`grAb -38,-42`), the heavy-return frames `PIHR A` 184×138
   (`grAb -38,-46`), `PIHR B` (`grAb -38,-38`) and `PIHR C` (`grAb -38,-34`), the
   heavy second-flash frame `PIHF A` 184×138 (`grAb -38,-46`), and the C-pose
-  surge frames `PIHS A` and `PIHS B` 184×138 (`grAb -38,-30`).
+  surge frames `PIHS A` and `PIHS B` 184×138 (`grAb -38,-30`). The
+  `ready.2.png`/`ready.3.png` flick sources (processed to `gun-ready-02/03.png`)
+  share B's transition scale and anchor; they install as charged
+  `PICB C`/`PICB D` and uncharged `PIRF C`/`PIRF D`, all 171×129
+  (`grAb -22,-39`).
   The owner-supplied glow art is `graphics/source/orange.pulse.png`,
   `Y.additive.png`, `Z.additive.png`, `2nd.flash.png` and the 8-panel
   `electricity-8panel.png`. Panels 4 and 5 are the same bolt layout, so panel 5
@@ -139,16 +143,21 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   the installed heavy peak sprite for reference work, not an active input. See
   feature-status.md for state wiring and playtest status.
   The raw owner exports are `graphics/4.png` (aim, 1152×864), `5.png`
-  (transition, 1152×864), `6.png` (idle, 1152×888), `2.png` (flash, 1152×864),
-  `1.png` (peak, 1152×864) and `3.png` (recovery, 1152×864), plus the eight idle
-  frames `idle.1.png`–`idle.8.png` (all 1152×888, based on `6.png`). The owner
-  supplied these as direct Aseprite PNG exports; `graphics/source/idle.ase` is
+  (the current thumb-pressed ready pose, 1152×864), `6.png` (idle, 1152×888),
+  `2.png` (flash, 1152×864), `1.png` (peak, 1152×864) and `3.png` (recovery,
+  1152×864); the two additional ready-flick frames supplied as Desktop
+  `6.png`/`7.png` are `ready.2.png` and `ready.3.png` (both 1152×864). The old
+  `5.png` art is only in git history. There are also the eight idle frames
+  `idle.1.png`–`idle.8.png` (all 1152×888, based on `6.png`). The idle frames
+  were supplied as direct Aseprite PNG exports; `graphics/source/idle.ase` is
   kept only as an editable reference and is not part of the active pipeline. The numbers
   are not chronological: the intended firing order is **4 → 2 → 1 → 3**, i.e.
   C → D → E → F. `tools/process_gun_raw.py` clears faint alpha dust and
   resamples them to 135 px tall in premultiplied alpha with LANCZOS, producing
-  `graphics/generated/gun-03/02/01/04/05/06.png` and
-  `graphics/generated/gun-idle-01..08.png` (widths 175 for idle, 180 for the rest). The older raw idle export
+  `graphics/generated/gun-03/02/01/04/05/06.png`,
+  `graphics/generated/gun-ready-02.png`, `graphics/generated/gun-ready-03.png`
+  and `graphics/generated/gun-idle-01..08.png` (widths 175 for idle, 180 for the
+  rest). The older raw idle export
   `graphics/gun-03-hires.png` was removed from the working tree (it remains in
   git history). The firing paths play C → D → E → F → C, and the shot action now
   resolves on D (flash). The firing pose C–F is anchored under the crosshair,
@@ -165,11 +174,12 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   derives the warm-gold charged idle set (`PISG O`, `PISG P–W`), the charged
   hold-pose variant `PICB A` and its pose-native glowing `PICB B` (used for the
   charged hold pulse and shield-blast recoil) from transition frame B, the
-  heavy-shot pulse `PISG X`, the second flash
-  `PIHF A`, the under/over heavy arcs and the `PIHS A`/`PIHS B` C-pose surges,
-  and the idle fade `PISG Y`/`Z` from the same idle/firing art and the owner's
-  glow art; further hand-painted charged variants remain owner work, so chunk 2
-  stays open.
+  charged flick frames `PICB C`/`PICB D` and uncharged flick frames
+  `PIRF C`/`PIRF D` from `gun-ready-02/03.png`, the heavy-shot pulse `PISG X`,
+  the second flash `PIHF A`, the under/over heavy arcs and the
+  `PIHS A`/`PIHS B` C-pose surges, and the idle fade `PISG Y`/`Z` from the same
+  idle/firing art and the owner's glow art; further hand-painted charged
+  variants remain owner work, so chunk 2 stays open.
 - **Earlier attempts (removed):** the code-drawn set (2026-12-11), the
   `graphics/gun.png` interim (2026-12-14), and the high-res eight-frame
   animation test (2026-12-22 to 25). The duplicate `gun.png` was removed from
@@ -184,13 +194,15 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
 - **Bringing a drawing in:** for the idle loop, the owner's direct Aseprite PNG
   exports are `idle.1..8.png` in `graphics/`.
   `tools/process_gun_raw.py` cleans and resamples those raw exports into
-  `graphics/generated/gun-03/02/01/04/05/06.png` and
-  `graphics/generated/gun-idle-01..08.png`; then
+  `graphics/generated/gun-03/02/01/04/05/06.png`,
+  `graphics/generated/gun-ready-02.png`, `graphics/generated/gun-ready-03.png`
+  and `graphics/generated/gun-idle-01..08.png`; then
   `tools/install_gun_frames.py` copies those source
   PNGs into `mod/sprites`, scales the set by `--base`, pulls the transition and
   firing frames with `--depth2`/`--depth1`, and writes offsets so all fourteen
   base frames share the `--left`/`--bottom` anchors. It also derives the
-  warm-gold charged-idle set (`PISG O`, `PISG P–W`) from the idle frames. The installed
+  warm-gold charged-idle set (`PISG O`, `PISG P–W`) from the idle frames, and
+  the charged/uncharged flick frames from `gun-ready-02/03.png`. The installed
   frames are truecolor RGBA.
 - **High-ready shield-rush art:** the approved render is
   `graphics/high-ready.jpeg`. The owner's remade whole-arm extension is

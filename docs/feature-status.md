@@ -104,12 +104,14 @@ Last updated after extending the idle loop to eight frames (chunk 2 still open).
   35 tics/second) no-`A_WeaponReady` window for its recoil/rearm animation,
   matching the heavy shot's released-to-ready delay: the gun snaps instantly to
   the glowing hold pose `PICB B` with a **+48 px** weapon-layer recoil for
-  **4 tics**, then displays the regular uncharged hold pose `PISG B` for
-  **32 recovery tics** while the weapon-layer drop eases slowly from 48 to 0,
-  then rests on idle `PISG A` for the final **10 tics**. The weapon-layer recoil
-  is tracked by `shieldBlastDrop` and returns to zero with the recovery, so the
-  following idle is clean. The no-`A_WeaponReady` window still prevents the
-  trigger pull that fired the blast from launching an immediate normal bolt.
+  **4 tics**, then plays the uncharged ready/flick sequence once while the
+  weapon-layer drop eases slowly from 48 to 0 over **32 recovery tics**:
+  `PISG B` for **8 tics**, `PIRF C` for **4**, `PIRF D` for **4**, then
+  `PISG B` for the remaining **16**. It rests on idle `PISG A` for the final
+  **10 tics**. The weapon-layer recoil is tracked by `shieldBlastDrop` and
+  returns to zero with the recovery, so the following idle is clean. The
+  no-`A_WeaponReady` window still prevents the trigger pull that fired the blast
+  from launching an immediate normal bolt.
   The sequence is only entered when the blast actually fires; a fire press with
   a non-full gauge falls back to `ShieldHold` with the shield still up. Delivered
   by the **engine's fire event**, not by polling: `ShieldHold` carries
@@ -303,13 +305,16 @@ declares the action and sets no binds).
   appears over the muzzle once the raise completes (see the rush trigger
   bullet above) and is also cleared on the same cancellation paths.
 
-### Weapon sprite set (asset-plan chunk 2) — owner's refined gun set + eight-frame idle loop (2026-12-26)
-The pistol has fourteen blue installed frames: idle, transition, aim/firing
+### Weapon sprite set (asset-plan chunk 2) — owner's refined gun set + eight-frame idle loop (2026-12-26; ready/flick frames 2026-12-28)
+The pistol has fourteen blue base installed frames: idle, transition, aim/firing
 base, three recoil frames (flash, peak, recovery), plus eight idle-loop frames
-built from `6.png`. It also has nine warm-gold full-charge idle variants (`PISG O`
+built from `6.png`. The new ready pose in `5.png` drives `PISG B`, `PICB A` and
+`PICB B`. The two additional owner flick frames (`ready.2.png`/`ready.3.png`)
+add two blue frames, `PIRF C`/`PIRF D`, and two charged gold frames,
+`PICB C`/`PICB D`. It also has nine warm-gold full-charge idle variants (`PISG O`
 and `PISG P–W`), the warm-gold charged hold-pose variant `PICB A` and its
 pose-native glowing variant `PICB B` (both from transition frame B, used for
-the charged hold pulse and blast recoil), three transition
+the charged hold pulse, charged flick exit and blast recoil), three transition
 frames (`PISG X`, `PISG Y`, `PISG Z`), two
 heavy-only recoil frames (`PISG [` and `PISG ]`), three heavy-return frames
 under the separate `PIHR` sprite name (`A`–`C`), the heavy second-flash frame
@@ -324,9 +329,13 @@ final weapon: chunk 2 stays open.
 | Raw (`graphics/`) | Source (`graphics/generated/`) | Sprite frame | Source size | Role |
 |---|---|---|---|---|
 | `6.png` | `gun-03.png` | `PISG A` | 175×135 | idle / running (default) |
-| `5.png` | `gun-02.png` | `PISG B` | 180×135 | transition when firing starts |
+| `5.png` | `gun-02.png` | `PISG B` | 180×135 | transition when firing starts (new thumb-pressed ready pose) |
 | `5.png` | `gun-02.png` | `PICB A` | 180×135 | warm-gold charged hold-pose variant of B |
 | `5.png` | `gun-02.png` | `PICB B` | 180×135 | glowing charged hold pose used for the charged hold pulse and shield-blast recoil (`PICB A` + pose-native bloom) |
+| `ready.2.png` | `gun-ready-02.png` | `PICB C` | 180×135 | charged ready/flick frame 1 (charged hold intro and charged release exit) |
+| `ready.2.png` | `gun-ready-02.png` | `PIRF C` | 180×135 | uncharged ready/flick frame 1 (blast recovery) |
+| `ready.3.png` | `gun-ready-03.png` | `PICB D` | 180×135 | charged ready/flick frame 2 (charged hold intro and charged release exit) |
+| `ready.3.png` | `gun-ready-03.png` | `PIRF D` | 180×135 | uncharged ready/flick frame 2 (blast recovery) |
 | `4.png` | `gun-01.png` | `PISG C` | 180×135 | aim / firing base |
 | `2.png` | `gun-04.png` | `PISG D` | 180×135 | firing flash, mid recoil |
 | `1.png` | `gun-05.png` | `PISG E` | 180×135 | recoil peak, higher than D/F |
@@ -356,7 +365,10 @@ final weapon: chunk 2 stays open.
   charged-gold remap of `gun-02.png` and shares B's geometry and anchor;
   `PICB B` is built from that pose's own charged-energy pixels, with a glow
   bloom around the coil/sight changes rather than the idle-pose additive
-  layers. The heavy frames are X
+  layers. `gun-ready-02.png` and `gun-ready-03.png` use the same transition
+  depth and anchor; their uncharged remaps install as `PIRF C`/`PIRF D` and
+  their charged remaps as `PICB C`/`PICB D`, all 171×129 with `grAb (-22,-39)`.
+  The heavy frames are X
   (-38,-46), `[` (-38,-50) and `]` (-38,-42); the heavy-return `PIHR` frames are
   A `(-38,-46)`, B `(-38,-38)` and C `(-38,-34)`; the second-flash `PIHF A` is
   `(-38,-46)`, the same 16 px drop as X; the C-pose surge frames `PIHS A` and
@@ -392,21 +404,25 @@ final weapon: chunk 2 stays open.
   `graphics/source/2nd.flash.png` for the second flash. `full-recoil.png` is a
   convenience copy of the installed heavy peak sprite for reference work; it is
   not consumed by the installer.
-- **Raw sources and processing (2026-12-25; idle extended 2026-12-26):** the
+- **Raw sources and processing (2026-12-25; ready/flick frames 2026-12-28):** the
   owner's six high-res pose exports are `graphics/4.png` (aim, 1152×864),
-  `5.png` (transition, 1152×864), `6.png` (idle, 1152×888), `2.png` (flash,
-  1152×864), `1.png` (recoil peak, 1152×864) and `3.png` (recovery, 1152×864);
-  the eight idle-loop frames are direct Aseprite PNG exports supplied by the
-  owner as `idle.1.png`–`idle.8.png` (all 1152×888, based on `6.png`). The owner
-  copied those Desktop exports into `graphics/` on 2026-12-26 after hand-cleaning
-  AI drift; those PNGs are the active idle input. `graphics/source/idle.ase` is
+  `5.png` (the current thumb-pressed ready pose, 1152×864), `6.png` (idle,
+  1152×888), `2.png` (flash, 1152×864), `1.png` (recoil peak, 1152×864) and
+  `3.png` (recovery, 1152×864); the two additional ready-flick frames supplied
+  as Desktop `6.png`/`7.png` are `ready.2.png` and `ready.3.png` (both
+  1152×864). The old `5.png` art is only in git history. The eight idle-loop
+  frames are direct Aseprite PNG exports supplied by the owner as
+  `idle.1.png`–`idle.8.png` (all 1152×888, based on `6.png`). The owner copied
+  those idle exports into `graphics/` on 2026-12-26 after hand-cleaning AI drift;
+  those PNGs are the active idle input. `graphics/source/idle.ase` is
   kept only as an editable reference and is not part of the active pipeline.
   The numbers are not chronological: `4 → 2 → 1 → 3` is the intended recoil
   order. `tools/process_gun_raw.py` clears faint alpha dust below 8, resamples
   each to 135 px tall in premultiplied alpha with LANCZOS (width follows the
   aspect: 175 for `6.png` and the idle frames, 180 for the rest), and writes
-  `graphics/generated/gun-03/02/01/04/05/06.png` and
-  `graphics/generated/gun-idle-01..08.png`. The previous raw idle export `graphics/gun-03-hires.png` has
+  `graphics/generated/gun-03/02/01/04/05/06.png`,
+  `graphics/generated/gun-ready-02.png`, `graphics/generated/gun-ready-03.png`
+  and `graphics/generated/gun-idle-01..08.png`. The previous raw idle export `graphics/gun-03-hires.png` has
   been removed from the working tree; it remains in git history and is
   superseded by `6.png`. The old high-res
   eight-frame animation sets (`gun-0001..3.ase`, `PISC`/`PISE`,
@@ -429,17 +445,24 @@ final weapon: chunk 2 stays open.
   35 tps, ~0.51s); those return to `ShieldHoldLoop` instead of `Ready`, which
   avoids calling `RaiseShield` every frame. After that detection, `ShieldHoldLoop`
   jumps to `ShieldHoldPoseCheck`. With a full battery it enters
-  `ShieldHoldChargedPoseCheck`, which alternates every 2 tics between
-  `ShieldHoldChargedPose` (`PICB A`) and `ShieldHoldChargedGlow` (`PICB B`);
-  with a partial battery it enters `ShieldHoldPose` (`PISG B`). The chosen state
-  holds the idle-to-fire transition art with `A_WeaponReady` until the shield is
-  released. `ShieldHoldVisualReady`
-  uses `shieldHoldStartTic` (set by `RaiseShield`, not by a V parry), so a quick
-  tap never shows the pose and a parry while holding does not reset it. The
-  shield's own 40-tic tap/absorb window is unchanged; this half-second delay is
-  pose detection only. On release, `ShieldOff` → `Ready` restores the normal
-  idle loop. Each shield frame still carries `A_WeaponReady` so the blast fire
-  event keeps working.
+  `ShieldHoldChargedPoseCheck`, which plays `PICB A` (4 tics), `PICB C` (4) and
+  `PICB D` (4), then alternates every 2 tics between `ShieldHoldChargedPose`
+  (`PICB A`) and `ShieldHoldChargedGlow` (`PICB B`); with a partial battery it
+  enters `ShieldHoldPose` (`PISG B`). The chosen state holds the idle-to-fire
+  transition art with `A_WeaponReady` until the shield is released.
+  `ShieldHoldVisualReady` uses `shieldHoldStartTic` (set by `RaiseShield`, not
+  by a V parry), so a quick tap never shows the pose and a parry while holding
+  does not reset it. The shield's own 40-tic tap/absorb window is unchanged;
+  this half-second delay is pose detection only. On release, `ShieldOff`
+  normally goes `LowerShield()` → `Ready`. If the charged hold pose had been
+  active and the shot is still full, `ShieldOff` instead branches to
+  `ShieldChargedOff`, which plays `PICB C` for 4 tics → `PICB D` for 4 tics
+  (no initial ready delay) and returns to `Ready` at the charged idle loop;
+  the charge remains full. This exit runs on a normal release or a shield break
+  while the charged pose was active. `shieldChargedPoseActive` records that
+  state and is cleared by `LowerShield`/`RaiseShield` and in `ShieldBlastNow`.
+  A plain, uncharged or short hold keeps the normal exit. Each shield frame
+  still carries `A_WeaponReady` so the blast fire event keeps working.
   `PISG A` remains the static blue idle fallback used by shield entry/cooldown
   and the firing-return tails; `PISG O` is the static warm-gold charged idle
   used by the shield-rush lower/recovery. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on
@@ -464,12 +487,16 @@ final weapon: chunk 2 stays open.
   `PISG P–W` (the eight loop frames) from the blue idle sources. At charge 4 the
   next shot is explosive: `ReadyIdle` fades `Y → Y → Z → Z` then runs the gold
   loop, and the charged shield hold uses that same transition and gold loop
-  during the initial half-second pose detection; after it the full-charge hold
-  alternates every 2 tics between `PICB A` and the pose-native glowing `PICB B`
-  (or blue `PISG B` if the charge is not full). A successful shield blast then
-  switches instantly to the glowing `PICB B` at +48 px recoil, recovers through
-  blue `PISG B` over 32 tics, and returns to idle with a 10-tic tail, matching
-  the heavy shot's 46-tic released-to-ready delay. The shield's own 40-tic tap
+  during the initial half-second pose detection. After it, the full-charge hold
+  plays `PICB A`/`PICB C`/`PICB D` at 4 tics each, then alternates every 2 tics
+  between `PICB A` and the pose-native glowing `PICB B` (or blue `PISG B` if
+  the charge is not full). Releasing or breaking the charged hold without the
+  blast plays `PICB C` 4 tics and `PICB D` 4 tics, then returns to charged idle
+  with the charge retained. A successful shield blast switches instantly to the
+  glowing `PICB B` at +48 px recoil, plays the uncharged ready/flick sequence
+  once during the 32-tic slow rise (`PISG B` 8, `PIRF C` 4, `PIRF D` 4, then
+  `PISG B`), and returns to idle with a 10-tic tail, matching the heavy shot's
+  46-tic released-to-ready delay. The shield's own 40-tic tap
   window still applies. The heavy shot swaps the one-tic D display for `PISG X`,
   an orange D remap plus the owner's additive `orange.pulse.png` layer, and
   follows it with `PIHF A`; the flashes now carry the first two grid arcs over
@@ -525,7 +552,11 @@ final weapon: chunk 2 stays open.
   hand-cleaned AI drift and supplied direct Aseprite PNG exports; those PNGs are
   the active idle input. The centered firing pose, the warm-gold idle pulse/fade,
   the cleaned eight-frame loop, the 4 px recoil drop, recoil/bob/Hold behavior
-  and the bob-following helper still need a playtest with a real trigger.
+  and the bob-following helper still need a playtest with a real trigger. The
+  ready-pose flick pass was verified in-engine on 2026-12-28 by frame logging and
+  owner playtest: full-charge hold plays 4-tic `PICB A`/`PICB C`/`PICB D` then
+  the 2-tic pulse; charged release plays `PICB C`/`PICB D` with the charge still
+  at 4; and blast recovery plays the uncharged sequence once, no loop.
 
 ### Palette (asset-plan chunk 1; reopened)
 - The owner rejected the authored `PLAYPAL` on 2026-12-25. The PK3 no longer
@@ -676,7 +707,7 @@ own events.
 | `mod/keyconf.txt`, `mod/cvarinfo.txt` | Shield and parry bindings, CVars. |
 | `mod/mapinfo.txt` | Player class. |
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
-| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2; bottom row is `PLSE`), `plasma-death.2.jpeg` (6×2; frames 6–12 are the `PLSD` alternate), `plasma-bolts.png` (3×3 travel sheet: rows blue/orange/red, columns A–C), `high-ready.jpeg` (accepted Gemini high-ready render), `high-ready-raise.ase` (owner's remade 16-frame whole-arm extension; the first 12 frames are used), and `high-ready-raise-0..15.png` (its exported frames; no white markers). |
+| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses; `5.png` is the current thumb-pressed ready pose), `ready.2.png`/`ready.3.png` (the new ready-flick frames, from Desktop `6.png`/`7.png`), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2; bottom row is `PLSE`), `plasma-death.2.jpeg` (6×2; frames 6–12 are the `PLSD` alternate), `plasma-bolts.png` (3×3 travel sheet: rows blue/orange/red, columns A–C), `high-ready.jpeg` (accepted Gemini high-ready render), `high-ready-raise.ase` (owner's remade 16-frame whole-arm extension; the first 12 frames are used), and `high-ready-raise-0..15.png` (its exported frames; no white markers). |
 | `graphics/generated/` | Processed gun sources `gun-01..06.png` and `gun-idle-01..08.png` installed by the tools. |
 | `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, and the old palette `preview.png`. |
 | `tools/make_bolt_sprites.py` | Builds only `PLSO` (blocked-melee bloom) now; travel bolts are cut from `plasma-bolts.png` and the ordinary/heavy impact sets from the plasma-death sheets by the other tools. |
@@ -685,7 +716,7 @@ own events.
 | `tools/make_shield_explosions.py` | Slices `graphics/shield-blast.jpeg` into `PLSB` and `graphics/shield-rush.jpeg` into the upper-hemisphere `PLSG` sets used by `ShieldBlastBloom` and `ShieldRushBloom`. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
-| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W`, the charged hold-pose variant `PICB A`, and its pose-native glowing variant `PICB B` from transition frame B, and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
+| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W`, the charged hold-pose variant `PICB A`, its pose-native glowing variant `PICB B`, and the two flick variants `PICB C/D` and `PIRF C/D` from ready frames B and `gun-ready-02/03`, and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
 | `tools/install_high_ready_frames.py` | Builds the twelve-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..15.png` remade frames: keys the green, fills the sight lens, removes border strips, selects source frames 1–12 and scales them together so frame 12 is the locked 120px high-ready height, anchors them lower-left, and writes A–L. The frames have no white markers; the tool derives the orb path from the tuned top-right relation and prints the weapon-relative orb offsets used by ZScript. Frames 13–16 are not used. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |

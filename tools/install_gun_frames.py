@@ -20,6 +20,10 @@ Charged full-charge variants (same geometry; saturated blue parts remapped to
 the shield blast/rush's warmer gold):
     gun-02.png      -> PICBA0   charged hold-pose / transition variant
     gun-02.png      -> PICBB0   glowing charged hold pose (pose-native bloom)
+    gun-ready-02.png -> PICBC0  charged ready flick frame 1
+    gun-ready-03.png -> PICBD0  charged ready flick frame 2
+    gun-ready-02.png -> PIRFC0  uncharged ready flick frame 1 (recovery)
+    gun-ready-03.png -> PIRFD0  uncharged ready flick frame 2 (recovery)
     gun-03.png      -> PISGO0   static idle fallback
     gun-idle-01..08 -> PISGP0..PISGW0   gold charged idle loop frames 1-8
 
@@ -215,6 +219,15 @@ CHARGED_JOBS = {
     "gun-idle-08.png": "PISGW0",
 }
 
+# Ready-flick frames.  The charged versions sit between the ready pose (PICB A)
+# and the glow pulse: ready -> flick 1 -> flick 2 -> glow.  The uncharged
+# versions play during the shield-blast recovery while the gun rises.
+# Each source maps to (uncharged sprite, charged sprite).
+READY_FLICK_FRAMES = {
+    "gun-ready-02.png": ("PIRFC0", "PICBC0"),
+    "gun-ready-03.png": ("PIRFD0", "PICBD0"),
+}
+
 # Selective blue-to-orange remap. Blue hues 180-270 degrees (the sky/plasma
 # ramp) are remapped onto an orange ramp: light cyan -> light orange, deep blue
 # -> red-orange. Saturation and value are preserved so the glow keeps its
@@ -406,6 +419,8 @@ def main():
         "gun-idle-06.png": args.base * args.depth3,
         "gun-idle-07.png": args.base * args.depth3,
         "gun-idle-08.png": args.base * args.depth3,
+        "gun-ready-02.png": args.base * args.depth2,
+        "gun-ready-03.png": args.base * args.depth2,
     }
 
     transition_left = (args.left + args.fire_left) // 2
@@ -541,6 +556,36 @@ def main():
             print("%-8s <- %-12s heavy return +%d px%s" % (
                 return_sprite, src_name, extra_drop,
                 " + %s under gun" % under_arc if under_arc is not None else ""))
+
+    # Ready-flick frames use the transition anchor and depth.  The charged
+    # versions are used before the glow pulse; the uncharged versions play
+    # during the shield-blast recovery.
+    for src_name, (blue_sprite, charged_sprite) in READY_FLICK_FRAMES.items():
+        src_path = os.path.join(GENERATED, src_name)
+        if not os.path.exists(src_path):
+            raise SystemExit("missing source: " + src_path)
+        src = Image.open(src_path).convert("RGBA")
+        scale = scales[src_name]
+        if scale != 1.0:
+            size = (max(1, round(src.width * scale)), max(1, round(src.height * scale)))
+            out = resize_premultiplied(src, size)
+        else:
+            out = src
+        bbox = out.getchannel("A").getbbox()
+        if bbox is None:
+            raise SystemExit("blank source: " + src_path)
+        l, t, r, b = bbox
+        frame_left = transition_left - l
+        frame_top = args.bottom - b
+        blue_dst = os.path.join(SPRITES, blue_sprite + ".png")
+        out.save(blue_dst)
+        with_grab(blue_dst, -frame_left, -frame_top)
+        print("%-8s <- %-12s uncharged ready flick" % (blue_sprite, src_name))
+        charged = recolor_blue_parts(out, gold=True)
+        charged_dst = os.path.join(SPRITES, charged_sprite + ".png")
+        charged.save(charged_dst)
+        with_grab(charged_dst, -frame_left, -frame_top)
+        print("%-8s <- %-12s charged ready flick" % (charged_sprite, src_name))
 
 
 if __name__ == "__main__":
