@@ -154,8 +154,9 @@ Only what the loop needs:
 
 ## Decisions
 
-Answered. Numbers 1–3 were blocking Phase 2; numbers 4 and 5 were blocking
-Phase 1 art.
+Answered, except where noted. Numbers 1–3 were blocking Phase 2; numbers 4, 5
+and 6 were blocking Phase 1 art. Number 5 (the palette) is deferred and
+owner-led — see it for the current state.
 The build decides the vocabulary: **cells** are the ammo the shield earns,
 **charge** is the 0–4 gauge the gun earns. Do not use one word for both.
 
