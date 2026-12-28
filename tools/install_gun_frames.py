@@ -17,7 +17,9 @@ Mapping (source frames -> sprites):
     gun-idle-08.png -> PISGN0   idle loop frame 8
 
 Charged full-charge variants (same geometry; saturated blue parts remapped to
-the shield blast/rush's warmer gold):
+the shield blast/rush's warmer gold).  The blue wire on the forearm gauntlet
+is exempted via the per-source masks in graphics/source/forearm-wire/ so it
+stays blue:
     gun-02.png      -> PICBA0   charged hold-pose / transition variant
     gun-02.png      -> PICBB0   glowing charged hold pose (pose-native bloom)
     gun-ready-02.png -> PICBC0  charged ready flick frame 1
@@ -102,6 +104,12 @@ SPRITES = os.path.join(ROOT, "mod", "sprites")
 PULSE_OVERLAY = os.path.join(SOURCE, "orange.pulse.png")
 SECOND_FLASH_OVERLAY = os.path.join(SOURCE, "2nd.flash.png")
 HEAVY_ARC_DIR = os.path.join(SOURCE, "heavy-arcs")
+FOREARM_WIRE_DIR = os.path.join(SOURCE, "forearm-wire")
+FOREARM_WIRE_SOURCES = (
+    {"gun-02.png", "gun-03.png", "gun-04.png",
+     "gun-ready-02.png", "gun-ready-03.png"}
+    | {"gun-idle-%02d.png" % i for i in range(1, 9)}
+)
 HEAVY_X_ARC = "first.png"
 HEAVY_PIHF_ARC = "first2.png"
 # Big surges are layered UNDER the gun so the weapon hides their centres; the
@@ -259,14 +267,34 @@ def resize_premultiplied(im, size):
     return im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
 
 
-def recolor_blue_parts(im, gold=False):
-    """Remap saturated blue/cyan parts to orange (or charged-idle gold)."""
+def forearm_wire_mask(src_name, size):
+    """Return the blue forearm-wire mask for this source, fitted to `size`."""
+    if src_name not in FOREARM_WIRE_SOURCES:
+        return None
+    path = os.path.join(FOREARM_WIRE_DIR, src_name)
+    if not os.path.exists(path):
+        raise SystemExit("missing forearm-wire mask: " + path)
+    mask = Image.open(path).convert("L")
+    if mask.size != size:
+        mask = mask.resize(size, Image.Resampling.LANCZOS)
+        mask = mask.point(lambda p: 255 if p > 64 else 0)
+    return mask
+
+
+def recolor_blue_parts(im, gold=False, preserve_mask=None):
+    """Remap saturated blue/cyan parts to orange (or charged-idle gold).
+
+    `preserve_mask` marks the blue forearm wire that stays blue in charged art.
+    """
     out = im.copy()
     pixels = out.load()
+    preserved = preserve_mask.load() if preserve_mask is not None else None
     for y in range(out.height):
         for x in range(out.width):
             r, g, b, a = pixels[x, y]
             if a == 0:
+                continue
+            if preserved is not None and preserved[x, y]:
                 continue
             h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
             if s < BLUE_MIN_SAT or v < BLUE_MIN_VALUE:
@@ -334,13 +362,16 @@ def add_overlay(base, path):
     return add_glow_layer(base, glow)
 
 
-def make_hold_pose_glow(blue, charged):
+def make_hold_pose_glow(blue, charged, preserve_mask=None):
     """Build a glow for the hold pose from its own charged energy pixels.
 
     The idle charge-up additive layers were painted around the idle gun's
     geometry and do not line up with the hold pose.  Pixels that changed in the
     blue->gold charge remap identify this pose's energy cells/coils, so blur
     those pixels outward and brighten their cores.  Same geometry as *charged*.
+
+    `preserve_mask` restores the forearm wire after the orange bloom has been
+    composited, so the glow cannot tint the blue wire.
     """
     b = np.array(blue.convert("RGBA")).astype(np.float32)
     g = np.array(charged.convert("RGBA")).astype(np.float32)
@@ -362,6 +393,9 @@ def make_hold_pose_glow(blue, charged):
     a = glow[:, :, 3:4] / 255.0
     frame[:, :, :3] = np.clip(frame[:, :, :3] + glow[:, :, :3] * a, 0, 255)
     frame[:, :, 3] = np.maximum(frame[:, :, 3], glow[:, :, 3])
+    if preserve_mask is not None:
+        keep = np.array(preserve_mask.convert("L")) > 0
+        frame[keep] = b[keep]
     return Image.fromarray(np.clip(frame, 0, 255).astype(np.uint8), "RGBA")
 
 
@@ -468,9 +502,11 @@ def main():
         orange = None
         charged_gold = None
         if charged_sprite is not None or src_name == "gun-03.png":
-            charged_gold = recolor_blue_parts(out, gold=True)
+            wire = forearm_wire_mask(src_name, out.size)
+            charged_gold = recolor_blue_parts(out, gold=True, preserve_mask=wire)
         if src_name == "gun-04.png":
-            orange = recolor_blue_parts(out)
+            wire = forearm_wire_mask(src_name, out.size)
+            orange = recolor_blue_parts(out, preserve_mask=wire)
         if charged_sprite is not None:
             charged_dst = os.path.join(SPRITES, charged_sprite + ".png")
             charged_gold.save(charged_dst)
@@ -482,7 +518,9 @@ def main():
         # geometry and anchor so the recoil sequence can swap art without moving
         # the event.
         if src_name == "gun-02.png":
-            blast_glow = make_hold_pose_glow(out, charged_gold)
+            blast_glow = make_hold_pose_glow(
+                out, charged_gold,
+                forearm_wire_mask(src_name, out.size))
             blast_dst = os.path.join(SPRITES, "PICBB0.png")
             blast_glow.save(blast_dst)
             with_grab(blast_dst, -frame_left, -frame_top)
@@ -581,7 +619,8 @@ def main():
         out.save(blue_dst)
         with_grab(blue_dst, -frame_left, -frame_top)
         print("%-8s <- %-12s uncharged ready flick" % (blue_sprite, src_name))
-        charged = recolor_blue_parts(out, gold=True)
+        wire = forearm_wire_mask(src_name, out.size)
+        charged = recolor_blue_parts(out, gold=True, preserve_mask=wire)
         charged_dst = os.path.join(SPRITES, charged_sprite + ".png")
         charged.save(charged_dst)
         with_grab(charged_dst, -frame_left, -frame_top)

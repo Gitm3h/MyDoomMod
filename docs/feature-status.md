@@ -399,11 +399,11 @@ final weapon: chunk 2 stays open.
   over `PISG X`, `first2.png` over `PIHF A`; `big1`–`big3` are **under** the gun
   on `PISG [`, `PIHR A` and `PISG ]`; `PIHR B`/`PIHR C` are clean; and
   `small1`/`small2` are **over** the gun in the `PIHS A`/`PIHS B` C-pose frames.
-  The earlier 4-panel `graphics/source/electricity.png` is kept for history but
-  is no longer used by the installer. The owner supplied
-  `graphics/source/2nd.flash.png` for the second flash. `full-recoil.png` is a
-  convenience copy of the installed heavy peak sprite for reference work; it is
-  not consumed by the installer.
+  The earlier 4-panel `electricity.png` is no longer used by the installer; it
+  is archived in the Desktop `Brainstorming/Repo Archive/2026-12-28` cleanup.
+  The owner supplied `graphics/source/2nd.flash.png` for the second flash. The
+  convenience copy `full-recoil.png` moved to that same archive in the
+  2026-12-28 cleanup; the installed heavy peak sprite remains the reference.
 - **Raw sources and processing (2026-12-25; ready/flick frames 2026-12-28):** the
   owner's six high-res pose exports are `graphics/4.png` (aim, 1152×864),
   `5.png` (the current thumb-pressed ready pose, 1152×864), `6.png` (idle,
@@ -483,7 +483,11 @@ final weapon: chunk 2 stays open.
   (`PISC`/`PISE`) is gone. `install_gun_frames.py` remaps saturated blue hues to
   a warmer gold matched to the shield blast/rush palette — deeper red-orange in
   the dark channels and gold highlights, with saturation raised toward the
-  explosion's hot filaments. This derives `PISG O` (static fallback) and
+  explosion's hot filaments. The blue wire on the forearm gauntlet is hardware,
+  not plasma, and is excluded from that remap: `tools/make_forearm_wire_masks.py`
+  builds per-source masks in `graphics/source/forearm-wire/` from the bright
+  cyan wrist-end component, and the installer leaves those pixels blue in the charged
+  idle, `Y/Z`, hold, flick, and heavy-shot frames. This derives `PISG O` (static fallback) and
   `PISG P–W` (the eight loop frames) from the blue idle sources. At charge 4 the
   next shot is explosive: `ReadyIdle` fades `Y → Y → Z → Z` then runs the gold
   loop, and the charged shield hold uses that same transition and gold loop
@@ -708,15 +712,16 @@ own events.
 | `mod/mapinfo.txt` | Player class. |
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
 | `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses; `5.png` is the current thumb-pressed ready pose), `ready.2.png`/`ready.3.png` (the new ready-flick frames, from Desktop `6.png`/`7.png`), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2; bottom row is `PLSE`), `plasma-death.2.jpeg` (6×2; frames 6–12 are the `PLSD` alternate), `plasma-bolts.png` (3×3 travel sheet: rows blue/orange/red, columns A–C), `high-ready.jpeg` (accepted Gemini high-ready render), `high-ready-raise.ase` (owner's remade 16-frame whole-arm extension; the first 12 frames are used), and `high-ready-raise-0..15.png` (its exported frames; no white markers). |
-| `graphics/generated/` | Processed gun sources `gun-01..06.png` and `gun-idle-01..08.png` installed by the tools. |
-| `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, and the old palette `preview.png`. |
-| `tools/make_bolt_sprites.py` | Builds only `PLSO` (blocked-melee bloom) now; travel bolts are cut from `plasma-bolts.png` and the ordinary/heavy impact sets from the plasma-death sheets by the other tools. |
+| `graphics/generated/` | Processed gun sources `gun-01..06.png`, `gun-ready-02/03.png` and `gun-idle-01..08.png` installed by the tools. |
+| `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, the old palette `preview.png`, the active glow/arc layers, and the forearm-wire masks in `forearm-wire/`. |
+| `tools/make_bolt_sprites.py` | Builds only `PLSO A–E` (blocked-melee bloom) now; travel bolts are cut from `plasma-bolts.png` and the ordinary/heavy impact sets from the plasma-death sheets by the other tools. |
 | `tools/make_bolt_travel_sprites.py` | Cuts the 3×3 `graphics/plasma-bolts.png` sheet into `PLSS`, `PLSH` and `PLSR` A–C at 27×27 (rows: blue/orange/red; columns: A–C). |
 | `tools/make_plasma_death_sprites.py` | Builds `PLSE` A–F (48×48) and full-size orange `PLSP` A–F (80×80) from the bottom row of `graphics/plasma-death.1.jpeg`, plus `PLSD` A–G (48×81) and full-size orange `PLSQ` A–G (80×135) from frames 6–12 of `graphics/plasma-death.2.jpeg`. |
 | `tools/make_shield_explosions.py` | Slices `graphics/shield-blast.jpeg` into `PLSB` and `graphics/shield-rush.jpeg` into the upper-hemisphere `PLSG` sets used by `ShieldBlastBloom` and `ShieldRushBloom`. |
-| `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
+| `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png`, `ready.2/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png`, `gun-ready-02/03.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
-| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W`, the charged hold-pose variant `PICB A`, its pose-native glowing variant `PICB B`, and the two flick variants `PICB C/D` and `PIRF C/D` from ready frames B and `gun-ready-02/03`, and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
+| `tools/make_forearm_wire_masks.py` | Builds the per-source forearm-wire masks from the raw gun exports so the blue forearm wire stays blue in charged and heavy-shot art. |
+| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W`, the charged hold-pose variant `PICB A`, its pose-native glowing variant `PICB B`, and the two flick variants `PICB C/D` and `PIRF C/D` from ready frames B and `gun-ready-02/03`, preserves the blue forearm wire through the forearm-wire masks, and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
 | `tools/install_high_ready_frames.py` | Builds the twelve-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..15.png` remade frames: keys the green, fills the sight lens, removes border strips, selects source frames 1–12 and scales them together so frame 12 is the locked 120px high-ready height, anchors them lower-left, and writes A–L. The frames have no white markers; the tool derives the orb path from the tuned top-right relation and prints the weapon-relative orb offsets used by ZScript. Frames 13–16 are not used. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |

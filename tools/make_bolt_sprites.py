@@ -5,7 +5,7 @@ ordinary/heavy impacts now come from the plasma-death sheets and are built by
 make_bolt_travel_sprites.py and make_plasma_death_sprites.py.  This script
 deliberately leaves those sets alone.
 
-    PLSO A-F   explosion, orange   (blocked-melee bloom)
+    PLSO A-E   explosion, orange   (blocked-melee bloom)
 
 Usage:
     python tools/make_bolt_sprites.py [--source <folder>]
@@ -25,7 +25,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPRITES = os.path.join(ROOT, "mod", "sprites")
-LETTERS = "ABCDEF"
+LETTERS = "ABCDE"
 
 EXPL_OFFSET = (19, 20)     # centred; confirmed correct in game
 ORANGE = 160               # blue -> orange hue rotation
@@ -86,7 +86,8 @@ def main():
     ap.add_argument("--source", default=os.path.join(ROOT, "dist", "_bolt_export"))
     args = ap.parse_args()
 
-    expl = [os.path.join(args.source, "boltd-%d.png" % i) for i in range(6)]
+    # The PlasmaBloom reaction uses A-E; the sixth export frame is not installed.
+    expl = [os.path.join(args.source, "boltd-%d.png" % i) for i in range(5)]
     for p in expl:
         if not os.path.exists(p):
             raise SystemExit("missing source frame: " + p)

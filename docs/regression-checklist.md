@@ -30,6 +30,9 @@ Mark each ✔ / ✘ and file a known issue for anything ✘.
 - [ ] With a full battery, the charged hold pose plays the ready/flick intro at
       4/4/4 tics, then the 2-tic pulse; releasing without the blast plays the two
       charged flick frames and returns to charged idle with the shot still full.
+- [ ] In charged idle, hold, flick, charge-up and heavy-shot frames the
+      forearm gauntlet's blue wire remains blue while the plasma cells/coils
+      are gold.
 - [ ] A partial charge holds the blue ready pose and does not show the charged
       flick intro or exit.
 

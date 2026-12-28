@@ -130,7 +130,8 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   `first.png`/`first2.png` over the two orange firing flashes; `big1`–`big3` are
   under the gun on `PISG [`, `PIHR A` and `PISG ]`; `PIHR B`/`PIHR C` are clean;
   and `small1`/`small2` are over C in `PIHS A`/`PIHS B`. The old 4-panel
-  `graphics/source/electricity.png` is kept for history but is superseded.
+  `electricity.png` was superseded; it is archived in the Desktop
+  `Brainstorming/Repo Archive/2026-12-28` cleanup.
   X replaces D and `PIHF A` adds the second flash for one tic; the two firing
   flashes carry the first two grid arcs. Y/Y/Z/Z play once when a saved full
   charge returns to idle. Normal D/E/F drop 4 virtual pixels; the heavy shot
@@ -139,9 +140,10 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   split 4/4/1 into `PIHS A`/`PIHS B` (arcs over gun) plus one final C tic. The heavy recovery still
   runs 32 tics and its release tail B8/A6 is longer, doubling the delay to fire
   again. The idle loop runs G→H→I→J→K→L→M→N on a 2-tic clock and keeps A as the
-  static fallback. `graphics/source/full-recoil.png` is a convenience copy of
-  the installed heavy peak sprite for reference work, not an active input. See
-  feature-status.md for state wiring and playtest status.
+  static fallback. The convenience copy `full-recoil.png` moved to the same
+  Brainstorming archive in the 2026-12-28 cleanup; the installed heavy peak
+  sprite remains the reference. See feature-status.md for state wiring and
+  playtest status.
   The raw owner exports are `graphics/4.png` (aim, 1152×864), `5.png`
   (the current thumb-pressed ready pose, 1152×864), `6.png` (idle, 1152×888),
   `2.png` (flash, 1152×864), `1.png` (peak, 1152×864) and `3.png` (recovery,
@@ -167,7 +169,10 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   (`graphics/gun-0001..3.ase`, `PISC`/`PISE`,
   `tools/install_gun_animations.py`) were removed from the repo on 2026-12-25;
   the `.ase` sources are still in the owner's Brainstorming folder and in git
-  history. The owner approved the four-frame idle loop as a base (2026-12-25),
+  history. `tools/make_forearm_wire_masks.py` derives the active per-source
+  masks in `graphics/source/forearm-wire/` from the blue wire component on the
+  forearm gauntlet, keeping that wire blue in every charged/orange-remapped
+  pose. The owner approved the four-frame idle loop as a base (2026-12-25),
   supplied the remaining four frames, and on 2026-12-26 hand-cleaned AI drift and
   supplied direct Aseprite PNG exports; the eight-frame loop is installed from
   those PNGs. Any final hand adjustments remain owner work. The installer now
@@ -201,9 +206,10 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   PNGs into `mod/sprites`, scales the set by `--base`, pulls the transition and
   firing frames with `--depth2`/`--depth1`, and writes offsets so all fourteen
   base frames share the `--left`/`--bottom` anchors. It also derives the
-  warm-gold charged-idle set (`PISG O`, `PISG P–W`) from the idle frames, and
-  the charged/uncharged flick frames from `gun-ready-02/03.png`. The installed
-  frames are truecolor RGBA.
+  warm-gold charged-idle set (`PISG O`, `PISG P–W`) from the idle frames, the
+  charged/uncharged flick frames from `gun-ready-02/03.png`, and applies the
+  forearm-wire masks from `graphics/source/forearm-wire/`. The installed frames
+  are truecolor RGBA.
 - **High-ready shield-rush art:** the approved render is
   `graphics/high-ready.jpeg`. The owner's remade whole-arm extension is
   `graphics/high-ready-raise.ase` (16 frames, 1200×1024, no white markers),
@@ -262,7 +268,7 @@ on a cancel, and the explosion bloom replaces it after a committed lunge. The sh
   use additive blending so the black cell background drops out and the glow
   survives. The earlier smooth-orb, first-sheet and cel passes are superseded.
 - **How they are made:** `tools/make_bolt_sprites.py` now writes only `PLSO`
-  from the Aseprite explosion exports. `tools/make_bolt_travel_sprites.py`
+  `A–E` from the Aseprite explosion exports. `tools/make_bolt_travel_sprites.py`
   cuts the 3×3 `plasma-bolts.png` sheet into the three colour sets.
   `tools/make_plasma_death_sprites.py` makes `PLSE`
   (48×48), `PLSD` (48×81), and their full-size orange recolours `PLSP` (80×80)

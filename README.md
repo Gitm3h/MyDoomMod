@@ -298,7 +298,8 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   shield while still charged, without firing the blast, plays the two charged
   flick frames and then returns to the charged idle loop; the shot stays
   charged. A quick tap never shows this pose. The shield's own tap/absorb
-  window is unchanged.
+  window is unchanged. The blue wire on the forearm gauntlet stays blue in the
+  charged art instead of taking the warm-gold remap.
 - **Walking speed** while the shield is raised, even with always-run on.
 - **Parry** — press the parry key (or tap right mouse) as a bolt arrives, and it
   is sent back the way it came. Bolts closing within **300 units turn red and

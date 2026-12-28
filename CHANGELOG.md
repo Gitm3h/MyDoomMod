@@ -4,6 +4,20 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Preserve the blue forearm wire (working, 2026-12-28)
+
+**Changed**
+
+- The charged blue-to-gold remap no longer recolors the bright cyan wire near
+  the wrist end of the forearm gauntlet. `tools/make_forearm_wire_masks.py`
+  derives per-pose masks in `graphics/source/forearm-wire/` from that bright
+  blue component, and the
+  installer keeps those pixels blue in charged idle (`PISG O`/`P–W`), charge
+  transition (`PISG Y/Z`), charged hold (`PICB A`/`B`), the charged flick
+  frames (`PICB C/D`), and the heavy-shot charged flashes (`PISG X`/`PIHF A`).
+  The orange line beside the wire and the rest of the warm-gold palette are
+  unchanged.
+
 ## Ready-pose flick pass and one-shot blast recovery (working, 2026-12-28)
 
 **Added**
