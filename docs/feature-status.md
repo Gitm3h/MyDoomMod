@@ -409,9 +409,15 @@ final weapon: chunk 2 stays open.
   runs. While the shield is held, `ShieldHoldLoop` runs `ShieldCue`/`ShieldTick`
   and mirrors the same idle, charged and Y/Z transition labels via the
   shield-specific `ShieldIdleFrame*`, `ShieldChargedFrame*` and
-  `ShieldIdleTransition*` states; those return to `ShieldHoldLoop` instead of
-  `Ready`, which avoids calling `RaiseShield` every frame. Each mirrored frame
-  still carries `A_WeaponReady` so the blast fire event keeps working.
+  `ShieldIdleTransition*` states during the initial **40-tic** tap/judgement
+  window; those return to `ShieldHoldLoop` instead of `Ready`, which avoids
+  calling `RaiseShield` every frame. After that window, `ShieldHoldLoop` jumps
+  to `ShieldHoldPose`, which holds `PISG B` (the idle-to-fire transition art)
+  with `A_WeaponReady` until the shield is released. `ShieldHoldVisualReady`
+  uses `shieldHoldStartTic` (set by `RaiseShield`, not by a V parry), so a quick
+  tap never shows the pose and a parry while holding does not reset it. On
+  release, `ShieldOff` → `Ready` restores the normal idle loop. Each shield
+  frame still carries `A_WeaponReady` so the blast fire event keeps working.
   `PISG A` remains the static blue idle fallback used by shield entry/cooldown
   and the firing-return tails; `PISG O` is the static warm-gold charged idle
   used by the shield-rush lower/recovery. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on
@@ -435,8 +441,9 @@ final weapon: chunk 2 stays open.
   explosion's hot filaments. This derives `PISG O` (static fallback) and
   `PISG P–W` (the eight loop frames) from the blue idle sources. At charge 4 the
   next shot is explosive: `ReadyIdle` fades `Y → Y → Z → Z` then runs the gold
-  loop, and the charged shield hold uses that same transition and gold loop via
-  its mirrored states. The heavy shot swaps the one-tic D display for `PISG X`,
+  loop, and the charged shield hold uses that same transition and gold loop
+  during the initial 40-tic tap window; after the window the hold pose is the
+  blue `PISG B` transition drawing. The heavy shot swaps the one-tic D display for `PISG X`,
   an orange D remap plus the owner's additive `orange.pulse.png` layer, and
   follows it with `PIHF A`; the flashes now carry the first two grid arcs over
   the gun and keep the previous orange remap. `PISG Y`/`Z` add the owner's

@@ -4,6 +4,21 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Shield hold shows the idle-to-fire transition pose (working, 2026-12-28)
+
+**Changed**
+
+- Once the shield has been held through its existing **40-tic** tap/judgement
+  window, `ShieldHoldLoop` jumps to `ShieldHoldPose` and holds `PISG B` (the
+  idle-to-fire transition art) with `A_WeaponReady` until release. A quick tap
+  never reaches this state; releasing returns through `ShieldOff` → `Ready` to
+  the normal idle loop.
+- The hold duration is tracked by `shieldHoldStartTic` (set in `RaiseShield`),
+  not the parry-key tap window, so tapping V while holding the shield does not
+  reset the pose. During the first 40 tics the normal shield-mirrored idle,
+  charged and Y/Z transition loops still run and `ShieldCue`/`ShieldTick` keep
+  running every tic as before.
+
 ## Rise art shrunk another 10% of the original size (working, 2026-12-28)
 
 **Changed**
