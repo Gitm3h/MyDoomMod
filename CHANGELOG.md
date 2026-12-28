@@ -4,6 +4,26 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Shield-blast recoil animation (working, 2026-12-28)
+
+**Added**
+
+- `PICB B`: the charged hold pose plus the existing `Z.additive.png` coil glow
+  (the stronger idle charge-up glow), used as the glowing shield-blast recoil
+  art. Same geometry and anchor as `PISG B`/`PICB A`.
+- `shieldBlastDrop`: a separate additive weapon-layer recoil offset for the
+  blast sequence, returned to zero with the recovery.
+
+**Changed**
+
+- A successful shield blast no longer jumps to idle. Its 18-tic firing-lockout
+  window now plays: instant switch to glowing `PICB B` at a strong **+32 px**
+  recoil (**4 tics**), then the uncharged hold pose `PISG B` while the recoil
+  eases 22 → 15 → 9 → 4 → 0 px (**5 tics**), then idle `PISG A` (**9 tics**),
+  then the shield-off transition. The total lockout and no-`A_WeaponReady`
+  guard are unchanged.
+- The normal firing lead-in and heavy-shot lead-in still use blue `PISG B`.
+
 ## Charged shield-hold pose (working, 2026-12-28)
 
 **Added**

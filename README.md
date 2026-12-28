@@ -306,6 +306,8 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   detonates a bolt just in front of you. Short range, no self-damage, costs the
   four charge, and shatters the shield. A successful blast has a half-second
   firing lockout, so the trigger pull cannot become an immediate normal shot.
+  During that lockout the gun snaps to a glowing hold pose with strong recoil,
+  recovers through the uncharged hold pose, and returns to idle.
 - **Explosion rush** — hold its own key with the gauge full. The rush starts
   with the usual weapon-switch lowering: the charged idle gun slides straight
   down off-screen at **2.5x** the normal lower speed, and this lower always

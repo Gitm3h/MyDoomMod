@@ -895,6 +895,22 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 	}
 
+	// Additive weapon-layer drop for the shield blast's recoil.  It is tracked
+	// separately from the rush drop so the two effects cannot accumulate; the
+	// blast states always return it to zero during the uncharged recovery.
+	action void SetShieldBlastDrop(double target)
+	{
+		if (player == null || player.mo == null) { return; }
+		PlasmaPlayer pp = PlasmaPlayer(player.mo);
+		if (pp == null) { return; }
+		double delta = target - pp.shieldBlastDrop;
+		if (delta > 0.0001 || delta < -0.0001)
+		{
+			A_WeaponOffset(0, delta, WOF_ADD);
+			pp.shieldBlastDrop = target;
+		}
+	}
+
 	action void UpdateRushVisuals()
 	{
 		if (player == null || player.mo == null) { return; }
@@ -1727,15 +1743,16 @@ class PlasmaPistol : Pistol replaces Pistol
 	States
 	{
 	Select:
-		PISG A 0 { UpdateBatteryBar(); LowerShield(); CancelRushArmNow(); }
+		PISG A 0 { UpdateBatteryBar(); LowerShield(); CancelRushArmNow(); SetShieldBlastDrop(0); }
 		PISG A 1 A_Raise;
 		Loop;
 	Deselect:
-		PISG A 0 CancelRushArmNow();
+		PISG A 0 { CancelRushArmNow(); SetShieldBlastDrop(0); }
 		PISG A 1 A_Lower;
 		Loop;
 	Ready:
 		PISG A 0 ClearChargeOnNewLevel();
+		PISG A 0 { SetShieldBlastDrop(0); }
 		PISG A 0 UpdateBatteryBar();
 		PISG A 0 ShieldCue();		// red-and-big cue for parryable bolts
 		PISG A 0 ShieldTick();		// keeps a tap window alive after release
@@ -2010,15 +2027,32 @@ class PlasmaPistol : Pistol replaces Pistol
 		Goto Ready;
 	ShieldBlastFire:
 		PISG A 0 { ShieldBlastNow(); }
-		PISG A 0 A_JumpIfInventory("ShieldBrokenToken", 1, "ShieldBlastCooldown");
+		PISG A 0 A_JumpIfInventory("ShieldBrokenToken", 1, "ShieldBlastRecoil");
 		Goto ShieldHold;
-	// 18 tics at 35 tics/second is about half a second. There is deliberately no
-	// A_WeaponReady in this state, so the fire button that triggered the blast
-	// cannot start a normal shot the moment the shield drops. Only a successful
-	// blast reaches this: the token check above falls back to ShieldHold when the
-	// gauge was not full.
+	// Successful blast: the same 18-tic no-A_WeaponReady window now plays the
+	// recoil animation.  The gun first snaps to the glowing hold pose at strong
+	// recoil (PICB B), then returns to the uncharged hold pose (PISG B) while
+	// the recoil eases out, and finally rests on PISG A before the shield-off
+	// transition.  Only a successful blast reaches this: the token check above
+	// falls back to ShieldHold when the gauge was not full.
+	ShieldBlastRecoil:
+		PISG A 0 { SetShieldBlastDrop(32); }
+		PICB B 4;
+		Goto ShieldBlastRecover;
+	ShieldBlastRecover:
+		PISG A 0 { SetShieldBlastDrop(22); }
+		PISG B 1;
+		PISG A 0 { SetShieldBlastDrop(15); }
+		PISG B 1;
+		PISG A 0 { SetShieldBlastDrop(9); }
+		PISG B 1;
+		PISG A 0 { SetShieldBlastDrop(4); }
+		PISG B 1;
+		PISG A 0 { SetShieldBlastDrop(0); }
+		PISG B 1;
+		Goto ShieldBlastCooldown;
 	ShieldBlastCooldown:
-		PISG A 18;
+		PISG A 9;
 		Goto ShieldOff;
 	Fire:
 		PISG A 0 ShieldCue();		// bolts arrive while shooting too
@@ -2203,6 +2237,7 @@ class PlasmaPlayer : DoomPlayer
 	double rushAbortStartDrop;
 	double rushRecoverStartDrop;
 	double rushDrop;			// current additive weapon-layer vertical offset
+	double shieldBlastDrop;		// current additive weapon-layer shield-blast recoil
 	bool rushReleaseSeen;		// V was released during the forced lower
 	int parryPendingTic;
 	int parryStartTic;

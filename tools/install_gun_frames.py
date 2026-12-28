@@ -19,6 +19,7 @@ Mapping (source frames -> sprites):
 Charged full-charge variants (same geometry; saturated blue parts remapped to
 the shield blast/rush's warmer gold):
     gun-02.png      -> PICBA0   charged hold-pose / transition variant
+    gun-02.png      -> PICBB0   glowing charged hold pose for the shield-blast recoil
     gun-03.png      -> PISGO0   static idle fallback
     gun-idle-01..08 -> PISGP0..PISGW0   gold charged idle loop frames 1-8
 
@@ -231,6 +232,9 @@ GOLD_HUE_BASE = 0.04
 GOLD_HUE_PER_VALUE = 0.055
 GOLD_SAT_SCALE = 1.5
 GOLD_SAT_ADD = 0.12
+# The shield-blast hold pose uses the same stronger additive coil glow as the
+# second idle charge-up transition (PISG Z).
+BLAST_GLOW_OVERLAY = os.path.join(SOURCE, "Z.additive.png")
 
 sys.path.insert(0, HERE)
 from set_sprite_offsets import with_grab  # noqa: E402
@@ -425,6 +429,17 @@ def main():
             charged_gold.save(charged_dst)
             with_grab(charged_dst, -frame_left, -frame_top)
             print("%-8s <- %-12s gold charged variant" % (charged_sprite, src_name))
+
+        # Shield-blast glowing hold pose: the charged hold art plus the stronger
+        # of the owner's charge-up additive glows.  It shares B's geometry and
+        # anchor so the recoil sequence can swap art without moving the event.
+        if src_name == "gun-02.png":
+            blast_glow = add_overlay(charged_gold, BLAST_GLOW_OVERLAY)
+            blast_dst = os.path.join(SPRITES, "PICBB0.png")
+            blast_glow.save(blast_dst)
+            with_grab(blast_dst, -frame_left, -frame_top)
+            print("%-8s <- %-12s charged B + %s glow" % (
+                "PICBB0", src_name, os.path.basename(BLAST_GLOW_OVERLAY)))
 
         # Heavy-shot pulse X: orange version of the firing flash plus the
         # owner's additive muzzle glow. It replaces D for one heavy-shot tic.
