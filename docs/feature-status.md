@@ -148,33 +148,31 @@ declares the action and sets no binds).
   and calling `RushBegin`. Both the rush key and shield key have one-shot press
   flags. If the shield is already held, release and press it again inside the
   window.
-- **High-ready art**: the four key drawings from the owner's
+- **High-ready art**: the four frames from the owner's
   `graphics/high-ready-raise.ase` are exported as
   `graphics/high-ready-raise-0..3.png`, keyed, lens-filled, marker-stripped and
-  scaled together. The installer keeps them as `PISH A`, `C`, `E` and `G`;
-  `B`, `D` and `F` are **generated in-between frames** (alpha-weighted 50/50
-  blends resized to the midpoint footprint, same lower-left anchor). There are
-  no bob, tilt, stretch or extra lunge frames. Over the same **20-tic** rise,
-  `A`–`F` each play for **3 tics** and `G` takes the final two then holds into
-  the high-ready; the weapon-layer drop still reduces linearly from 105 px to 0
-  and the rise completes at 28 tics from the initial key-down. `PISH G` is
-  146×150 at `grAb (-3,-48)`, anchored at the pull-down point so the arm runs
-  out of the bottom of the view. The fast lower and idle recovery show `PISG O`;
-  the 105 px drop is applied to the weapon layer with `A_WeaponOffset` and
-  removed again at the end. The rise frames keep the normal weapon states (and
+  scaled together. They are `PISH A–D`; **D is the static high-ready and lunge
+  pose**. There are no bob, tilt, stretch or extra lunge frames. Each frame is
+  held **5 tics** while the weapon-layer drop reduces linearly from 105 px to 0
+  over the **20-tic** rise; the rise completes at 28 tics from the initial
+  key-down, then D holds for the rest of the window. `PISH D` is 146×150 at
+  `grAb (-3,-48)`, anchored at the pull-down point so the arm runs out of the
+  bottom of the view. The fast lower and idle recovery show `PISG O`; the
+  105 px drop is applied to the weapon layer with `A_WeaponOffset` and removed
+  again at the end. The rise frames keep the normal weapon states (and
   left-click fire) inactive while running.
 - **Aura and orb**: `RushGlow` starts on the rush-key down, is cleared on
   abort/recovery, and is handed off to the explosion light. The charge orb is a
   separate non-damaging **screen overlay** on layer 9 (`PLOR A–C`, the approved
   gold heavy-bolt frames copied with zero offsets). It appears when the slow
-  rise begins (not during the fast lower) and follows the white-marker path
-  across the seven rise frames (weapon-relative orb offsets 114,83 → 123,76 →
-  133,68 → 136,62 → 140,56 → 144,54 → 147,51; these include the +8 right nudge
-  with no vertical offset; B, D and F are interpolated between their
-  neighbouring key markers). The layer uses `PSPF_ADDWEAPON`, so the engine adds
-  its **32 px `WEAPONTOP` baseline** and the current weapon-layer drop
-  automatically. It stays through the lunge and is cleared with the aura on
-  abort/recovery. It is never a `FastPlasmaBall` and cannot be parried.
+  rise begins (not during the fast lower) and follows the white marker in each
+  Aseprite frame (weapon-relative orb offsets 114,83 → 133,68 → 140,56 → 147,51;
+  these include the +8 right nudge with no vertical offset). The layer uses
+  `PSPF_ADDWEAPON`, so the engine adds its **32 px `WEAPONTOP` baseline** and the current
+  weapon-layer drop automatically; the orb therefore sits in front of the
+  muzzle at every rise frame instead of floating above it. It stays through the
+  lunge and is cleared with the aura on abort/recovery. It is never a
+  `FastPlasmaBall` and cannot be parried.
 - **Movement**: the lunge moves the player in checked **32-unit steps**
   (`CheckMove` then `SetOrigin`), 12 steps to a cap of **384 units**. Velocity
   writes lose to movement input and `A_Warp` will not move a player at all; a
@@ -183,7 +181,7 @@ declares the action and sets no binds).
   zero-duration `ShieldTick` calls land in the same game tic.
 - **Running feel:** none. The 12 microsteps still move 32 units each, but the
   view, weapon and gun are held steady: no engine bob, no view-position shifts,
-  no footfall quake and no stretched lunge frames. The static `PISH G` pose
+  no footfall quake and no stretched lunge frames. The static `PISH D` pose
   stays muzzle-up through the movement.
 - **Endings**, all three verified in the console log:
   - nothing reached → full **384 units** travelled, then the charge goes off;
@@ -648,7 +646,7 @@ own events.
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
 | `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
-| `tools/install_high_ready_frames.py` | Builds the seven-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..3.png` key drawings: keys the green, fills the sight lens, removes the white plasma markers and border strips, scales all four by one common factor to 150px, anchors them lower-left, keeps them as frames A/C/E/G and inserts generated B/D/F in-betweens. It prints the plasma marker centres and weapon-relative orb offsets used by ZScript. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
+| `tools/install_high_ready_frames.py` | Builds the four-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..3.png` frames: keys the green, fills the sight lens, removes the white plasma markers and border strips, scales all four by one common factor to 150px, anchors them lower-left, and writes A–D. It prints the plasma marker centres and weapon-relative orb offsets used by ZScript. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

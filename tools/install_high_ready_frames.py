@@ -4,19 +4,12 @@ The shield-rush opening is the engine-style weapon lower/recover handled in
 ZScript (the charged idle art slides off-screen).  This tool builds only the
 slow high-ready rise that follows:
 
-    PISH A-G  four frames exported from graphics/high-ready-raise.ase plus
-              three generated in-between frames
-
-The owner's four key drawings are kept at PISH A, C, E and G.  The frames at
-B, D and F are generated midpoints between the adjacent key drawings (A->B,
-B->C, C->D in source order): each is an alpha-weighted 50/50 blend resized to
-the midpoint of the two key drawings' footprints.  These are generated
-in-betweens, not hand-drawn art, and they keep the same lower-left anchor.
+    PISH A-D  the four frames exported from graphics/high-ready-raise.ase
 
 The rise is anchored at the owner's pull-down point (-15 left / +30 down): the
-frames are placed at that lower-left point instead of the old 150px high-ready
-screen position.  The arm therefore runs out of the bottom of the view, and the
-runtime weapon offset can carry the rise in from below it.
+Aseprite frames are placed at that lower-left point instead of the old 150px
+high-ready screen position.  The arm therefore runs out of the bottom of the
+view, and the runtime weapon offset can carry the rise in from below it.
 
 The current Aseprite file marks the desired plasma position with a white disc
 in each frame.  Those discs are not artwork: they are detected, removed from
@@ -26,7 +19,7 @@ uses PSPF_ADDWEAPON, so the printed offsets are weapon-relative; the engine
 adds its WEAPONTOP baseline and the rush's weapon-layer drop when drawing it.
 The green backdrop and enclosed green sight window are keyed/filled as before.
 
-There are no bob or lunge variants: PISH G is the static high-ready pose used
+There are no bob or lunge variants: PISH D is the static high-ready pose used
 for the hold and the lunge.
 
 Run after tools/make_bolt_travel_sprites.py so PLSH A-C exists.
@@ -51,7 +44,6 @@ RAISE_SOURCES = [
 
 TARGET_HEIGHT = 150
 ORB_SOURCE = os.path.join(SPRITES, "PLSH%s0.png")
-PISH_LETTERS = "ABCDEFG"
 # Final high-ready footprint.  The rise stays anchored at the pull-down point;
 # ZScript supplies the downward weapon offset for the entrance from off-screen.
 SCREEN_LEFT = 3
@@ -206,36 +198,12 @@ def clean_ase_frame(im):
     return Image.fromarray(out.astype(np.uint8), "RGBA"), markers
 
 
-def make_in_between(a, b):
-    """Blend adjacent key drawings into a midpoint drawing.
-
-    Both drawings are resampled to the midpoint footprint so their lower-left
-    anchors line up.  Color is alpha-weighted; alpha is the union of the two
-    silhouettes so the in-between does not turn semi-transparent.
-    """
-    size = ((a.width + b.width + 1) // 2,
-            (a.height + b.height + 1) // 2)
-    aa = resize_premultiplied(a, size)
-    bb = resize_premultiplied(b, size)
-    A = np.asarray(aa).astype(np.float32) / 255.0
-    B = np.asarray(bb).astype(np.float32) / 255.0
-    a_alpha = A[:, :, 3:4]
-    b_alpha = B[:, :, 3:4]
-    weight_a = 0.5 * a_alpha
-    weight_b = 0.5 * b_alpha
-    denom = np.maximum(weight_a + weight_b, 1e-6)
-    alpha = np.maximum(a_alpha, b_alpha)
-    rgb = (A[:, :, :3] * weight_a + B[:, :, :3] * weight_b) / denom
-    out = np.concatenate([np.clip(rgb, 0, 1), alpha], axis=2)
-    return Image.fromarray((out * 255 + 0.5).clip(0, 255).astype(np.uint8), "RGBA")
-
-
 def save_frame(screen, frame_index):
     bbox = content_bbox(screen)
     if bbox is None:
         raise SystemExit("high-ready frame %d is blank" % frame_index)
     art = screen.crop(bbox)
-    letter = PISH_LETTERS[frame_index]
+    letter = "ABCD"[frame_index]
     dst = os.path.join(SPRITES, "PISH%s0.png" % letter)
     art.save(dst)
     with_grab(dst, -bbox[0], -bbox[1])
@@ -295,49 +263,35 @@ def main():
         ase_scaled.append(art)
         print("ase %d scaled: %dx%d" % (i, art.width, art.height))
 
-    # Keyframe marker centres in screen space.  The rise adds one generated
-    # in-between between each pair of adjacent key drawings; its marker
-    # position is the midpoint of the two key markers.
+    # Compute the marker centres in screen space.  The plasma overlay uses
+    # these directly (top-left = centre minus the orb's visible centre).
     ocx, ocy = orb_content_center()
-    key_screens = []
-    key_markers = []
-    for i in range(4):
-        art = ase_scaled[i]
-        screen = Image.new("RGBA", SCREEN_SIZE, (0, 0, 0, 0))
-        screen.alpha_composite(art, (SCREEN_LEFT, SCREEN_BOTTOM - art.height))
-        key_screens.append(screen)
-        mx, my = all_markers[i]
+    orb_offsets = []
+    for i, (mx, my) in enumerate(all_markers):
         b = bboxes[i]
         sx = SCREEN_LEFT + (mx - b[0]) * scale
         sy = SCREEN_BOTTOM - (b[3] - my) * scale
-        key_markers.append((sx, sy))
-
-    sequence = []
-    for i in range(4):
-        sequence.append((key_screens[i], key_markers[i],
-                         "key %d" % i))
-        if i < 3:
-            art = make_in_between(ase_scaled[i], ase_scaled[i + 1])
-            screen = Image.new("RGBA", SCREEN_SIZE, (0, 0, 0, 0))
-            screen.alpha_composite(art, (SCREEN_LEFT, SCREEN_BOTTOM - art.height))
-            mid = ((key_markers[i][0] + key_markers[i + 1][0]) / 2.0,
-                   (key_markers[i][1] + key_markers[i + 1][1]) / 2.0)
-            sequence.append((screen, mid, "in-between %d-%d" % (i, i + 1)))
-
-    if len(sequence) != len(PISH_LETTERS):
-        raise SystemExit("unexpected frame count: %d" % len(sequence))
-
-    for i, (screen, (sx, sy), label) in enumerate(sequence):
+        # The marker's sprite is placed by its cropped content bbox, whose
+        # top-left is SCREEN_LEFT / (SCREEN_BOTTOM - scaled height).
         top_left = (round(sx - ocx + ORB_NUDGE_X),
                     round(sy - ocy + ORB_NUDGE_Y))
+        orb_offsets.append(top_left)
         # Weapon-relative: ZScript leaves PSPF_ADDWEAPON on for this layer.
-        print("PISH %s (%s): centre screen (%0.2f,%0.2f) orb offset %s"
-              % (PISH_LETTERS[i], label, sx, sy, top_left))
+        print("plasma %d: centre screen (%0.2f,%0.2f) orb offset %s"
+              % (i, sx, sy, top_left))
 
-    for i, (screen, _marker, _label) in enumerate(sequence):
+    frames = []
+    for art in ase_scaled:
+        screen = Image.new("RGBA", SCREEN_SIZE, (0, 0, 0, 0))
+        screen.alpha_composite(art, (SCREEN_LEFT, SCREEN_BOTTOM - art.height))
+        frames.append(screen)
+
+    if len(frames) != 4:
+        raise SystemExit("unexpected frame count: %d" % len(frames))
+    for i, screen in enumerate(frames):
         save_frame(screen, i)
     # The old layout had a pull-down frame and extra hold/lunge variants.
-    for letter in "HIJKLMN":
+    for letter in "EFGHIJKLMN":
         old = os.path.join(SPRITES, "PISH%s0.png" % letter)
         if os.path.exists(old):
             os.remove(old)

@@ -4,23 +4,6 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
-## Three extra rise frames, same 20 tics (working, 2026-12-28)
-
-**Changed**
-
-- The slow high-ready rise now uses seven `PISH` frames, `A–G`. `A`, `C`, `E`
-  and `G` are the owner's four key drawings; `B`, `D` and `F` are generated
-  in-between frames (alpha-weighted 50/50 blends resized to the midpoint
-  footprint, same lower-left anchor). `PISH G` is the static high-ready/lunge
-  pose.
-- The rise still lasts the same **20 tics** and the weapon drop still ramps
-  105 → 0. `A`–`F` each hold **3 tics**; `G` takes the final two tics and then
-  holds into the high-ready. The 2.5x lower, tap recovery, 40-tic window and
-  28-tic high-ready time are unchanged.
-- The orb follows the marker path across the seven frames: offsets are
-  114,83 / 123,76 / 133,68 / 136,62 / 140,56 / 144,54 / 147,51 (the new B/D/F
-  positions are interpolated; the +8 right nudge is unchanged).
-
 ## Orb moved further right and up (working, 2026-12-28)
 
 **Changed**
