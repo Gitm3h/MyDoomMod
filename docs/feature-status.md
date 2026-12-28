@@ -3,7 +3,7 @@
 Living record of what works, what does not, and what the engine refuses to do.
 Update this whenever a feature lands or an issue is found or fixed.
 
-Last updated after extending the idle loop to eight frames (chunk 2 still open).
+Last updated after preserving the blue forearm wire and archiving obsolete art (2026-12-28); chunk 2 still open.
 
 ---
 
