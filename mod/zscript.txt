@@ -816,8 +816,8 @@ class PlasmaPistol : Pistol replaces Pistol
 	// PSPF_ADDWEAPON enabled, so its offsets are relative to the weapon layer:
 	// the engine adds the WEAPONTOP baseline and the A_WeaponOffset lower/recover
 	// drop automatically.  It appears for the slow high-ready rise and follows
-	// the white plasma markers in the four Aseprite frames; it persists through
-	// the lunge until the explosion or a cancel.
+	// the interpolated white-marker positions across the A-G rise frames; it
+	// persists through the lunge until the explosion or a cancel.
 	action void HideRushOrb(PlasmaPlayer pp)
 	{
 		if (pp.rushOrbShown)
@@ -896,7 +896,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (pp == null) { return; }
 
 		// The plasma follows the white marker in each Aseprite frame.  Offsets
-		// printed by tools/install_high_ready_frames.py correspond A-D in order.
+		// printed by tools/install_high_ready_frames.py correspond A-G in order.
 		// PSPF_ADDWEAPON makes the engine add the weapon baseline and the current
 		// A_WeaponOffset drop here, so the offsets stay weapon-relative.
 		bool want = (pp.rushArmPhase == 2 || pp.rushArmPhase == 3);
@@ -905,9 +905,12 @@ class PlasmaPistol : Pistol replaces Pistol
 			int frame = CVar.GetCVar("plp_rushframe", player).GetInt();
 			int ox = 114;
 			int oy = 83;
-			if (frame == 1) { ox = 133; oy = 68; }
-			else if (frame == 2) { ox = 140; oy = 56; }
-			else if (frame >= 3) { ox = 147; oy = 51; }
+			if (frame == 1) { ox = 123; oy = 76; }
+			else if (frame == 2) { ox = 133; oy = 68; }
+			else if (frame == 3) { ox = 136; oy = 62; }
+			else if (frame == 4) { ox = 140; oy = 56; }
+			else if (frame == 5) { ox = 144; oy = 54; }
+			else if (frame >= 6) { ox = 147; oy = 51; }
 			if (!pp.rushOrbShown)
 			{
 				A_Overlay(9, "RushOrbOverlay");
@@ -924,8 +927,9 @@ class PlasmaPistol : Pistol replaces Pistol
 	}
 
 	// Keep the PISH state selector in sync with the arming phase.  The PISH
-	// frames are A-D, the four Aseprite rise frames; D is the static high-ready
-	// and lunge pose.  The fast lower and idle recovery show PISG O instead.
+	// frames are A-G: the four Aseprite rise drawings plus three generated
+	// in-betweens; G is the static high-ready and lunge pose.  The fast lower
+	// and idle recovery show PISG O instead.
 	action void UpdateRushArmCVars(PlasmaPlayer pp)
 	{
 		if (player == null) { return; }
@@ -942,15 +946,17 @@ class PlasmaPistol : Pistol replaces Pistol
 		{
 			int elapsed = level.time - pp.rushAscentStartTic;
 			if (elapsed < 0) { elapsed = 0; }
-			int idx = elapsed / 5;
-			if (idx > 3) { idx = 3; }
+			// Seven frames over the same 20 tics: A-F hold three tics each;
+			// G takes the final two and then holds into the high-ready.
+			int idx = elapsed / 3;
+			if (idx > 6) { idx = 6; }
 			phase.SetInt(2);
 			frame.SetInt(idx);
 		}
 		else if (pp.rushArmPhase == 3)
 		{
 			phase.SetInt(3);
-			frame.SetInt(3);
+			frame.SetInt(6);
 		}
 		else if (pp.rushArmPhase == 4)
 		{
@@ -988,7 +994,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (Dbg()) { Console.Printf("RUSH lower-start t=%d", level.time); }
 	}
 
-	// The forced lower has finished while V is still held.  PISH A-D now rise
+	// The forced lower has finished while V is still held.  PISH A-G now rise
 	// from the off-screen weapon-layer drop while the marker orb appears.
 	action void BeginRushAscent(PlasmaPlayer pp)
 	{
@@ -1801,8 +1807,8 @@ class PlasmaPistol : Pistol replaces Pistol
 	// frame and apply the weapon-layer drop. RushAnimTick is used after the
 	// first displayed frame so a tick that entered here from Ready/ShieldHoldLoop
 	// does not call ShieldTick twice. Phase 1 and phase 5 show the idle gun
-	// (PISG O) sliding off/on-screen; PISH A-D are the slow high-ready rise.
-	// Right-click during that rise commits straight to PISH D.
+	// (PISG O) sliding off/on-screen; PISH A-G are the slow high-ready rise.
+	// Right-click during that rise commits straight to PISH G.
 	RushAnimTick:
 		PISG A 0 { ShieldCue(); ShieldTick(); }
 		Goto RushAnimNext;
@@ -1814,7 +1820,10 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 0, "RushFrameA");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 1, "RushFrameB");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 2, "RushFrameC");
-		Goto RushFrameD;
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 3, "RushFrameD");
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 4, "RushFrameE");
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 5, "RushFrameF");
+		Goto RushFrameG;
 	RushDownPose:
 		PISG O 1;
 		Goto RushAnimTick;
@@ -1832,6 +1841,15 @@ class PlasmaPistol : Pistol replaces Pistol
 		Goto RushAnimTick;
 	RushFrameD:
 		PISH D 1;
+		Goto RushAnimTick;
+	RushFrameE:
+		PISH E 1;
+		Goto RushAnimTick;
+	RushFrameF:
+		PISH F 1;
+		Goto RushAnimTick;
+	RushFrameG:
+		PISH G 1;
 		Goto RushAnimTick;
 	RushAnimExit:
 		Goto Ready;
@@ -2116,7 +2134,7 @@ class PlasmaPlayer : DoomPlayer
 	// Shield-rush arming:
 	//   0 off
 	//   1 forced weapon-switch-style lower (idle art sliding off-screen)
-	//   2 slow high-ready rise from off-screen (PISH A-D)
+	//   2 slow high-ready rise from off-screen (PISH A-G)
 	//   3 high-ready hold / lunge
 	//   4 cancel drop of the high-ready art back off-screen
 	//   5 idle recovery raise back to the normal weapon position

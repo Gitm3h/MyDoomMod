@@ -196,18 +196,20 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   marking the desired plasma position in each drawing; those are guides, not
   part of the gun art. `tools/install_high_ready_frames.py` keys the green,
   fills the sight lens, removes the markers and border strips, and scales all
-  four by one common factor to the locked **150px** height. They are `PISH A–D`
-  and are anchored at the pull-down point (`-15` left / `+30` down), so the arm
-  exits the bottom of the view. `PISH D` is the static high-ready and lunge
-  pose, with no bob, tilt or stretched lunge variants. The rush opening is a
-  separate runtime weapon-layer move: `PISG O` slides off-screen at 2.5x the
-  stock lower speed (7 increments of 15 px), a tap recovers the idle gun, and a
-  held V plays the four PISH frames while the same 105 px drop ramps to zero
-  over 20 tics. The gold charge orb uses `PLOR A–C`, copies of the approved
-  gold heavy-bolt frames with zero offsets, as a non-damaging layer-9 overlay;
-  it appears for the slow rise and follows the four marker positions. The
-  layer uses `PSPF_ADDWEAPON`, so the engine adds the weapon baseline and the
-  current weapon-layer drop itself.
+  four key drawings by one common factor to the locked **150px** height. They
+  become `PISH A`, `C`, `E` and `G`; `B`, `D` and `F` are generated in-between
+  frames (alpha-weighted blends at the midpoint footprint), so the installed
+  set is seven frames `PISH A–G`. They are anchored at the pull-down point
+  (`-15` left / `+30` down), so the arm exits the bottom of the view. `PISH G`
+  is the static high-ready and lunge pose, with no bob, tilt or stretched lunge
+  variants. The rush opening is a separate runtime weapon-layer move: `PISG O`
+  slides off-screen at 2.5x the stock lower speed (7 increments of 15 px), a tap
+  recovers the idle gun, and a held V plays the seven PISH frames while the
+  same 105 px drop ramps to zero over 20 tics. The gold charge orb uses
+  `PLOR A–C`, copies of the approved gold heavy-bolt frames with zero offsets,
+  as a non-damaging layer-9 overlay; it appears for the slow rise and follows
+  the marker path across the seven frames. The layer uses `PSPF_ADDWEAPON`, so
+  the engine adds the weapon baseline and the current weapon-layer drop itself.
   `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
   made at the original frames can also be dropped into `mod/sprites/` and given
   offsets with `tools/fix_sprite_offsets.py`.

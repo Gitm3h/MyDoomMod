@@ -307,11 +307,11 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   finishes even if the key is only tapped. A tap then raises the idle gun back;
   presses during that recovery are ignored, and rearming needs a fresh press
   after recovery (release first if the key is still down). If the key is still
-  held after the lower, the gun rises slowly from off-screen on the four
-  Aseprite frames, with the plasma orb anchored to the weapon layer at its
-  marked position in front of the muzzle. The rise uses the lower-left anchor
-  so the arm exits the bottom of the view instead of ending in a gap. A
-  **40-tic** window runs from the initial
+  held after the lower, the gun rises slowly from off-screen on seven rise
+  frames: the four Aseprite key drawings plus three generated in-between
+  frames, with the plasma orb anchored to the weapon layer at its marked
+  position. The rise uses the lower-left anchor so the arm exits the bottom of
+  the view instead of ending in a gap. A **40-tic** window runs from the initial
   key down. Right-click is ignored during the lower; once the gun is rising or
   held, a right-click commits: the shield comes up and the player lunges up to
   **384 units**, the charge going off on the first enemy reached, on a wall, or
