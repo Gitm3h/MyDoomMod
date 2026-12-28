@@ -1,15 +1,15 @@
-"""Build the PISH high-ready shield-rush frames.
+"""Build the PISH high-ready shield-rush rise frames.
 
-The raise is the owner's idle pull-down followed by the owner's four-frame
-Aseprite rise:
+The shield-rush opening is the engine-style weapon lower/recover handled in
+ZScript (the charged idle art slides off-screen).  This tool builds only the
+slow high-ready rise that follows:
 
-    PISH A    current gold charged idle pulled 15 px left / 30 px down
-    PISH B-E  the four frames exported from graphics/high-ready-raise.ase
+    PISH A-D  the four frames exported from graphics/high-ready-raise.ase
 
-The pull-down position is also the raise anchor: the Aseprite frames are
-placed at the same lower-left point instead of the old 150px high-ready
-screen position.  That lets the arm run out of the bottom of the view, which
-removes the empty gap under the arm without enlarging or redrawing it.
+The rise is anchored at the owner's pull-down point (-15 left / +30 down): the
+Aseprite frames are placed at that lower-left point instead of the old 150px
+high-ready screen position.  The arm therefore runs out of the bottom of the
+view, and the runtime weapon offset can carry the rise in from below it.
 
 The current Aseprite file marks the desired plasma position with a white disc
 in each frame.  Those discs are not artwork: they are detected, removed from
@@ -17,8 +17,8 @@ the gun frames, and reported as the per-frame plasma locations.  The weapon
 ZScript uses those locations for the layer-9 PLOR charge orb.  The green
 backdrop and enclosed green sight window are keyed/filled as before.
 
-There are no extra bob or lunge variants now: PISH E is the static high-ready
-pose used for the hold and the lunge.
+There are no bob or lunge variants: PISH D is the static high-ready pose used
+for the hold and the lunge.
 
 Run after tools/make_bolt_travel_sprites.py so PLSH A-C exists.
 """
@@ -35,7 +35,6 @@ sys.path.insert(0, HERE)
 from set_sprite_offsets import with_grab  # noqa: E402
 
 SPRITES = os.path.join(ROOT, "mod", "sprites")
-IDLE = os.path.join(SPRITES, "PISGO0.png")
 RAISE_SOURCES = [
     os.path.join(ROOT, "graphics", "high-ready-raise-%d.png" % i)
     for i in range(4)
@@ -43,14 +42,10 @@ RAISE_SOURCES = [
 
 TARGET_HEIGHT = 150
 ORB_SOURCE = os.path.join(SPRITES, "PLSH%s0.png")
-SCREEN_LEFT = 18
-SCREEN_BOTTOM = 168
-WINDUP_LEFT = 15
-WINDUP_DOWN = 30
-# The raise is anchored at the pulled-down position, not the normal high-ready
-# footprint.  This is what keeps the bottom-left arm out of the gap.
-RAISE_LEFT = SCREEN_LEFT - WINDUP_LEFT
-RAISE_BOTTOM = SCREEN_BOTTOM + WINDUP_DOWN
+# Final high-ready footprint.  The rise stays anchored at the pull-down point;
+# ZScript supplies the downward weapon offset for the entrance from off-screen.
+SCREEN_LEFT = 3
+SCREEN_BOTTOM = 198
 SCREEN_SIZE = (320, 220)
 
 
@@ -197,17 +192,12 @@ def clean_ase_frame(im):
     return Image.fromarray(out.astype(np.uint8), "RGBA"), markers
 
 
-def clean_idle():
-    im = Image.open(IDLE).convert("RGBA")
-    return im.crop(content_bbox(im))
-
-
 def save_frame(screen, frame_index):
     bbox = content_bbox(screen)
     if bbox is None:
         raise SystemExit("high-ready frame %d is blank" % frame_index)
     art = screen.crop(bbox)
-    letter = "ABCDE"[frame_index]
+    letter = "ABCD"[frame_index]
     dst = os.path.join(SPRITES, "PISH%s0.png" % letter)
     art.save(dst)
     with_grab(dst, -bbox[0], -bbox[1])
@@ -273,31 +263,27 @@ def main():
     orb_offsets = []
     for i, (mx, my) in enumerate(all_markers):
         b = bboxes[i]
-        sx = RAISE_LEFT + (mx - b[0]) * scale
-        sy = RAISE_BOTTOM - (b[3] - my) * scale
+        sx = SCREEN_LEFT + (mx - b[0]) * scale
+        sy = SCREEN_BOTTOM - (b[3] - my) * scale
         # The marker's sprite is placed by its cropped content bbox, whose
-        # top-left is RAISE_LEFT/ (RAISE_BOTTOM - scaled height).
+        # top-left is SCREEN_LEFT / (SCREEN_BOTTOM - scaled height).
         top_left = (round(sx - ocx), round(sy - ocy))
         orb_offsets.append(top_left)
         print("plasma %d: centre screen (%0.2f,%0.2f) orb top-left %s"
               % (i, sx, sy, top_left))
 
-    idle = clean_idle()
-    wind = Image.new("RGBA", SCREEN_SIZE, (0, 0, 0, 0))
-    wind.alpha_composite(idle, (RAISE_LEFT, RAISE_BOTTOM - idle.height))
-
-    frames = [wind]
+    frames = []
     for art in ase_scaled:
         screen = Image.new("RGBA", SCREEN_SIZE, (0, 0, 0, 0))
-        screen.alpha_composite(art, (RAISE_LEFT, RAISE_BOTTOM - art.height))
+        screen.alpha_composite(art, (SCREEN_LEFT, SCREEN_BOTTOM - art.height))
         frames.append(screen)
 
-    if len(frames) != 5:
+    if len(frames) != 4:
         raise SystemExit("unexpected frame count: %d" % len(frames))
     for i, screen in enumerate(frames):
         save_frame(screen, i)
-    # Remove the old bob/lunge variants; the held and lunging pose is PISH E.
-    for letter in "FGHIJKLMN":
+    # The old layout had a pull-down frame and extra hold/lunge variants.
+    for letter in "EFGHIJKLMN":
         old = os.path.join(SPRITES, "PISH%s0.png" % letter)
         if os.path.exists(old):
             os.remove(old)

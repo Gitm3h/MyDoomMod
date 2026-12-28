@@ -301,27 +301,32 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   detonates a bolt just in front of you. Short range, no self-damage, costs the
   four charge, and shatters the shield. A successful blast has a half-second
   firing lockout, so the trigger pull cannot become an immediate normal shot.
-- **Explosion rush** — hold its own key with the gauge full to lift the pistol
-  into a high-ready/muzzle-up pose and start a **40-tic** window. The raise
-  first dips the current charged idle gun 15 px left and 30 px down, then keeps
-  the gun at that lower-left anchor while the four Aseprite rise frames play;
-  the arm therefore runs out of the bottom of the view instead of ending in a
-  gap. The warm-gold halo and the gold charge orb start with the hold; the orb
-  follows the marked plasma position above the gun through all four rise
-  frames. Right-click within the window to commit: the shield comes up and the
-  player lunges up to **384 units**, the charge going off on the first enemy
-  reached, on a wall, or at the end of the lunge. Right-click during the raise
-  commits immediately. The enemy hit takes a heavy direct hit, everything
-  nearby takes the splash, and the shield takes the backblast so the player
-  takes none. The blast shatters the shield and starts its 3-second rebuild.
-  The lunge is steady: the gun stays static on the high-ready pose and the
-  charge orb, with no view bob, weapon bob or screen shake. Releasing the rush
-  key before the right-click, or letting the window expire, lowers the gun and
-  clears the halo/orb. After an expiry the key must be released and pressed
-  again to rearm. Left-click is intentionally suppressed while the gun is in
-  the high-ready states. The rush key goes first; the right-click is the shield
-  key. If the shield is already held, release and click it again inside the
-  window.
+- **Explosion rush** — hold its own key with the gauge full. The rush starts
+  with the usual weapon-switch lowering: the charged idle gun slides straight
+  down off-screen at **2.5x** the normal lower speed, and this lower always
+  finishes even if the key is only tapped. A tap then raises the idle gun back;
+  presses during that recovery are ignored, and rearming needs a fresh press
+  after recovery (release first if the key is still down). If the key is still
+  held after the lower, the gun rises slowly from off-screen on the four
+  Aseprite frames, with the plasma orb at its marked position in front of the
+  muzzle. The rise uses the lower-left anchor so the arm exits the bottom of
+  the view instead of ending in a gap. A **40-tic** window runs from the initial
+  key down. Right-click is ignored during the lower; once the gun is rising or
+  held, a right-click commits: the shield comes up and the player lunges up to
+  **384 units**, the charge going off on the first enemy reached, on a wall, or
+  at the end of the lunge. Right-click during the rise commits immediately.
+  The enemy hit takes a heavy direct hit, everything nearby takes the splash,
+  and the shield takes the backblast so the player takes none. The blast
+  shatters the shield and starts its 3-second rebuild. The lunge is steady:
+  the gun stays static on the high-ready pose and the charge orb, with no view
+  bob, weapon bob or screen shake. Releasing the rush key during the rise, or
+  letting the window expire, drops the high-ready art off-screen and recovers
+  the idle gun; after a tap, abort or expiry the key must be released and
+  pressed again to rearm. The warm-gold halo starts with the key
+  down; the charge orb appears when the rise begins. Left-click is intentionally
+  suppressed while the gun is in the rush states. The rush key goes first; the
+  right-click is the shield key. If the shield is already held, release and
+  click it again inside the window.
 
 ### One-time setup
 

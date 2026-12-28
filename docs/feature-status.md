@@ -132,40 +132,44 @@ high-ready pose, then right-clicks within the window to lunge and let the
 explosive charge off. Bound to its own key, which the player assigns (the mod
 declares the action and sets no binds).
 
-- **Trigger**: hold the rush key with four charges and a working shield. The
-  rising edge starts a **40-tic window from the key-down**; the shield does not
-  have to be up yet. Right-click (the shield press) inside the window commits:
-  it raises the shield and calls `RushBegin`. Right-click during the raise also
-  commits immediately. Releasing the rush key before the right-click plays the
-  reverse transition and cancels; letting the window expire lowers the gun and
-  requires releasing and pressing the rush key again to rearm. Both the rush
-  key and the shield key have one-shot press flags, so a click shorter than a
-  game tic is still seen. If the shield is already held, release and press it
-  again inside the window.
-- **High-ready art**: the raise is the current gold charged idle (`PISG O`)
-  pulled **15 px left and 30 px down**, then the four frames from the owner's
-  `graphics/high-ready-raise.ase` in order. The raise stays anchored at that
-  lower-left point, so the arm runs out of the bottom of the view instead of
-  ending in a gap; this is the owner's replacement for trying to make the
-  high-ready arm longer. The Aseprite frames are exported as
+- **Trigger**: press the rush key with four charges and a working shield. The
+  rising edge starts a **40-tic window from the key-down**. The first **8
+  displayed tics** are a forced switch-style lower of the charged idle gun
+  (`PISG O`) at **2.5x** the stock weapon-lower speed (15 px/tic, 7 increments
+  to 105 px). That lower always finishes: a tap still completes it, sets a
+  release flag, and then recovers the idle gun instead of starting the rise.
+  The lower/recovery cannot be interrupted by V; new presses during them are
+  ignored. If the key stays held through the lower, the slow high-ready rise
+  starts from off-screen. Releasing V during the rise/held pose starts an abort
+  drop followed by the idle recovery; window expiry does the same. After any
+  tap, abort or expiry the key must be released and pressed again once recovery
+  ends. Right-click (the shield press) is ignored during the lower, abort drop
+  and recovery; once the gun is rising or held, it commits, raising the shield
+  and calling `RushBegin`. Both the rush key and shield key have one-shot press
+  flags. If the shield is already held, release and press it again inside the
+  window.
+- **High-ready art**: the four frames from the owner's
+  `graphics/high-ready-raise.ase` are exported as
   `graphics/high-ready-raise-0..3.png`, keyed, lens-filled, marker-stripped and
-  scaled together. `PISH A` is the wind-up, `B–E` are the Aseprite frames 0–3,
-  and **E is now the static high-ready and lunge pose**. There are no bob,
-  tilt, stretch or extra lunge frames. A is held for **2 tics** and each
-  Aseprite frame for **5 tics**; the final `PISH E` is reached at 17 tics and
-  held for the rest of the window. `PISH E` is 146×150 at `grAb (-3,-48)`.
-  While any `PISH` state is running the normal weapon states (and therefore
-  left-click fire) are not active; release the rush key to leave.
+  scaled together. They are `PISH A–D`; **D is the static high-ready and lunge
+  pose**. There are no bob, tilt, stretch or extra lunge frames. Each frame is
+  held **5 tics** while the weapon-layer drop reduces linearly from 105 px to 0
+  over the **20-tic** rise; the rise completes at 28 tics from the initial
+  key-down, then D holds for the rest of the window. `PISH D` is 146×150 at
+  `grAb (-3,-48)`, anchored at the pull-down point so the arm runs out of the
+  bottom of the view. The fast lower and idle recovery show `PISG O`; the
+  105 px drop is applied to the weapon layer with `A_WeaponOffset` and removed
+  again at the end. The rise frames keep the normal weapon states (and
+  left-click fire) inactive while running.
 - **Aura and orb**: `RushGlow` starts on the rush-key down, is cleared on
-  release/expiry/lower, and is handed off to the explosion light. The charge
-  orb is a separate non-damaging **screen overlay** on layer 9 (`PLOR A–C`, the
-  approved gold heavy-bolt frames copied with zero offsets). It is visible
-  from the first frame of the hold. Its position follows the white marker in
-  each Aseprite raise frame (marker centres become overlay top-left offsets
-  106,83 → 125,68 → 132,56 → 139,51; the wind-up and first Aseprite frame
-  share 106,83, and E/the lunge use 139,51). It stays through the lunge and is
-  cleared with the aura on a cancel. It is never a `FastPlasmaBall` and cannot
-  be parried.
+  abort/recovery, and is handed off to the explosion light. The charge orb is a
+  separate non-damaging **screen overlay** on layer 9 (`PLOR A–C`, the approved
+  gold heavy-bolt frames copied with zero offsets). It appears when the slow
+  rise begins (not during the fast lower) and follows the white marker in each
+  Aseprite frame (overlay top-left offsets 106,83 → 125,68 → 132,56 → 139,51),
+  with the current weapon-layer drop added to Y. It stays through the lunge and
+  is cleared with the aura on abort/recovery. It is never a `FastPlasmaBall`
+  and cannot be parried.
 - **Movement**: the lunge moves the player in checked **32-unit steps**
   (`CheckMove` then `SetOrigin`), 12 steps to a cap of **384 units**. Velocity
   writes lose to movement input and `A_Warp` will not move a player at all; a
@@ -174,7 +178,7 @@ declares the action and sets no binds).
   zero-duration `ShieldTick` calls land in the same game tic.
 - **Running feel:** none. The 12 microsteps still move 32 units each, but the
   view, weapon and gun are held steady: no engine bob, no view-position shifts,
-  no footfall quake and no stretched lunge frames. The static `PISH E` pose
+  no footfall quake and no stretched lunge frames. The static `PISH D` pose
   stays muzzle-up through the movement.
 - **Endings**, all three verified in the console log:
   - nothing reached → full **384 units** travelled, then the charge goes off;
@@ -400,8 +404,8 @@ final weapon: chunk 2 stays open.
   `Ready`, which avoids calling `RaiseShield` every frame. Each mirrored frame
   still carries `A_WeaponReady` so the blast fire event keeps working.
   `PISG A` remains the static blue idle fallback used by shield entry/cooldown
-  and the firing-return tails; `PISG O` remains an unused static warm-gold
-  fallback. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on
+  and the firing-return tails; `PISG O` is the static warm-gold charged idle
+  used by the shield-rush lower/recovery. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on
   `PISG D` (or `PISG X` for a heavy shot) with the charge change on the same
   zero-duration state. A normal shot then shows `D` 1, `E` 2, `F` 2 and `C` 5.
   A heavy shot shows `X` 1, `PIHF A` 1, `[` 5, `PIHR A` 4, `]` 4, `PIHR B` 4,
@@ -639,7 +643,7 @@ own events.
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
 | `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
-| `tools/install_high_ready_frames.py` | Builds the five-frame `PISH` high-ready set from the four exported `graphics/high-ready-raise-0..3.png` frames plus `PISG O` for the wind-up: keys the green, fills the sight lens, removes the white plasma markers and border strips, scales all Aseprite frames by one common factor to 150px, anchors them at the wind-up position, and writes A (wind-up) and B–E (Aseprite 0–3). It prints the plasma marker centres/overlay offsets used by ZScript. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
+| `tools/install_high_ready_frames.py` | Builds the four-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..3.png` frames: keys the green, fills the sight lens, removes the white plasma markers and border strips, scales all four by one common factor to 150px, anchors them lower-left, and writes A–D. It prints the plasma marker centres/overlay offsets used by ZScript. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

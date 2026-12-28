@@ -4,6 +4,31 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Switch-style rush lower, forced tap, slow off-screen rise (working, 2026-12-28)
+
+**Changed**
+
+- The shield rush now opens with the normal weapon-switch style lower: the
+  charged idle `PISG O` slides straight down and off-screen at **2.5x** the
+  stock lower speed (15 px/tic; 7 increments; weapon-layer `Y` ends at 137).
+  This is driven by `A_WeaponOffset` on the weapon layer, not by a new wind-up
+  sprite.
+- A tap still completes that lower. If V is released during it, the cycle
+  commits to recovery; even a re-press during the lower/recovery cannot start
+  a new rush, and a held V after recovery needs release/re-press before it can
+  arm again. The idle gun recovers off-screen at the same 2.5x speed.
+- If V is held through the lower, the slow high-ready rise begins from
+  off-screen: the four Aseprite frames run at 5 tics each while a 105 px
+  weapon-layer drop ramps to zero over 20 tics, with the charge orb following
+  the white marker positions plus the drop. `PISH` is now A–D and D is the
+  static hold/lunge pose.
+- The 40-tic window still starts on the initial key-down. Right-click is
+  ignored during the forced lower, abort drop and recovery; it commits during
+  the rise or hold. Release or window expiry during the rise/hold starts a
+  quick drop of the high-ready art back off-screen, then the idle recovery.
+- The engine weapon/view bob and footfall/explosion quakes remain removed; no
+  new shake or stretch is added by the lower/recovery.
+
 ## High-ready raise anchored at the pull-down, marked plasma, no bob/shake (working, 2026-12-28)
 
 **Changed**

@@ -813,8 +813,8 @@ class PlasmaPistol : Pistol replaces Pistol
 	// The gold charge orb is a non-damaging screen overlay above the high-ready
 	// muzzle, not a projectile.  It uses the approved gold heavy-bolt frames as
 	// PLOR A-C; PLOR carries zero sprite offsets so the overlay's explicit
-	// screen position is the orb's top-left.  It appears as soon as the hold
-	// starts and follows the white plasma markers in the Aseprite raise frames;
+	// screen position is the orb's top-left.  It appears for the slow high-ready
+	// rise and follows the white plasma markers in the four Aseprite frames;
 	// it persists through the lunge until the explosion or a cancel.
 	action void HideRushOrb(PlasmaPlayer pp)
 	{
@@ -825,25 +825,86 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 	}
 
+	// The weapon layer's vertical offset for the rush's switch-style movement.
+	// The stock weapon switch lowers at 6 px/tic; the fast lower here uses
+	// 15 px/tic (2.5x).  The slow PISH rise reduces the same 105 px over 20 tics.
+	action double RushTargetDrop(PlasmaPlayer pp)
+	{
+		if (pp == null) { return 0; }
+		int elapsed;
+		if (pp.rushArmPhase == 1)
+		{
+			elapsed = level.time - pp.rushArmStartTic;
+			if (elapsed < 0) { elapsed = 0; }
+			double d = 15.0 * elapsed;
+			if (d > 105.0) { d = 105.0; }
+			return d;
+		}
+		if (pp.rushArmPhase == 2)
+		{
+			elapsed = level.time - pp.rushAscentStartTic;
+			if (elapsed < 0) { elapsed = 0; }
+			double d = 105.0 - (105.0 * elapsed) / 20.0;
+			if (d < 0.0) { d = 0.0; }
+			return d;
+		}
+		if (pp.rushArmPhase == 4)
+		{
+			elapsed = level.time - pp.rushAbortStartTic;
+			if (elapsed < 0) { elapsed = 0; }
+			double d = pp.rushAbortStartDrop + 15.0 * elapsed;
+			if (d > 105.0) { d = 105.0; }
+			return d;
+		}
+		if (pp.rushArmPhase == 5)
+		{
+			elapsed = level.time - pp.rushRecoverStartTic;
+			if (elapsed < 0) { elapsed = 0; }
+			double d = pp.rushRecoverStartDrop - 15.0 * elapsed;
+			if (d < 0.0) { d = 0.0; }
+			return d;
+		}
+		return 0;
+	}
+
+	action void ApplyRushDrop(PlasmaPlayer pp, double target)
+	{
+		if (pp == null) { return; }
+		double delta = target - pp.rushDrop;
+		if (delta > 0.0001 || delta < -0.0001)
+		{
+			A_WeaponOffset(0, delta, WOF_ADD);
+			pp.rushDrop = target;
+		}
+	}
+
+	action void UpdateRushVisuals()
+	{
+		if (player == null || player.mo == null) { return; }
+		PlasmaPlayer pp = PlasmaPlayer(player.mo);
+		if (pp == null) { return; }
+		ApplyRushDrop(pp, RushTargetDrop(pp));
+		RushOrbOverlayTick();
+	}
+
 	action void RushOrbOverlayTick()
 	{
 		if (player == null || player.mo == null) { return; }
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
 		if (pp == null) { return; }
 
-		// The plasma follows the white marker in each Aseprite frame.  These
-		// are the marker centres converted to PLOR-overlay top-left offsets by
-		// tools/install_high_ready_frames.py: A/B use marker 0, C marker 1, D
-		// marker 2, and E (also the hold and lunge) marker 3.
-		bool want = (pp.rushArmPhase == 1);
+		// The plasma follows the white marker in each Aseprite frame.  Offsets
+		// printed by tools/install_high_ready_frames.py correspond A-D in order;
+		// the slow rise also adds the current weapon-layer drop to Y.
+		bool want = (pp.rushArmPhase == 2 || pp.rushArmPhase == 3);
 		if (want)
 		{
 			int frame = CVar.GetCVar("plp_rushframe", player).GetInt();
 			int ox = 106;
 			int oy = 83;
-			if (frame == 2) { ox = 125; oy = 68; }
-			else if (frame == 3) { ox = 132; oy = 56; }
-			else if (frame >= 4) { ox = 139; oy = 51; }
+			if (frame == 1) { ox = 125; oy = 68; }
+			else if (frame == 2) { ox = 132; oy = 56; }
+			else if (frame >= 3) { ox = 139; oy = 51; }
 			if (!pp.rushOrbShown)
 			{
 				A_Overlay(9, "RushOrbOverlay");
@@ -851,7 +912,7 @@ class PlasmaPistol : Pistol replaces Pistol
 				A_OverlayFlags(9, PSPF_ADDWEAPON, false);
 				pp.rushOrbShown = true;
 			}
-			A_OverlayOffset(9, ox, oy);
+			A_OverlayOffset(9, ox, oy + pp.rushDrop);
 		}
 		else if (pp.rushOrbShown)
 		{
@@ -859,10 +920,9 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 	}
 
-	// Keep the PISH state selector in sync with the arming phase.  PISH A is
-	// the quick wind-up (2 tics); PISH B-E are the four Aseprite frames (5
-	// tics each, with E becoming the held high-ready pose).  There are no
-	// separate bob or lunge variants: E is also the lunge pose.
+	// Keep the PISH state selector in sync with the arming phase.  The PISH
+	// frames are A-D, the four Aseprite rise frames; D is the static high-ready
+	// and lunge pose.  The fast lower and idle recovery show PISG O instead.
 	action void UpdateRushArmCVars(PlasmaPlayer pp)
 	{
 		if (player == null) { return; }
@@ -872,30 +932,32 @@ class PlasmaPistol : Pistol replaces Pistol
 
 		if (pp.rushArmPhase == 1)
 		{
-			int idx = 4;
-			if (!pp.rushActive)
-			{
-				int elapsed = level.time - pp.rushArmStartTic;
-				if (elapsed < 0) { elapsed = 0; }
-				if (elapsed < 2) { idx = 0; }
-				else if (elapsed < 7) { idx = 1; }
-				else if (elapsed < 12) { idx = 2; }
-				else if (elapsed < 17) { idx = 3; }
-			}
 			phase.SetInt(1);
-			frame.SetInt(idx);
+			frame.SetInt(0);
 		}
 		else if (pp.rushArmPhase == 2)
 		{
-			int elapsed = level.time - pp.rushLowerStartTic;
-			int idx = 0;
-			if (pp.rushLowerFrom > 0)
-			{
-				int toWindup = pp.rushLowerFrom * 5;
-				if (elapsed < toWindup) { idx = pp.rushLowerFrom - (elapsed / 5); }
-			}
+			int elapsed = level.time - pp.rushAscentStartTic;
+			if (elapsed < 0) { elapsed = 0; }
+			int idx = elapsed / 5;
+			if (idx > 3) { idx = 3; }
 			phase.SetInt(2);
 			frame.SetInt(idx);
+		}
+		else if (pp.rushArmPhase == 3)
+		{
+			phase.SetInt(3);
+			frame.SetInt(3);
+		}
+		else if (pp.rushArmPhase == 4)
+		{
+			phase.SetInt(4);
+			frame.SetInt(pp.rushAbortFrame);
+		}
+		else if (pp.rushArmPhase == 5)
+		{
+			phase.SetInt(5);
+			frame.SetInt(0);
 		}
 		else
 		{
@@ -908,39 +970,74 @@ class PlasmaPistol : Pistol replaces Pistol
 	{
 		pp.rushArmPhase = 1;
 		pp.rushArmStartTic = level.time;
-		pp.rushLowerFrom = 0;
-		pp.rushLowerStartTic = 0;
+		pp.rushAscentStartTic = 0;
+		pp.rushAbortStartTic = 0;
+		pp.rushAbortFrame = 0;
+		pp.rushRecoverStartTic = 0;
+		pp.rushAbortStartDrop = 0;
+		pp.rushRecoverStartDrop = 0;
+		pp.rushReleaseSeen = false;
+		pp.rushActive = false;
+		ApplyRushDrop(pp, 0);
+		HideRushOrb(pp);
 		EnsureRushGlow(pp, me, 40);
 		UpdateRushArmCVars(pp);
-		if (Dbg()) { Console.Printf("RUSH arm t=%d", level.time); }
+		if (Dbg()) { Console.Printf("RUSH lower-start t=%d", level.time); }
 	}
 
-	// Start the reverse transition from whichever raise frame is showing.  The
-	// aura and orb disappear immediately; the gun itself lowers frame by frame.
-	action void BeginRushLower(PlasmaPlayer pp)
+	// The forced lower has finished while V is still held.  PISH A-D now rise
+	// from the off-screen weapon-layer drop while the marker orb appears.
+	action void BeginRushAscent(PlasmaPlayer pp)
 	{
-		if (pp.rushArmPhase != 1) { return; }
-		int elapsed = level.time - pp.rushArmStartTic;
-		if (elapsed < 0) { elapsed = 0; }
-		if (elapsed < 2) { pp.rushLowerFrom = 0; }
-		else if (elapsed < 7) { pp.rushLowerFrom = 1; }
-		else if (elapsed < 12) { pp.rushLowerFrom = 2; }
-		else if (elapsed < 17) { pp.rushLowerFrom = 3; }
-		else { pp.rushLowerFrom = 4; }
-		pp.rushLowerStartTic = level.time;
 		pp.rushArmPhase = 2;
+		pp.rushAscentStartTic = level.time;
+		UpdateRushArmCVars(pp);
+		if (Dbg()) { Console.Printf("RUSH ascent t=%d", level.time); }
+	}
+
+	// Back out of the rise/hold: drop the current high-ready drawing quickly to
+	// off-screen before the idle recovery raise.  The forced initial lower is
+	// deliberately not handled here because it always runs to completion.
+	action void BeginRushAbort(PlasmaPlayer pp)
+	{
+		if (pp.rushArmPhase != 2 && pp.rushArmPhase != 3) { return; }
+		pp.rushAbortStartDrop = RushTargetDrop(pp);
+		pp.rushAbortFrame = CVar.GetCVar("plp_rushframe", player).GetInt();
+		pp.rushArmPhase = 4;
+		pp.rushAbortStartTic = level.time;
 		ClearRushGlow(pp);
 		HideRushOrb(pp);
 		UpdateRushArmCVars(pp);
-		if (Dbg()) { Console.Printf("RUSH lower t=%d", level.time); }
+		if (Dbg()) { Console.Printf("RUSH abort-drop t=%d", level.time); }
+	}
+
+	// Raise the idle gun back from off-screen.  This is the only thing a tap
+	// gets after its forced lower, and it cannot be interrupted by V.
+	action void BeginRushRecover(PlasmaPlayer pp)
+	{
+		pp.rushArmPhase = 5;
+		pp.rushRecoverStartTic = level.time;
+		pp.rushRecoverStartDrop = 105.0;
+		ClearRushGlow(pp);
+		HideRushOrb(pp);
+		UpdateRushArmCVars(pp);
+		if (Dbg()) { Console.Printf("RUSH recover t=%d", level.time); }
 	}
 
 	action void ClearRushArm(PlasmaPlayer pp)
 	{
+		ApplyRushDrop(pp, 0);
+		pp.rushDrop = 0;
 		pp.rushArmPhase = 0;
 		pp.rushArmStartTic = 0;
-		pp.rushLowerFrom = 0;
-		pp.rushLowerStartTic = 0;
+		pp.rushAscentStartTic = 0;
+		pp.rushAbortStartTic = 0;
+		pp.rushAbortFrame = 0;
+		pp.rushRecoverStartTic = 0;
+		pp.rushAbortStartDrop = 0;
+		pp.rushRecoverStartDrop = 0;
+		pp.rushReleaseSeen = false;
+		pp.rushActive = false;
 		ClearRushGlow(pp);
 		HideRushOrb(pp);
 		UpdateRushArmCVars(pp);
@@ -963,6 +1060,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		pp.rushDoneTic = level.time;	// first 32-unit step is on the next tic
 		pp.rushUntil = level.time + 20;		// hard cap on the lunge
 		pp.rushHit = null;
+		pp.rushArmPhase = 3;
 		EnsureRushGlow(pp, me, 40);
 		ScriptUtil.TakeInventory(player.mo, 'PlasmaPistolCharge', 4);
 		UpdateRushArmCVars(pp);
@@ -1253,58 +1351,77 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 		else
 		{
-			if (pp.rushArmPhase == 1)
+			bool windowExpired = (level.time - pp.rushArmStartTic) >= 40;
+
+			if (pp.rushArmPhase == 0)
 			{
-				if (!rushDown || pp.shieldBrokenUntil != 0 ||
-					(level.time - pp.rushArmStartTic) >= 40)
-				{
-					BeginRushLower(pp);
-				}
-			}
-			else if (pp.rushArmPhase == 2)
-			{
-				if (shieldPressed)
-				{
-					// A shield click while the gun is already lowering is not a
-					// rush; drop the high-ready and let the normal shield state
-					// handle the press once this state returns to Ready.
-					ClearRushArm(pp);
-				}
-				else if (rushPressed && pp.shieldBrokenUntil == 0 &&
+				if (rushPressed && pp.shieldBrokenUntil == 0 &&
 					CountInv("PlasmaPistolCharge") >= 4)
 				{
 					StartRushArm(pp, me);
 				}
 			}
-			else if (rushPressed && pp.shieldBrokenUntil == 0 &&
-				CountInv("PlasmaPistolCharge") >= 4)
+			else if (pp.rushArmPhase == 1)
 			{
-				StartRushArm(pp, me);
+				// The initial lower is unconditional: even a tap lets it finish.
+				// Any release during it commits this cycle to an idle recovery.
+				if (!rushDown) { pp.rushReleaseSeen = true; }
+				if (level.time - pp.rushArmStartTic >= 8)
+				{
+					if (pp.rushReleaseSeen || !rushDown || pp.shieldBrokenUntil != 0)
+					{
+						BeginRushRecover(pp);
+					}
+					else
+					{
+						BeginRushAscent(pp);
+					}
+				}
+			}
+			else if (pp.rushArmPhase == 2)
+			{
+				if (!rushDown || pp.shieldBrokenUntil != 0 || windowExpired)
+				{
+					BeginRushAbort(pp);
+				}
+				else if (level.time - pp.rushAscentStartTic >= 20)
+				{
+					pp.rushArmPhase = 3;
+					UpdateRushArmCVars(pp);
+				}
+			}
+			else if (pp.rushArmPhase == 3)
+			{
+				if (!rushDown || pp.shieldBrokenUntil != 0 || windowExpired)
+				{
+					BeginRushAbort(pp);
+				}
+			}
+			else if (pp.rushArmPhase == 4)
+			{
+				if (RushTargetDrop(pp) >= 105.0 - 0.001)
+				{
+					BeginRushRecover(pp);
+				}
+			}
+			else if (pp.rushArmPhase == 5)
+			{
+				if (RushTargetDrop(pp) <= 0.001)
+				{
+					ClearRushArm(pp);
+				}
 			}
 
-			// Right-click commits the lunge while the gun is armed, including
-			// during the raise and on the same tic the rush key went down.
-			if (pp.rushArmPhase == 1 && rushDown && shieldPressed &&
+			// Right-click commits only once the gun is actually rising or held.
+			// During the forced lower, abort drop or recovery it is ignored.
+			if ((pp.rushArmPhase == 2 || pp.rushArmPhase == 3) &&
+				rushDown && shieldPressed &&
 				pp.shieldBrokenUntil == 0 &&
-				CountInv("PlasmaPistolCharge") >= 4)
+				CountInv("PlasmaPistolCharge") >= 4 &&
+				!windowExpired)
 			{
 				RaiseShield();
 				RushBegin(pp, me);
-			}
-		}
-
-		if (pp.rushArmPhase == 2)
-		{
-			int lowElapsed = level.time - pp.rushLowerStartTic;
-			bool lowDone = (pp.rushLowerFrom <= 0)
-				? (lowElapsed >= 2)
-				: (lowElapsed >= pp.rushLowerFrom * 5 + 2);
-			if (lowDone)
-			{
-				pp.rushArmPhase = 0;
-				pp.rushArmStartTic = 0;
-				pp.rushLowerFrom = 0;
-				pp.rushLowerStartTic = 0;
 			}
 		}
 		UpdateRushArmCVars(pp);
@@ -1677,23 +1794,30 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG Z 1 A_WeaponReady;
 		Goto Ready;
 	// High-ready shield rush. The shield tick runs every tic and updates the
-	// arming phase and PISH frame selector; these states only display the
-	// selected frame. RushAnimTick is used after the first displayed frame so a
-	// tick that entered here from Ready/ShieldHoldLoop does not call ShieldTick
-	// twice. A quick rush-key tap cancels and reverses before the high-ready
-	// frames; right-click during the raise commits straight to the static
-	// muzzle-up lunge pose (PISH E).
+	// arming phase and PISH frame selector; these states display the selected
+	// frame and apply the weapon-layer drop. RushAnimTick is used after the
+	// first displayed frame so a tick that entered here from Ready/ShieldHoldLoop
+	// does not call ShieldTick twice. Phase 1 and phase 5 show the idle gun
+	// (PISG O) sliding off/on-screen; PISH A-D are the slow high-ready rise.
+	// Right-click during that rise commits straight to PISH D.
 	RushAnimTick:
 		PISG A 0 { ShieldCue(); ShieldTick(); }
 		Goto RushAnimNext;
 	RushAnimNext:
-		PISG A 0 RushOrbOverlayTick();
+		PISG A 0 UpdateRushVisuals();
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushphase", player).GetInt() == 0, "RushAnimExit");
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushphase", player).GetInt() == 1, "RushDownPose");
+		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushphase", player).GetInt() == 5, "RushRecoverPose");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 0, "RushFrameA");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 1, "RushFrameB");
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 2, "RushFrameC");
-		PISG A 0 A_JumpIf(CVar.GetCVar("plp_rushframe", player).GetInt() == 3, "RushFrameD");
-		Goto RushFrameE;
+		Goto RushFrameD;
+	RushDownPose:
+		PISG O 1;
+		Goto RushAnimTick;
+	RushRecoverPose:
+		PISG O 1;
+		Goto RushAnimTick;
 	RushFrameA:
 		PISH A 1;
 		Goto RushAnimTick;
@@ -1705,9 +1829,6 @@ class PlasmaPistol : Pistol replaces Pistol
 		Goto RushAnimTick;
 	RushFrameD:
 		PISH D 1;
-		Goto RushAnimTick;
-	RushFrameE:
-		PISH E 1;
 		Goto RushAnimTick;
 	RushAnimExit:
 		Goto Ready;
@@ -1989,11 +2110,23 @@ class PlasmaPlayer : DoomPlayer
 	Vector3 rushStart;
 	Vector3 rushLastPos;
 	int rushStartTic;
-	// High-ready arming.  0 off, 1 raising/high-ready/lunge, 2 lowering.
+	// Shield-rush arming:
+	//   0 off
+	//   1 forced weapon-switch-style lower (idle art sliding off-screen)
+	//   2 slow high-ready rise from off-screen (PISH A-D)
+	//   3 high-ready hold / lunge
+	//   4 cancel drop of the high-ready art back off-screen
+	//   5 idle recovery raise back to the normal weapon position
 	int rushArmPhase;
 	int rushArmStartTic;
-	int rushLowerFrom;
-	int rushLowerStartTic;
+	int rushAscentStartTic;
+	int rushAbortStartTic;
+	int rushAbortFrame;
+	int rushRecoverStartTic;
+	double rushAbortStartDrop;
+	double rushRecoverStartDrop;
+	double rushDrop;			// current additive weapon-layer vertical offset
+	bool rushReleaseSeen;		// V was released during the forced lower
 	int parryPendingTic;
 	int parryStartTic;
 	int lastHitTic;
