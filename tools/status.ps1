@@ -42,19 +42,25 @@ $ahead      = 0
 $openIssues = 0
 $chunksDone = 0
 $chunksTodo = 0
+$checkinTag = ''
+$checkinCount = $null
 
 # --- repository -------------------------------------------------------------
 Push-Location $root
 try {
     $branch = & $git rev-parse --abbrev-ref HEAD 2>$null
     $ahead  = [int](& $git rev-list --count "origin/$branch..$branch" 2>$null)
-    $tag    = & $git describe --tags --abbrev=0 2>$null
+    $tag    = & $git describe --tags --exclude 'collab-checkin-*' --abbrev=0 2>$null
     $last   = & $git log -1 --format='%h %s' 2>$null
+    $checkinTags = @(& $git tag --list 'collab-checkin-*' 2>$null | Sort-Object)
+    $checkinTag = if ($checkinTags.Count -gt 0) { $checkinTags[-1] } else { '' }
+    $checkinCount = if ($checkinTag) { [int](& $git rev-list --count "$checkinTag..HEAD" 2>$null) } else { $null }
     Line ""
     Line "  branch : $branch"
     Line "  last   : $last"
     Line "  tag    : $(if ($tag) { $tag } else { '(none)' })"
     Line "  unpushed commits: $ahead"
+    Line "  check-in: $(if ($checkinTag) { "$checkinCount / 24 commits since $checkinTag" } else { 'no collab-checkin tag' })"
 } finally { Pop-Location }
 
 # --- build ------------------------------------------------------------------
@@ -141,6 +147,16 @@ $fails = New-Object System.Collections.ArrayList
 $warns = New-Object System.Collections.ArrayList
 function Fail($t) { [void]$fails.Add($t) }
 function Warn($t) { [void]$warns.Add($t) }
+
+# Check-in is a warning, not a gate failure: the owner and the implementation
+# chat can still be mid-task. It must be done before the next chunk starts.
+if ($null -ne $checkinCount) {
+    if ($checkinCount -ge 24) {
+        Warn "collaboration check-in due ($checkinCount commits since $checkinTag) - pause before the next chunk"
+    }
+} else {
+    Warn "no collab-checkin tag found - create collab-checkin-001 after the next check-in"
+}
 
 # Uncommitted knowledge is knowledge about to be lost. Every path counts: art
 # sources live in graphics/, and drafts have turned up at the repo root. An

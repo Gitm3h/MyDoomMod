@@ -41,7 +41,9 @@ Move the answer to the right file and delete the copy.
 2. Read the **Known issues** table in `docs/feature-status.md`.
 3. Read the current phase in `docs/roadmap.md`.
 4. Read `docs/handoff.md` and continue from its **Next action**.
-5. Pick **one** chunk from `docs/asset-plan.md`, or **one** issue.
+5. If the gate warns that the collaboration check-in is due, do that check-in
+   before picking a chunk.
+6. Pick **one** chunk from `docs/asset-plan.md`, or **one** issue.
 
 ### Closing a session (5 minutes)
 
@@ -75,6 +77,20 @@ are not always available, and a gate that cries wolf gets ignored.
 
 If the gate fails and the failure is not yours to fix, stop and say so. That is
 the whole system: nothing here depends on anyone remembering.
+
+### Collaboration check-in (every 24 commits)
+
+The owner and the implementation chat review the collaboration at least every 24
+commits. Tags named `collab-checkin-NNN` are the reset points.
+`tools/status.ps1` reports the commit count since the latest tag and warns when
+it reaches 24.
+
+When due, or sooner if the direction changes:
+
+1. Stop before starting the next chunk.
+2. Ask the owner: "What did we do well? What could have been done better?"
+3. Apply any agreed change to this file before the next step.
+4. Tag the current HEAD `collab-checkin-NNN+1` and push the commit and tag.
 
 ---
 
@@ -114,6 +130,27 @@ A task is done when **all four** are true:
 4. It is committed.
 
 "No time to document it" means it is not done.
+
+---
+
+## Art-target confirmation
+
+Learned from the forearm-wire fix on 2026-12-28; apply before every visual change:
+
+1. **Confirm the exact part before editing.** For a visual bug, show the owner an
+   annotated crop or mask overlay and get agreement on the line/element. If the
+   target is ambiguous, ask; do not guess from "the blue thing." A perfectly
+   preserved wrong line is still a failed fix.
+2. **Verify the feature, not only the transform.** Pixel equality, a clean
+   compile, and a packaged PK3 are necessary, not sufficient. Compare against the
+   owner's reference at a useful viewing scale, including the owner's resolution
+   when possible.
+3. **Do not explain away a report as a stale build.** Check the target and the
+   loaded build before suspecting the session; when the report is correct, own it.
+4. **Change only the requested part.** No speculative colour preservation or
+   scope creep; if an unrelated change slipped in, revert it and say so.
+5. **Keep the owner's pictures.** Obsolete or wrong-target images go to
+   Brainstorming with the attempt labeled; they are not deleted.
 
 ---
 
