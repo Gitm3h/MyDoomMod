@@ -190,24 +190,26 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   warm-gold charged-idle set (`PISG O`, `PISG P–W`) from the idle frames. The installed
   frames are truecolor RGBA.
 - **High-ready shield-rush art:** the approved render is
-  `graphics/high-ready.jpeg`; the owner then made the raise animation in
-  `graphics/high-ready-raise.ase` with exported frames
-  `graphics/high-ready-raise-0..3.png`. The `.ase` frames carry white discs
-  marking the desired plasma position in each drawing; those are guides, not
-  part of the gun art. `tools/install_high_ready_frames.py` keys the green,
-  fills the sight lens, removes the markers and border strips, and scales all
-  four by one common factor to the locked **150px** height. They are `PISH A–D`
-  and are anchored at the pull-down point (`-15` left / `+30` down), so the arm
-  exits the bottom of the view. `PISH D` is the static high-ready and lunge
-  pose, with no bob, tilt or stretched lunge variants. The rush opening is a
-  separate runtime weapon-layer move: `PISG O` slides off-screen at 2.5x the
+  `graphics/high-ready.jpeg`. The owner's remade whole-arm extension is
+  `graphics/high-ready-raise.ase` (16 frames, 1200×1024, no white markers),
+  exported as `graphics/high-ready-raise-0..15.png`. The installer selects the
+  first 12 frames and uses frame 12 as the high-ready pose; the full-arm tail
+  (frames 13–16) is not used. It keys the green, fills the sight lens, removes
+  the border strips and scales the selected frames together so frame 12 hits
+  the locked **150px** height. They are `PISH A–L` and are anchored at the
+  pull-down point (`-15` left / `+30` down), keeping the complete left arm
+  while the arm runs out of the bottom of the view. `PISH L` is the static
+  high-ready and lunge pose, with no bob, tilt or stretched lunge variants.
+  The twelve frames play at 2 tics each over a 24-tic rise. The rush opening is
+  a separate runtime weapon-layer move: `PISG O` slides off-screen at 2.5x the
   stock lower speed (7 increments of 15 px), a tap recovers the idle gun, and a
-  held V plays the four PISH frames while the same 105 px drop ramps to zero
-  over 20 tics. The gold charge orb uses `PLOR A–C`, copies of the approved
-  gold heavy-bolt frames with zero offsets, as a non-damaging layer-9 overlay;
-  it appears for the slow rise and follows the four marker positions. The
-  layer uses `PSPF_ADDWEAPON`, so the engine adds the weapon baseline and the
-  current weapon-layer drop itself.
+  held V plays the selected PISH frames while the same 105 px drop ramps to
+  zero over 24 tics. The gold charge orb uses `PLOR A–C`, copies of the
+  approved gold heavy-bolt frames with zero offsets, as a non-damaging layer-9
+  overlay; it appears for the slow rise and follows the derived marker path
+  (the frames carry no markers, so the installer reuses the previously tuned
+  final top-right relation). The layer uses `PSPF_ADDWEAPON`, so the engine
+  adds the weapon baseline and the current weapon-layer drop itself.
   `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
   made at the original frames can also be dropped into `mod/sprites/` and given
   offsets with `tools/fix_sprite_offsets.py`.

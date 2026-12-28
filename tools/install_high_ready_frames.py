@@ -2,24 +2,27 @@
 
 The shield-rush opening is the engine-style weapon lower/recover handled in
 ZScript (the charged idle art slides off-screen).  This tool builds only the
-slow high-ready rise that follows:
+slow high-ready rise that follows.
 
-    PISH A-D  the four frames exported from graphics/high-ready-raise.ase
+The owner supplied a 16-frame whole-arm extension in high-ready-raise.ase.
+This installer selects the first 12 frames and stops at frame 12 as the
+high-ready pose; frames 13-16 (the full-arm tail) are deliberately not used.
 
 The rise is anchored at the owner's pull-down point (-15 left / +30 down): the
-Aseprite frames are placed at that lower-left point instead of the old 150px
-high-ready screen position.  The arm therefore runs out of the bottom of the
-view, and the runtime weapon offset can carry the rise in from below it.
+selected frames are placed at that lower-left point.  The arm therefore runs
+out of the bottom of the view, and the runtime weapon offset can carry the rise
+in from below it.  The selected frame 12 is scaled to the locked 150px
+high-ready height; the earlier frames share its scale.
 
-The current Aseprite file marks the desired plasma position with a white disc
-in each frame.  Those discs are not artwork: they are detected, removed from
-the gun frames, and reported as the per-frame plasma locations.  The weapon
-ZScript uses those locations for the layer-9 PLOR charge orb.  The orb layer
-uses PSPF_ADDWEAPON, so the printed offsets are weapon-relative; the engine
-adds its WEAPONTOP baseline and the rush's weapon-layer drop when drawing it.
+The 16-frame Aseprite has no white plasma markers.  The orb path is therefore
+derived from the established final marker position: the old high-ready orb
+top-left sat two pixels left of and three pixels below the gun art's upper-right
+corner.  That same relation is applied to each selected drawing.  The weapon
+ZScript uses the printed weapon-relative offsets for the layer-9 PLOR charge
+orb; PSPF_ADDWEAPON adds the WEAPONTOP baseline and the rush drop.
 The green backdrop and enclosed green sight window are keyed/filled as before.
 
-There are no bob or lunge variants: PISH D is the static high-ready pose used
+There are no bob or lunge variants: PISH L is the static high-ready pose used
 for the hold and the lunge.
 
 Run after tools/make_bolt_travel_sprites.py so PLSH A-C exists.
@@ -39,8 +42,12 @@ from set_sprite_offsets import with_grab  # noqa: E402
 SPRITES = os.path.join(ROOT, "mod", "sprites")
 RAISE_SOURCES = [
     os.path.join(ROOT, "graphics", "high-ready-raise-%d.png" % i)
-    for i in range(4)
+    for i in range(16)
 ]
+
+# Stop on source frame 12 (index 11); frames 1-12 are the selected rise.
+RISE_FRAME_COUNT = 12
+PISH_LETTERS = "ABCDEFGHIJKL"
 
 TARGET_HEIGHT = 150
 ORB_SOURCE = os.path.join(SPRITES, "PLSH%s0.png")
@@ -49,10 +56,10 @@ ORB_SOURCE = os.path.join(SPRITES, "PLSH%s0.png")
 SCREEN_LEFT = 3
 SCREEN_BOTTOM = 198
 SCREEN_SIZE = (320, 220)
-# Owner-tuned orb placement: every PLOR offset printed below (and used by
-# ZScript) is shifted this many screen pixels right/down from the marker centre.
-ORB_NUDGE_X = 8
-ORB_NUDGE_Y = 0
+# Owner-tuned relation from the old marked high-ready: orb top-left relative to
+# the gun art's upper-right corner (old final: corner 149,48 -> orb 147,51).
+ORB_TOP_RIGHT_DX = -2
+ORB_TOP_RIGHT_DY = 3
 
 
 def content_bbox(im):
@@ -203,20 +210,12 @@ def save_frame(screen, frame_index):
     if bbox is None:
         raise SystemExit("high-ready frame %d is blank" % frame_index)
     art = screen.crop(bbox)
-    letter = "ABCD"[frame_index]
+    letter = PISH_LETTERS[frame_index]
     dst = os.path.join(SPRITES, "PISH%s0.png" % letter)
     art.save(dst)
     with_grab(dst, -bbox[0], -bbox[1])
     print("%-8s %dx%d  grAb (%d,%d)" % (
         "PISH" + letter, art.width, art.height, -bbox[0], -bbox[1]))
-
-
-def orb_content_center():
-    """Visible centre of the 27px PLOR orb inside its overlay frame."""
-    im = Image.open(ORB_SOURCE % "A").convert("RGBA")
-    bbox = content_bbox(im)
-    return ((bbox[0] + bbox[2] - 1) / 2.0,
-            (bbox[1] + bbox[3] - 1) / 2.0)
 
 
 def build_orb_frames():
@@ -230,69 +229,43 @@ def build_orb_frames():
 
 
 def main():
+    selected = RAISE_SOURCES[:RISE_FRAME_COUNT]
     cleaned = []
     bboxes = []
-    all_markers = []
-    for i, path in enumerate(RAISE_SOURCES):
+    for i, path in enumerate(selected):
         if not os.path.exists(path):
             raise SystemExit("missing Aseprite frame export: " + path)
-        frame, markers = clean_ase_frame(Image.open(path))
-        if len(markers) != 1:
-            raise SystemExit("expected one plasma marker in frame %d, found %d"
-                             % (i, len(markers)))
+        frame, _markers = clean_ase_frame(Image.open(path))
         bbox = content_bbox(frame)
         if bbox is None:
             raise SystemExit("Aseprite frame %d is blank" % i)
         cleaned.append(frame)
         bboxes.append(bbox)
-        all_markers.append(markers[0])
-        print("ase %d: bbox %s size %dx%d marker (%0.1f,%0.1f)" % (
-            i, bbox, bbox[2] - bbox[0], bbox[3] - bbox[1],
-            markers[0][0], markers[0][1]))
+        print("ase %d: bbox %s size %dx%d" % (
+            i, bbox, bbox[2] - bbox[0], bbox[3] - bbox[1]))
 
-    final_h = bboxes[3][3] - bboxes[3][1]
+    # The selected final frame (source frame 12) sets the locked 150px height.
+    final_h = bboxes[-1][3] - bboxes[-1][1]
     scale = TARGET_HEIGHT / final_h
     print("common Aseprite scale: %.6f" % scale)
 
-    ase_scaled = []
-    for i in range(4):
-        b = bboxes[i]
+    for i, b in enumerate(bboxes):
         size = (max(1, round((b[2] - b[0]) * scale)),
                 max(1, round((b[3] - b[1]) * scale)))
         art = resize_premultiplied(cleaned[i].crop(b), size)
-        ase_scaled.append(art)
-        print("ase %d scaled: %dx%d" % (i, art.width, art.height))
-
-    # Compute the marker centres in screen space.  The plasma overlay uses
-    # these directly (top-left = centre minus the orb's visible centre).
-    ocx, ocy = orb_content_center()
-    orb_offsets = []
-    for i, (mx, my) in enumerate(all_markers):
-        b = bboxes[i]
-        sx = SCREEN_LEFT + (mx - b[0]) * scale
-        sy = SCREEN_BOTTOM - (b[3] - my) * scale
-        # The marker's sprite is placed by its cropped content bbox, whose
-        # top-left is SCREEN_LEFT / (SCREEN_BOTTOM - scaled height).
-        top_left = (round(sx - ocx + ORB_NUDGE_X),
-                    round(sy - ocy + ORB_NUDGE_Y))
-        orb_offsets.append(top_left)
-        # Weapon-relative: ZScript leaves PSPF_ADDWEAPON on for this layer.
-        print("plasma %d: centre screen (%0.2f,%0.2f) orb offset %s"
-              % (i, sx, sy, top_left))
-
-    frames = []
-    for art in ase_scaled:
         screen = Image.new("RGBA", SCREEN_SIZE, (0, 0, 0, 0))
         screen.alpha_composite(art, (SCREEN_LEFT, SCREEN_BOTTOM - art.height))
-        frames.append(screen)
-
-    if len(frames) != 4:
-        raise SystemExit("unexpected frame count: %d" % len(frames))
-    for i, screen in enumerate(frames):
+        right = SCREEN_LEFT + art.width
+        top = SCREEN_BOTTOM - art.height
+        orb = (right + ORB_TOP_RIGHT_DX, top + ORB_TOP_RIGHT_DY)
+        print("PISH %s: scaled %dx%d  orb offset %s" % (
+            PISH_LETTERS[i], art.width, art.height, orb))
         save_frame(screen, i)
-    # The old layout had a pull-down frame and extra hold/lunge variants.
-    for letter in "EFGHIJKLMN":
-        old = os.path.join(SPRITES, "PISH%s0.png" % letter)
+
+    # Remove any leftover frames beyond the selected rise.
+    last = PISH_LETTERS[-1]
+    for code in range(ord(last) + 1, ord("Z") + 1):
+        old = os.path.join(SPRITES, "PISH%s0.png" % chr(code))
         if os.path.exists(old):
             os.remove(old)
     build_orb_frames()

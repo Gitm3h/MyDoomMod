@@ -4,6 +4,27 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Remade 16-frame arm-extension rise, stop at frame 12 (working, 2026-12-28)
+
+**Changed**
+
+- Replaced the four-frame `PISH` rise with **frames 1–12 of the owner's remade
+  16-frame whole-arm extension** (`high-ready-raise.ase`, 1200×1024 frames).
+  Source frame 12 is the high-ready endpoint; frames 13–16 (the full-arm tail)
+  are not used. `PISH` is now `A–L`, pointing at the real remade drawings—the
+  generated blend frames from the rejected attempt remain removed.
+- Frame 12 is scaled to the locked **150px** high-ready height and all selected
+  frames share that scale. The complete left arm is kept, anchored lower-left.
+  `PISH L` is 174×150 at `grAb (-3,-48)`.
+- The 12 frames play at **2 tics each** over a **24-tic** rise; the weapon-layer
+  drop still ramps 105 → 0. High-ready now lands **32 tics** after the initial V
+  press, leaving 8 tics in the 40-tic window. The fast lower, tap recovery and
+  abort/recovery timings are unchanged.
+- The remade frames have no white markers. The orb path reuses the previous
+  tuned final relation (orb top-left two pixels left of and three below the gun
+  art's upper-right corner); offsets are 82,169 → 94,155 → 96,139 → 96,124 →
+  101,112 → 132,100 → 144,91 → 154,83 → 160,77 → 170,64 → 175,56 → 175,51.
+
 ## Orb moved further right and up (working, 2026-12-28)
 
 **Changed**
