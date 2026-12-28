@@ -4,6 +4,26 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Shield-blast hand-feel pass and charged hold pulse (working, 2026-12-28)
+
+**Changed**
+
+- The charged shield-hold pose now alternates every **2 tics** between the
+  warm-gold `PICB A` and the glowing `PICB B` while the shield is held with a
+  full battery (after the half-second hold-pose detection). The normal
+  firing-transition lead-in still uses blue `PISG B`.
+- `PICB B` is now generated from the hold pose's own charged-energy pixels
+  (the pixels changed by the blue-to-gold charge remap), with a pose-native
+  bloom around the coils/sight. The idle `Z.additive.png` overlays are no
+  longer used on this pose.
+- The shield-blast rearm delay now matches the heavy shot's
+  released-to-ready **46 tics** instead of 18.
+- The blast recoil is stronger: the glowing pose snaps to **+48 px** for
+  **4 tics**, then the regular uncharged hold pose `PISG B` plays for **32
+  recovery tics** while the weapon-layer drop eases from 48 to 0, followed by
+  **10 idle tics** of `PISG A`. The total is still 46 tics with no
+  `A_WeaponReady`.
+
 ## Shield-blast recoil animation (working, 2026-12-28)
 
 **Added**

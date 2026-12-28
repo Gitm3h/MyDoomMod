@@ -163,8 +163,9 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   supplied direct Aseprite PNG exports; the eight-frame loop is installed from
   those PNGs. Any final hand adjustments remain owner work. The installer now
   derives the warm-gold charged idle set (`PISG O`, `PISG P–W`), the charged
-  hold-pose variant `PICB A` and its glowing blast variant `PICB B` from
-  transition frame B, the heavy-shot pulse `PISG X`, the second flash
+  hold-pose variant `PICB A` and its pose-native glowing `PICB B` (used for the
+  charged hold pulse and shield-blast recoil) from transition frame B, the
+  heavy-shot pulse `PISG X`, the second flash
   `PIHF A`, the under/over heavy arcs and the `PIHS A`/`PIHS B` C-pose surges,
   and the idle fade `PISG Y`/`Z` from the same idle/firing art and the owner's
   glow art; further hand-painted charged variants remain owner work, so chunk 2

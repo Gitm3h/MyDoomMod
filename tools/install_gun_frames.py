@@ -19,7 +19,7 @@ Mapping (source frames -> sprites):
 Charged full-charge variants (same geometry; saturated blue parts remapped to
 the shield blast/rush's warmer gold):
     gun-02.png      -> PICBA0   charged hold-pose / transition variant
-    gun-02.png      -> PICBB0   glowing charged hold pose for the shield-blast recoil
+    gun-02.png      -> PICBB0   glowing charged hold pose (pose-native bloom)
     gun-03.png      -> PISGO0   static idle fallback
     gun-idle-01..08 -> PISGP0..PISGW0   gold charged idle loop frames 1-8
 
@@ -85,7 +85,8 @@ import colorsys
 import os
 import sys
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -232,9 +233,9 @@ GOLD_HUE_BASE = 0.04
 GOLD_HUE_PER_VALUE = 0.055
 GOLD_SAT_SCALE = 1.5
 GOLD_SAT_ADD = 0.12
-# The shield-blast hold pose uses the same stronger additive coil glow as the
-# second idle charge-up transition (PISG Z).
-BLAST_GLOW_OVERLAY = os.path.join(SOURCE, "Z.additive.png")
+# The shield-blast hold pose uses a glow built from its own charged energy
+# pixels.  Do not apply the idle Y/Z additive layers here: those were painted
+# for the idle pose's geometry and float off this hold pose.
 
 sys.path.insert(0, HERE)
 from set_sprite_offsets import with_grab  # noqa: E402
@@ -318,6 +319,37 @@ def add_overlay(base, path):
         raise SystemExit("missing glow layer: " + path)
     glow = Image.open(path).convert("RGBA")
     return add_glow_layer(base, glow)
+
+
+def make_hold_pose_glow(blue, charged):
+    """Build a glow for the hold pose from its own charged energy pixels.
+
+    The idle charge-up additive layers were painted around the idle gun's
+    geometry and do not line up with the hold pose.  Pixels that changed in the
+    blue->gold charge remap identify this pose's energy cells/coils, so blur
+    those pixels outward and brighten their cores.  Same geometry as *charged*.
+    """
+    b = np.array(blue.convert("RGBA")).astype(np.float32)
+    g = np.array(charged.convert("RGBA")).astype(np.float32)
+    diff = np.abs(g[:, :, :3] - b[:, :, :3]).sum(axis=2)
+    mask = (diff > 18.0) & (g[:, :, 3] > 0)
+
+    source = np.zeros_like(g)
+    source[mask, :3] = g[mask, :3]
+    source[mask, 3] = 255.0
+
+    def blur(radius):
+        im = Image.fromarray(np.clip(source, 0, 255).astype(np.uint8), "RGBA")
+        im = im.convert("RGBa").filter(ImageFilter.GaussianBlur(radius)).convert("RGBA")
+        return np.array(im).astype(np.float32)
+
+    frame = g.copy()
+    frame[mask, :3] = np.clip(g[mask, :3] * 1.18, 0, 255)
+    glow = np.clip(blur(1.2) * 0.9 + blur(3.5) * 0.8, 0, 255)
+    a = glow[:, :, 3:4] / 255.0
+    frame[:, :, :3] = np.clip(frame[:, :, :3] + glow[:, :, :3] * a, 0, 255)
+    frame[:, :, 3] = np.maximum(frame[:, :, 3], glow[:, :, 3])
+    return Image.fromarray(np.clip(frame, 0, 255).astype(np.uint8), "RGBA")
 
 
 def load_heavy_arc(name):
@@ -430,16 +462,17 @@ def main():
             with_grab(charged_dst, -frame_left, -frame_top)
             print("%-8s <- %-12s gold charged variant" % (charged_sprite, src_name))
 
-        # Shield-blast glowing hold pose: the charged hold art plus the stronger
-        # of the owner's charge-up additive glows.  It shares B's geometry and
-        # anchor so the recoil sequence can swap art without moving the event.
+        # Shield-blast glowing hold pose: a glow generated from this pose's own
+        # charged energy pixels, not the idle Y/Z overlays.  It shares B's
+        # geometry and anchor so the recoil sequence can swap art without moving
+        # the event.
         if src_name == "gun-02.png":
-            blast_glow = add_overlay(charged_gold, BLAST_GLOW_OVERLAY)
+            blast_glow = make_hold_pose_glow(out, charged_gold)
             blast_dst = os.path.join(SPRITES, "PICBB0.png")
             blast_glow.save(blast_dst)
             with_grab(blast_dst, -frame_left, -frame_top)
-            print("%-8s <- %-12s charged B + %s glow" % (
-                "PICBB0", src_name, os.path.basename(BLAST_GLOW_OVERLAY)))
+            print("%-8s <- %-12s pose-native charge glow" % (
+                "PICBB0", src_name))
 
         # Heavy-shot pulse X: orange version of the firing flash plus the
         # owner's additive muzzle glow. It replaces D for one heavy-shot tic.

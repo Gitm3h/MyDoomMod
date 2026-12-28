@@ -911,6 +911,30 @@ class PlasmaPistol : Pistol replaces Pistol
 		}
 	}
 
+	// The shield-blast recovery uses the heavy shot's 32 tics of recovery and
+	// holds the regular uncharged hold pose (PISG B) throughout.  It starts at
+	// the recoil's lowest drop and eases the gun back to rest (0) over frames
+	// 0..31.  The counter is reset by ShieldBlastNow.
+	action void ShieldBlastRecoveryTick()
+	{
+		if (player == null || player.mo == null) { return; }
+		PlasmaPlayer pp = PlasmaPlayer(player.mo);
+		if (pp == null) { return; }
+		int frame = pp.shieldBlastRecoverTic;
+		double target = 48.0 * (1.0 - (frame / 31.0));
+		if (target < 0.0) { target = 0.0; }
+		SetShieldBlastDrop(target);
+		pp.shieldBlastRecoverTic = frame + 1;
+	}
+
+	action bool ShieldBlastRecoveryDone()
+	{
+		if (player == null || player.mo == null) { return false; }
+		PlasmaPlayer pp = PlasmaPlayer(player.mo);
+		if (pp == null) { return false; }
+		return pp.shieldBlastRecoverTic >= 32;
+	}
+
 	action void UpdateRushVisuals()
 	{
 		if (player == null || player.mo == null) { return; }
@@ -1711,6 +1735,8 @@ class PlasmaPistol : Pistol replaces Pistol
 
 		ShieldBurstAt(blastPos, me, false);
 		A_StartSound("weapons/rocklx", CHAN_WEAPON);
+		PlasmaPlayer pp = PlasmaPlayer(me);
+		if (pp != null) { pp.shieldBlastRecoverTic = 0; }
 		BreakOwnShield();
 	}
 
@@ -1974,13 +2000,22 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG M 1 A_WeaponReady;
 		Goto ShieldHoldLoop;
 	ShieldHoldPoseCheck:
-		PISG A 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "ShieldHoldChargedPose");
+		PISG A 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "ShieldHoldChargedPoseCheck");
 		Goto ShieldHoldPose;
+	ShieldHoldChargedPoseCheck:
+		// While the shield is held and the battery is full, pulse between the
+		// charged hold pose and the glowing blast-activation frame at the same
+		// 2-tic cadence as the idle animation.
+		PISG A 0 A_JumpIf((level.time / 2) % 2 == 0, "ShieldHoldChargedPose");
+		Goto ShieldHoldChargedGlow;
 	ShieldHoldPose:
 		PISG B 1 A_WeaponReady;
 		Goto ShieldHoldLoop;
 	ShieldHoldChargedPose:
 		PICB A 1 A_WeaponReady;
+		Goto ShieldHoldLoop;
+	ShieldHoldChargedGlow:
+		PICB B 1 A_WeaponReady;
 		Goto ShieldHoldLoop;
 	ShieldChargedIdle:
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_chargefade", player).GetInt() >= 3, "ShieldIdleTransitionY");
@@ -2029,30 +2064,27 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 0 { ShieldBlastNow(); }
 		PISG A 0 A_JumpIfInventory("ShieldBrokenToken", 1, "ShieldBlastRecoil");
 		Goto ShieldHold;
-	// Successful blast: the same 18-tic no-A_WeaponReady window now plays the
+	// Successful blast: the 46-tic no-A_WeaponReady window now plays the
 	// recoil animation.  The gun first snaps to the glowing hold pose at strong
 	// recoil (PICB B), then returns to the uncharged hold pose (PISG B) while
 	// the recoil eases out, and finally rests on PISG A before the shield-off
 	// transition.  Only a successful blast reaches this: the token check above
 	// falls back to ShieldHold when the gauge was not full.
 	ShieldBlastRecoil:
-		PISG A 0 { SetShieldBlastDrop(32); }
+		PISG A 0 { SetShieldBlastDrop(48); }
 		PICB B 4;
 		Goto ShieldBlastRecover;
 	ShieldBlastRecover:
-		PISG A 0 { SetShieldBlastDrop(22); }
+		PISG A 0 { ShieldBlastRecoveryTick(); }
 		PISG B 1;
-		PISG A 0 { SetShieldBlastDrop(15); }
-		PISG B 1;
-		PISG A 0 { SetShieldBlastDrop(9); }
-		PISG B 1;
-		PISG A 0 { SetShieldBlastDrop(4); }
-		PISG B 1;
-		PISG A 0 { SetShieldBlastDrop(0); }
-		PISG B 1;
-		Goto ShieldBlastCooldown;
+		PISG A 0 A_JumpIf(ShieldBlastRecoveryDone(), "ShieldBlastCooldown");
+		Goto ShieldBlastRecover;
+	// The heavy shot's released-to-ready delay is 46 tics (its 32-tic recovery
+	// plus the B 8 / A 6 release tail).  Here the 4-tic glow recoil plus the
+	// 32-tic uncharged slow raise plus this 10-tic idle stretch hit the same
+	// 46-tic rearm delay.  The lockout still has no A_WeaponReady until it ends.
 	ShieldBlastCooldown:
-		PISG A 9;
+		PISG A 10;
 		Goto ShieldOff;
 	Fire:
 		PISG A 0 ShieldCue();		// bolts arrive while shooting too
@@ -2238,6 +2270,7 @@ class PlasmaPlayer : DoomPlayer
 	double rushRecoverStartDrop;
 	double rushDrop;			// current additive weapon-layer vertical offset
 	double shieldBlastDrop;		// current additive weapon-layer shield-blast recoil
+	int shieldBlastRecoverTic;	// 0..32 during the blast's slow rise
 	bool rushReleaseSeen;		// V was released during the forced lower
 	int parryPendingTic;
 	int parryStartTic;

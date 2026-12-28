@@ -100,21 +100,21 @@ Last updated after extending the idle loop to eight frames (chunk 2 still open).
 - **Shield blast**: with the gauge full, primary fire while raised detonates a
   bolt 56 units in front. Short range, no self-damage, shove backwards, splash to
   enemies, costs the 4 charge. The detonation also shatters the shield and starts
-  its 3-second rebuild timer. A successful blast uses the 18-tic (~0.51 s at
-  35 tics/second) no-`A_WeaponReady` window for the recoil animation: the gun
-  snaps instantly to the glowing hold pose `PICB B` (charged B plus the
-  `Z.additive.png` glow) with a **+32 px** weapon-layer recoil for **4 tics**,
-  then switches to the blue hold pose `PISG B` while the drop eases
-  22 → 15 → 9 → 4 → 0 over **5 tics**, then rests on idle `PISG A` for the final
-  **9 tics**. The weapon-layer recoil is tracked by `shieldBlastDrop` and
-  returns to zero with the recovery, so the following idle is clean. The
-  no-`A_WeaponReady` window still prevents the trigger pull that fired the blast
-  from launching an immediate normal bolt. The sequence is only entered when the
-  blast actually fires; a fire press with a non-full gauge falls back to
-  `ShieldHold` with the shield still up. Delivered by the **engine's fire
-  event**, not by polling: `ShieldHold` carries `A_WeaponReady`, and the `Fire`
-  state diverts to `ShieldBlastFire` when the shield is up. Nothing reads buttons
-  any more.
+  its 3-second rebuild timer. A successful blast uses the 46-tic (~1.31 s at
+  35 tics/second) no-`A_WeaponReady` window for its recoil/rearm animation,
+  matching the heavy shot's released-to-ready delay: the gun snaps instantly to
+  the glowing hold pose `PICB B` with a **+48 px** weapon-layer recoil for
+  **4 tics**, then displays the regular uncharged hold pose `PISG B` for
+  **32 recovery tics** while the weapon-layer drop eases slowly from 48 to 0,
+  then rests on idle `PISG A` for the final **10 tics**. The weapon-layer recoil
+  is tracked by `shieldBlastDrop` and returns to zero with the recovery, so the
+  following idle is clean. The no-`A_WeaponReady` window still prevents the
+  trigger pull that fired the blast from launching an immediate normal bolt.
+  The sequence is only entered when the blast actually fires; a fire press with
+  a non-full gauge falls back to `ShieldHold` with the shield still up. Delivered
+  by the **engine's fire event**, not by polling: `ShieldHold` carries
+  `A_WeaponReady`, and the `Fire` state diverts to `ShieldBlastFire` when the
+  shield is up. Nothing reads buttons any more.
 - **Breaking and regeneration**: an explosive bolt (`HeavyPlasmaBall`) stopped by
   the shield destroys it; the shield's own blast and rush do the same. The
   enemy-bolt case is caught in two places: the shield scan bursting the bolt, and
@@ -308,7 +308,8 @@ The pistol has fourteen blue installed frames: idle, transition, aim/firing
 base, three recoil frames (flash, peak, recovery), plus eight idle-loop frames
 built from `6.png`. It also has nine warm-gold full-charge idle variants (`PISG O`
 and `PISG P–W`), the warm-gold charged hold-pose variant `PICB A` and its
-glowing blast variant `PICB B` (both from transition frame B), three transition
+pose-native glowing variant `PICB B` (both from transition frame B, used for
+the charged hold pulse and blast recoil), three transition
 frames (`PISG X`, `PISG Y`, `PISG Z`), two
 heavy-only recoil frames (`PISG [` and `PISG ]`), three heavy-return frames
 under the separate `PIHR` sprite name (`A`–`C`), the heavy second-flash frame
@@ -325,7 +326,7 @@ final weapon: chunk 2 stays open.
 | `6.png` | `gun-03.png` | `PISG A` | 175×135 | idle / running (default) |
 | `5.png` | `gun-02.png` | `PISG B` | 180×135 | transition when firing starts |
 | `5.png` | `gun-02.png` | `PICB A` | 180×135 | warm-gold charged hold-pose variant of B |
-| `5.png` | `gun-02.png` | `PICB B` | 180×135 | glowing charged hold pose for the shield-blast recoil (`PICB A` + Z glow) |
+| `5.png` | `gun-02.png` | `PICB B` | 180×135 | glowing charged hold pose used for the charged hold pulse and shield-blast recoil (`PICB A` + pose-native bloom) |
 | `4.png` | `gun-01.png` | `PISG C` | 180×135 | aim / firing base |
 | `2.png` | `gun-04.png` | `PISG D` | 180×135 | firing flash, mid recoil |
 | `1.png` | `gun-05.png` | `PISG E` | 180×135 | recoil peak, higher than D/F |
@@ -353,8 +354,9 @@ final weapon: chunk 2 stays open.
   C/D/E/F 184×138 and G–N 149×115. C uses `grAb` (-38,-30), D/E/F use
   (-38,-34), A/G–N use (-10,-53), and B uses (-22,-39). `PICB A` is the
   charged-gold remap of `gun-02.png` and shares B's geometry and anchor;
-  `PICB B` adds the `Z.additive.png` coil glow to that same pose for the blast
-  recoil. The heavy frames are X
+  `PICB B` is built from that pose's own charged-energy pixels, with a glow
+  bloom around the coil/sight changes rather than the idle-pose additive
+  layers. The heavy frames are X
   (-38,-46), `[` (-38,-50) and `]` (-38,-42); the heavy-return `PIHR` frames are
   A `(-38,-46)`, B `(-38,-38)` and C `(-38,-34)`; the second-flash `PIHF A` is
   `(-38,-46)`, the same 16 px drop as X; the C-pose surge frames `PIHS A` and
@@ -426,10 +428,12 @@ final weapon: chunk 2 stays open.
   `ShieldIdleTransition*` states for the first **half second** (18 tics at
   35 tps, ~0.51s); those return to `ShieldHoldLoop` instead of `Ready`, which
   avoids calling `RaiseShield` every frame. After that detection, `ShieldHoldLoop`
-  jumps to `ShieldHoldPoseCheck`, which selects `ShieldHoldChargedPose` (`PICB A`)
-  when the battery is full and `ShieldHoldPose` (`PISG B`) otherwise; the chosen
-  state holds the idle-to-fire transition art with `A_WeaponReady` until the
-  shield is released. `ShieldHoldVisualReady`
+  jumps to `ShieldHoldPoseCheck`. With a full battery it enters
+  `ShieldHoldChargedPoseCheck`, which alternates every 2 tics between
+  `ShieldHoldChargedPose` (`PICB A`) and `ShieldHoldChargedGlow` (`PICB B`);
+  with a partial battery it enters `ShieldHoldPose` (`PISG B`). The chosen state
+  holds the idle-to-fire transition art with `A_WeaponReady` until the shield is
+  released. `ShieldHoldVisualReady`
   uses `shieldHoldStartTic` (set by `RaiseShield`, not by a V parry), so a quick
   tap never shows the pose and a parry while holding does not reset it. The
   shield's own 40-tic tap/absorb window is unchanged; this half-second delay is
@@ -460,11 +464,13 @@ final weapon: chunk 2 stays open.
   `PISG P–W` (the eight loop frames) from the blue idle sources. At charge 4 the
   next shot is explosive: `ReadyIdle` fades `Y → Y → Z → Z` then runs the gold
   loop, and the charged shield hold uses that same transition and gold loop
-  during the initial half-second pose detection; after it the hold pose is the
-  warm-gold `PICB A` (or blue `PISG B` if the charge is not full). A successful
-  shield blast then switches to the glowing `PICB B` recoil pose, recovers
-  through blue `PISG B`, and returns to idle within the 18-tic lockout. The
-  shield's own 40-tic tap window still applies. The heavy shot swaps the one-tic D display for `PISG X`,
+  during the initial half-second pose detection; after it the full-charge hold
+  alternates every 2 tics between `PICB A` and the pose-native glowing `PICB B`
+  (or blue `PISG B` if the charge is not full). A successful shield blast then
+  switches instantly to the glowing `PICB B` at +48 px recoil, recovers through
+  blue `PISG B` over 32 tics, and returns to idle with a 10-tic tail, matching
+  the heavy shot's 46-tic released-to-ready delay. The shield's own 40-tic tap
+  window still applies. The heavy shot swaps the one-tic D display for `PISG X`,
   an orange D remap plus the owner's additive `orange.pulse.png` layer, and
   follows it with `PIHF A`; the flashes now carry the first two grid arcs over
   the gun and keep the previous orange remap. `PISG Y`/`Z` add the owner's
@@ -679,7 +685,7 @@ own events.
 | `tools/make_shield_explosions.py` | Slices `graphics/shield-blast.jpeg` into `PLSB` and `graphics/shield-rush.jpeg` into the upper-hemisphere `PLSG` sets used by `ShieldBlastBloom` and `ShieldRushBloom`. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
-| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W`, the charged hold-pose variant `PICB A` and its glowing blast variant `PICB B` from transition frame B, and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
+| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W`, the charged hold-pose variant `PICB A`, and its pose-native glowing variant `PICB B` from transition frame B, and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
 | `tools/install_high_ready_frames.py` | Builds the twelve-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..15.png` remade frames: keys the green, fills the sight lens, removes border strips, selects source frames 1–12 and scales them together so frame 12 is the locked 120px high-ready height, anchors them lower-left, and writes A–L. The frames have no white markers; the tool derives the orb path from the tuned top-right relation and prints the weapon-relative orb offsets used by ZScript. Frames 13–16 are not used. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |

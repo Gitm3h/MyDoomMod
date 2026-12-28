@@ -292,8 +292,9 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
 - **Hold pose** — once the shield has been held for about half a second
   (18 tics), the gun switches from the idle loop to the idle-to-fire transition
   pose (`PISG B`, or the warm-gold `PICB A` version when the battery is full);
-  releasing returns to the normal idle loop. A quick tap never shows this pose.
-  The shield's own tap/absorb window is unchanged.
+  a full battery also alternates every 2 tics between `PICB A` and its glowing
+  `PICB B` frame. Releasing returns to the normal idle loop. A quick tap never
+  shows this pose. The shield's own tap/absorb window is unchanged.
 - **Walking speed** while the shield is raised, even with always-run on.
 - **Parry** — press the parry key (or tap right mouse) as a bolt arrives, and it
   is sent back the way it came. Bolts closing within **300 units turn red and
@@ -304,10 +305,11 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
   anyway, the parry is silently discarded.
 - **Shield blast** — with the battery full, primary fire while the shield is up
   detonates a bolt just in front of you. Short range, no self-damage, costs the
-  four charge, and shatters the shield. A successful blast has a half-second
-  firing lockout, so the trigger pull cannot become an immediate normal shot.
-  During that lockout the gun snaps to a glowing hold pose with strong recoil,
-  recovers through the uncharged hold pose, and returns to idle.
+  four charge, and shatters the shield. A successful blast has a 46-tic rearm
+  delay matching the heavy shot's released-to-ready time, so the trigger pull
+  cannot become an immediate normal shot. During that delay the gun snaps to the
+  glowing hold pose at strong recoil, rises slowly through the regular
+  uncharged hold pose over 32 tics, and then returns to idle.
 - **Explosion rush** — hold its own key with the gauge full. The rush starts
   with the usual weapon-switch lowering: the charged idle gun slides straight
   down off-screen at **2.5x** the normal lower speed, and this lower always
