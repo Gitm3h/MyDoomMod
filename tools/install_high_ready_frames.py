@@ -11,8 +11,9 @@ high-ready pose; frames 13-16 (the full-arm tail) are deliberately not used.
 The rise is anchored at the owner's pull-down point (-15 left / +30 down): the
 selected frames are placed at that lower-left point.  The arm therefore runs
 out of the bottom of the view, and the runtime weapon offset can carry the rise
-in from below it.  The selected frame 12 is scaled to the locked 150px
-high-ready height; the earlier frames share its scale.
+in from below it.  The selected frame 12 is scaled to the locked 135px
+high-ready height (10% smaller than the previous 150px target); the earlier
+frames share its scale.
 
 The 16-frame Aseprite has no white plasma markers.  The orb path is therefore
 derived from the established final marker position: the old high-ready orb
@@ -49,7 +50,7 @@ RAISE_SOURCES = [
 RISE_FRAME_COUNT = 12
 PISH_LETTERS = "ABCDEFGHIJKL"
 
-TARGET_HEIGHT = 150
+TARGET_HEIGHT = 135
 ORB_SOURCE = os.path.join(SPRITES, "PLSH%s0.png")
 # Final high-ready footprint.  The rise stays anchored at the pull-down point;
 # ZScript supplies the downward weapon offset for the entrance from off-screen.
@@ -244,7 +245,7 @@ def main():
         print("ase %d: bbox %s size %dx%d" % (
             i, bbox, bbox[2] - bbox[0], bbox[3] - bbox[1]))
 
-    # The selected final frame (source frame 12) sets the locked 150px height.
+    # The selected final frame (source frame 12) sets the locked 135px height.
     final_h = bboxes[-1][3] - bboxes[-1][1]
     scale = TARGET_HEIGHT / final_h
     print("common Aseprite scale: %.6f" % scale)

@@ -4,6 +4,19 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Rise art shrunk 10% (working, 2026-12-28)
+
+**Changed**
+
+- All selected `PISH A-L` rise sprites are now **10% smaller**: the high-ready
+  height target dropped from 150px to **135px**. `PISH L` is 157×135 at
+  `grAb (-3,-63)`; the fast lower and recovery use the unchanged `PISG O` art.
+- The derived orb path is recomputed for the new upper-right corners:
+  74,172 → 85,160 → 87,145 → 87,132 → 91,121 → 119,110 → 130,102 → 138,95 →
+  144,89 → 153,78 → 157,71 → 158,66. The orb sprite itself keeps its size.
+- Timing and input behavior are unchanged: 12 frames × 2 tics, high-ready at
+  32 tics from the initial press, 8 tics left in the 40-tic window.
+
 ## Remade 16-frame arm-extension rise, stop at frame 12 (working, 2026-12-28)
 
 **Changed**

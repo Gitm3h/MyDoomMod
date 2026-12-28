@@ -196,7 +196,7 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   first 12 frames and uses frame 12 as the high-ready pose; the full-arm tail
   (frames 13–16) is not used. It keys the green, fills the sight lens, removes
   the border strips and scales the selected frames together so frame 12 hits
-  the locked **150px** height. They are `PISH A–L` and are anchored at the
+  the locked **135px** height (10% smaller than the previous 150px target). They are `PISH A–L` and are anchored at the
   pull-down point (`-15` left / `+30` down), keeping the complete left arm
   while the arm runs out of the bottom of the view. `PISH L` is the static
   high-ready and lunge pose, with no bob, tilt or stretched lunge variants.
