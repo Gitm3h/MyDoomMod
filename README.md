@@ -291,8 +291,9 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
     cannot be raised for 3 seconds, then rebuilds automatically.
 - **Hold pose** — once the shield has been held for about half a second
   (18 tics), the gun switches from the idle loop to the idle-to-fire transition
-  pose (`PISG B`); releasing returns to the normal idle loop. A quick tap never
-  shows this pose. The shield's own tap/absorb window is unchanged.
+  pose (`PISG B`, or the warm-gold `PICB A` version when the battery is full);
+  releasing returns to the normal idle loop. A quick tap never shows this pose.
+  The shield's own tap/absorb window is unchanged.
 - **Walking speed** while the shield is raised, even with always-run on.
 - **Parry** — press the parry key (or tap right mouse) as a bolt arrives, and it
   is sent back the way it came. Bolts closing within **300 units turn red and

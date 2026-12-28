@@ -16,8 +16,9 @@ Mapping (source frames -> sprites):
     gun-idle-07.png -> PISGM0   idle loop frame 7
     gun-idle-08.png -> PISGN0   idle loop frame 8
 
-Charged idle variants (same geometry; saturated blue parts remapped to the
-shield blast/rush's warmer gold):
+Charged full-charge variants (same geometry; saturated blue parts remapped to
+the shield blast/rush's warmer gold):
+    gun-02.png      -> PICBA0   charged hold-pose / transition variant
     gun-03.png      -> PISGO0   static idle fallback
     gun-idle-01..08 -> PISGP0..PISGW0   gold charged idle loop frames 1-8
 
@@ -197,9 +198,10 @@ JOBS = [
     ("gun-idle-08.png", "PISGN0"),   # idle loop 8
 ]
 
-# Full-charge idle art. These are derived from the blue idle frames above, not
-# separate hand-drawn sources; keep them in step with any idle-art update.
+# Full-charge art. These are derived from the blue frames above, not separate
+# hand-drawn sources; keep them in step with any idle/transition-art update.
 CHARGED_JOBS = {
+    "gun-02.png": "PICBA0",	# charged hold-pose variant of transition frame B
     "gun-03.png": "PISGO0",
     "gun-idle-01.png": "PISGP0",
     "gun-idle-02.png": "PISGQ0",
@@ -422,7 +424,7 @@ def main():
             charged_dst = os.path.join(SPRITES, charged_sprite + ".png")
             charged_gold.save(charged_dst)
             with_grab(charged_dst, -frame_left, -frame_top)
-            print("%-8s <- %-12s gold charged idle" % (charged_sprite, src_name))
+            print("%-8s <- %-12s gold charged variant" % (charged_sprite, src_name))
 
         # Heavy-shot pulse X: orange version of the firing flash plus the
         # owner's additive muzzle glow. It replaces D for one heavy-shot tic.

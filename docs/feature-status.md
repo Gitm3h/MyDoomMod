@@ -300,7 +300,8 @@ declares the action and sets no binds).
 The pistol has fourteen blue installed frames: idle, transition, aim/firing
 base, three recoil frames (flash, peak, recovery), plus eight idle-loop frames
 built from `6.png`. It also has nine warm-gold full-charge idle variants (`PISG O`
-and `PISG P–W`), three transition frames (`PISG X`, `PISG Y`, `PISG Z`), two
+and `PISG P–W`), the warm-gold charged hold-pose variant `PICB A` (from
+transition frame B), three transition frames (`PISG X`, `PISG Y`, `PISG Z`), two
 heavy-only recoil frames (`PISG [` and `PISG ]`), three heavy-return frames
 under the separate `PIHR` sprite name (`A`–`C`), the heavy second-flash frame
 `PIHF A`, and two heavy C-pose surge frames under `PIHS` (`A`/`B`), all derived
@@ -315,6 +316,7 @@ final weapon: chunk 2 stays open.
 |---|---|---|---|---|
 | `6.png` | `gun-03.png` | `PISG A` | 175×135 | idle / running (default) |
 | `5.png` | `gun-02.png` | `PISG B` | 180×135 | transition when firing starts |
+| `5.png` | `gun-02.png` | `PICB A` | 180×135 | warm-gold charged hold-pose variant of B |
 | `4.png` | `gun-01.png` | `PISG C` | 180×135 | aim / firing base |
 | `2.png` | `gun-04.png` | `PISG D` | 180×135 | firing flash, mid recoil |
 | `1.png` | `gun-05.png` | `PISG E` | 180×135 | recoil peak, higher than D/F |
@@ -340,7 +342,8 @@ final weapon: chunk 2 stays open.
   gun-02 is enlarged toward the viewer at ×1.12 of the idle frame, and the four
   firing frames C–F use ×1.20. Installed frames are PISG A 149×115, B 171×129,
   C/D/E/F 184×138 and G–N 149×115. C uses `grAb` (-38,-30), D/E/F use
-  (-38,-34), A/G–N use (-10,-53), and B uses (-22,-39). The heavy frames are X
+  (-38,-34), A/G–N use (-10,-53), and B uses (-22,-39). `PICB A` is the
+  charged-gold remap of `gun-02.png` and shares B's geometry and anchor. The heavy frames are X
   (-38,-46), `[` (-38,-50) and `]` (-38,-42); the heavy-return `PIHR` frames are
   A `(-38,-46)`, B `(-38,-38)` and C `(-38,-34)`; the second-flash `PIHF A` is
   `(-38,-46)`, the same 16 px drop as X; the C-pose surge frames `PIHS A` and
@@ -412,8 +415,10 @@ final weapon: chunk 2 stays open.
   `ShieldIdleTransition*` states for the first **half second** (18 tics at
   35 tps, ~0.51s); those return to `ShieldHoldLoop` instead of `Ready`, which
   avoids calling `RaiseShield` every frame. After that detection, `ShieldHoldLoop`
-  jumps to `ShieldHoldPose`, which holds `PISG B` (the idle-to-fire transition
-  art) with `A_WeaponReady` until the shield is released. `ShieldHoldVisualReady`
+  jumps to `ShieldHoldPoseCheck`, which selects `ShieldHoldChargedPose` (`PICB A`)
+  when the battery is full and `ShieldHoldPose` (`PISG B`) otherwise; the chosen
+  state holds the idle-to-fire transition art with `A_WeaponReady` until the
+  shield is released. `ShieldHoldVisualReady`
   uses `shieldHoldStartTic` (set by `RaiseShield`, not by a V parry), so a quick
   tap never shows the pose and a parry while holding does not reset it. The
   shield's own 40-tic tap/absorb window is unchanged; this half-second delay is
@@ -445,8 +450,8 @@ final weapon: chunk 2 stays open.
   next shot is explosive: `ReadyIdle` fades `Y → Y → Z → Z` then runs the gold
   loop, and the charged shield hold uses that same transition and gold loop
   during the initial half-second pose detection; after it the hold pose is the
-  blue `PISG B` transition drawing. The shield's own 40-tic tap window still
-  applies. The heavy shot swaps the one-tic D display for `PISG X`,
+  warm-gold `PICB A` (or blue `PISG B` if the charge is not full). The shield's
+  own 40-tic tap window still applies. The heavy shot swaps the one-tic D display for `PISG X`,
   an orange D remap plus the owner's additive `orange.pulse.png` layer, and
   follows it with `PIHF A`; the flashes now carry the first two grid arcs over
   the gun and keep the previous orange remap. `PISG Y`/`Z` add the owner's
@@ -661,7 +666,7 @@ own events.
 | `tools/make_shield_explosions.py` | Slices `graphics/shield-blast.jpeg` into `PLSB` and `graphics/shield-rush.jpeg` into the upper-hemisphere `PLSG` sets used by `ShieldBlastBloom` and `ShieldRushBloom`. |
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
-| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
+| `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W`, the charged hold-pose variant `PICB A` from transition frame B, and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
 | `tools/install_high_ready_frames.py` | Builds the twelve-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..15.png` remade frames: keys the green, fills the sight lens, removes border strips, selects source frames 1–12 and scales them together so frame 12 is the locked 120px high-ready height, anchors them lower-left, and writes A–L. The frames have no white markers; the tool derives the orb path from the tuned top-right relation and prints the weapon-relative orb offsets used by ZScript. Frames 13–16 are not used. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |

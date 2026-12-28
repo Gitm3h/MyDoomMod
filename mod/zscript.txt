@@ -1915,8 +1915,9 @@ class PlasmaPistol : Pistol replaces Pistol
 
 		// A quick tap never shows the hold pose.  Once the shield has been held
 		// for the half-second detection, sit on PISG B (the idle-to-fire
-		// transition drawing) until the shield is released.
-		PISG A 0 A_JumpIf(ShieldHoldVisualReady(), "ShieldHoldPose");
+		// transition drawing) until the shield is released; full charge uses the
+		// warm-gold PICB A variant instead.
+		PISG A 0 A_JumpIf(ShieldHoldVisualReady(), "ShieldHoldPoseCheck");
 
 		// Mirror the normal idle loop below, but return here instead of Ready:
 		// going through Ready would call RaiseShield every idle frame and reset
@@ -1955,8 +1956,14 @@ class PlasmaPistol : Pistol replaces Pistol
 	ShieldIdleFrameM:
 		PISG M 1 A_WeaponReady;
 		Goto ShieldHoldLoop;
+	ShieldHoldPoseCheck:
+		PISG A 0 A_JumpIfInventory("PlasmaPistolCharge", 4, "ShieldHoldChargedPose");
+		Goto ShieldHoldPose;
 	ShieldHoldPose:
 		PISG B 1 A_WeaponReady;
+		Goto ShieldHoldLoop;
+	ShieldHoldChargedPose:
+		PICB A 1 A_WeaponReady;
 		Goto ShieldHoldLoop;
 	ShieldChargedIdle:
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_chargefade", player).GetInt() >= 3, "ShieldIdleTransitionY");

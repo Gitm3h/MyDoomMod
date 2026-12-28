@@ -4,6 +4,17 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Charged shield-hold pose (working, 2026-12-28)
+
+**Added**
+
+- `PICB A`: a warm-gold charged remap of the transition frame `PISG B`,
+  generated from `gun-02.png` by `install_gun_frames.py` with the same geometry
+  and anchor as B.
+- The half-second shield-hold pose now uses `PICB A` when the battery is full
+  (`PlasmaPistolCharge >= 4`) and the blue `PISG B` otherwise; releasing still
+  returns to the normal idle loop. The normal firing lead-in remains `PISG B`.
+
 ## Shield hold pose detected after half a second (working, 2026-12-28)
 
 **Changed**
