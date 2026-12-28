@@ -736,15 +736,16 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (player != null) { player.cheats &= ~CF_GODMODE; }
 	}
 
-	// True once the shield button has been held past the shield's own 40-tic
-	// tap/judgement window.  The hold pose uses this rather than the parry-key
-	// window, so a V parry while holding does not reset the pose.
+	// True once the shield button has been held for the half-second hold-pose
+	// detection (18 tics at 35 tps, ~0.51s).  This is deliberately shorter than
+	// the shield's 40-tic tap/absorb window, and uses the shield-hold start rather
+	// than the parry-key window, so a V parry while holding does not reset it.
 	action bool ShieldHoldVisualReady()
 	{
 		if (player == null || player.mo == null) { return false; }
 		PlasmaPlayer pp = PlasmaPlayer(player.mo);
 		if (pp == null) { return false; }
-		return pp.shieldHeld && (level.time - pp.shieldHoldStartTic > 40);
+		return pp.shieldHeld && (level.time - pp.shieldHoldStartTic >= 18);
 	}
 
 	// Consumes a parry key press. This runs before the shield's own early-out so
@@ -1913,7 +1914,7 @@ class PlasmaPistol : Pistol replaces Pistol
 		PISG A 0 A_JumpIf(CVar.GetCVar("plp_shield", player).GetInt() == 0, "ShieldOff");
 
 		// A quick tap never shows the hold pose.  Once the shield has been held
-		// past its tap/judgement window, sit on PISG B (the idle-to-fire
+		// for the half-second detection, sit on PISG B (the idle-to-fire
 		// transition drawing) until the shield is released.
 		PISG A 0 A_JumpIf(ShieldHoldVisualReady(), "ShieldHoldPose");
 
@@ -2160,7 +2161,7 @@ class PlasmaPlayer : DoomPlayer
 	// and writes on the player from a typed local are fine.
 	bool shieldWasDown;
 	bool shieldHeld;
-	int shieldHoldStartTic;	// level.time at raise; PISG B hold pose after 40 tics
+	int shieldHoldStartTic;	// level.time at raise; PISG B hold pose after 18 tics
 	int shieldTapUntil;
 	bool shieldBlastWasDown;
 	int parryDoneTic;

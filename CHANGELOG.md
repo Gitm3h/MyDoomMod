@@ -4,6 +4,18 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Shield hold pose detected after half a second (working, 2026-12-28)
+
+**Changed**
+
+- The hold-pose detection is now **18 tics (~0.51s)** instead of waiting for
+  the shield's 40-tic tap/judgement window. `PISG B` appears after about half a
+  second of holding the shield and returns to the normal idle loop on release.
+- This changes only the visual hold detection; the shield's own 40-tic
+  tap/absorb window, parry timing and absorb behavior are unchanged. A quick
+  tap still never shows `PISG B`, and a V parry while holding still does not
+  reset the pose.
+
 ## Shield hold shows the idle-to-fire transition pose (working, 2026-12-28)
 
 **Changed**

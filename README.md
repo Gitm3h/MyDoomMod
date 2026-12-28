@@ -289,10 +289,10 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
     **behind** still hurts.
   - an explosive bolt, or your own shield blast or rush, shatters the shield: it
     cannot be raised for 3 seconds, then rebuilds automatically.
-- **Hold pose** — once the shield has been held through its 40-tic tap window,
-  the gun switches from the idle loop to the idle-to-fire transition pose
-  (`PISG B`); releasing returns to the normal idle loop. A quick tap never shows
-  this pose.
+- **Hold pose** — once the shield has been held for about half a second
+  (18 tics), the gun switches from the idle loop to the idle-to-fire transition
+  pose (`PISG B`); releasing returns to the normal idle loop. A quick tap never
+  shows this pose. The shield's own tap/absorb window is unchanged.
 - **Walking speed** while the shield is raised, even with always-run on.
 - **Parry** — press the parry key (or tap right mouse) as a bolt arrives, and it
   is sent back the way it came. Bolts closing within **300 units turn red and
