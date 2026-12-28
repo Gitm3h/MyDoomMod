@@ -51,8 +51,8 @@ SCREEN_BOTTOM = 198
 SCREEN_SIZE = (320, 220)
 # Owner-tuned orb placement: every PLOR offset printed below (and used by
 # ZScript) is shifted this many screen pixels right/down from the marker centre.
-ORB_NUDGE_X = 2
-ORB_NUDGE_Y = 8
+ORB_NUDGE_X = 5
+ORB_NUDGE_Y = 5
 
 
 def content_bbox(im):

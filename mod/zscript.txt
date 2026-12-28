@@ -903,11 +903,11 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (want)
 		{
 			int frame = CVar.GetCVar("plp_rushframe", player).GetInt();
-			int ox = 108;
-			int oy = 91;
-			if (frame == 1) { ox = 127; oy = 76; }
-			else if (frame == 2) { ox = 134; oy = 64; }
-			else if (frame >= 3) { ox = 141; oy = 59; }
+			int ox = 111;
+			int oy = 88;
+			if (frame == 1) { ox = 130; oy = 73; }
+			else if (frame == 2) { ox = 137; oy = 61; }
+			else if (frame >= 3) { ox = 144; oy = 56; }
 			if (!pp.rushOrbShown)
 			{
 				A_Overlay(9, "RushOrbOverlay");
