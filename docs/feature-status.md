@@ -166,10 +166,13 @@ declares the action and sets no binds).
   separate non-damaging **screen overlay** on layer 9 (`PLOR A–C`, the approved
   gold heavy-bolt frames copied with zero offsets). It appears when the slow
   rise begins (not during the fast lower) and follows the white marker in each
-  Aseprite frame (overlay top-left offsets 108,91 → 127,76 → 134,64 → 141,59),
-  with the current weapon-layer drop added to Y. It stays through the lunge and
-  is cleared with the aura on abort/recovery. It is never a `FastPlasmaBall`
-  and cannot be parried.
+  Aseprite frame (weapon-relative orb offsets 108,91 → 127,76 → 134,64 → 141,59;
+  these include the +2 right / +8 down nudge). The layer uses `PSPF_ADDWEAPON`,
+  so the engine adds its **32 px `WEAPONTOP` baseline** and the current
+  weapon-layer drop automatically; the orb therefore sits in front of the
+  muzzle at every rise frame instead of floating above it. It stays through the
+  lunge and is cleared with the aura on abort/recovery. It is never a
+  `FastPlasmaBall` and cannot be parried.
 - **Movement**: the lunge moves the player in checked **32-unit steps**
   (`CheckMove` then `SetOrigin`), 12 steps to a cap of **384 units**. Velocity
   writes lose to movement input and `A_Warp` will not move a player at all; a
@@ -643,7 +646,7 @@ own events.
 | `tools/process_gun_raw.py` | Cleans/resamples raw `4/5/6/2/1/3.png` and `idle.1..8.png` into `graphics/generated/gun-01..06.png` and `gun-idle-01..08.png`. |
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
 | `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W` and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
-| `tools/install_high_ready_frames.py` | Builds the four-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..3.png` frames: keys the green, fills the sight lens, removes the white plasma markers and border strips, scales all four by one common factor to 150px, anchors them lower-left, and writes A–D. It prints the plasma marker centres/overlay offsets used by ZScript. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
+| `tools/install_high_ready_frames.py` | Builds the four-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..3.png` frames: keys the green, fills the sight lens, removes the white plasma markers and border strips, scales all four by one common factor to 150px, anchors them lower-left, and writes A–D. It prints the plasma marker centres and weapon-relative orb offsets used by ZScript. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

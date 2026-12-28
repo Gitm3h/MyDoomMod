@@ -4,15 +4,28 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Orb anchored to the weapon-layer baseline (working, 2026-12-28)
+
+**Fixed**
+
+- The charge orb was still floating above the muzzle because layer 9 had
+  `PSPF_ADDWEAPON` disabled while positioned with 2D screen offsets. That skipped
+  the weapon layer's **32 px `WEAPONTOP` baseline**, so the +2/+8 nudge did not
+  solve the apparent off-position. Layer 9 now uses `PSPF_ADDWEAPON`, and the
+  manual Y-drop addition is removed: the engine adds the baseline and the
+  `A_WeaponOffset` rise/drop itself. The existing 2 px right / 8 px down nudge
+  is retained. No timing or input behavior changed.
+
 ## Charge orb nudged right/down (working, 2026-12-28)
 
 **Changed**
 
 - The charge orb is now **2 px right and 8 px down** for every rise, hold and
-  lunge frame: overlay top-left offsets are 108,91 → 127,76 → 134,64 → 141,59.
-  The Aseprite installation tool applies the same nudge to its printed marker
-  offsets, so regenerating the frames preserves the placement. No gameplay,
-  timing or input behavior changed.
+  lunge frame: the nudge moves the overlay offset values to 108,91 → 127,76 →
+  134,64 → 141,59. The Aseprite installation tool applies the same nudge to its
+  printed marker offsets, so regenerating the frames preserves the placement.
+  (The missing weapon-layer baseline was fixed separately in the entry above.)
+  No gameplay, timing or input behavior changed.
 
 ## Switch-style rush lower, forced tap, slow off-screen rise (working, 2026-12-28)
 

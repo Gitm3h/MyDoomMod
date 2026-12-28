@@ -812,10 +812,12 @@ class PlasmaPistol : Pistol replaces Pistol
 
 	// The gold charge orb is a non-damaging screen overlay above the high-ready
 	// muzzle, not a projectile.  It uses the approved gold heavy-bolt frames as
-	// PLOR A-C; PLOR carries zero sprite offsets so the overlay's explicit
-	// screen position is the orb's top-left.  It appears for the slow high-ready
-	// rise and follows the white plasma markers in the four Aseprite frames;
-	// it persists through the lunge until the explosion or a cancel.
+	// PLOR A-C; PLOR carries zero sprite offsets.  The layer is positioned with
+	// PSPF_ADDWEAPON enabled, so its offsets are relative to the weapon layer:
+	// the engine adds the WEAPONTOP baseline and the A_WeaponOffset lower/recover
+	// drop automatically.  It appears for the slow high-ready rise and follows
+	// the white plasma markers in the four Aseprite frames; it persists through
+	// the lunge until the explosion or a cancel.
 	action void HideRushOrb(PlasmaPlayer pp)
 	{
 		if (pp.rushOrbShown)
@@ -894,8 +896,9 @@ class PlasmaPistol : Pistol replaces Pistol
 		if (pp == null) { return; }
 
 		// The plasma follows the white marker in each Aseprite frame.  Offsets
-		// printed by tools/install_high_ready_frames.py correspond A-D in order;
-		// the slow rise also adds the current weapon-layer drop to Y.
+		// printed by tools/install_high_ready_frames.py correspond A-D in order.
+		// PSPF_ADDWEAPON makes the engine add the weapon baseline and the current
+		// A_WeaponOffset drop here, so the offsets stay weapon-relative.
 		bool want = (pp.rushArmPhase == 2 || pp.rushArmPhase == 3);
 		if (want)
 		{
@@ -909,10 +912,10 @@ class PlasmaPistol : Pistol replaces Pistol
 			{
 				A_Overlay(9, "RushOrbOverlay");
 				A_OverlayFlags(9, PSPF_ADDBOB, false);
-				A_OverlayFlags(9, PSPF_ADDWEAPON, false);
+				A_OverlayFlags(9, PSPF_ADDWEAPON, true);
 				pp.rushOrbShown = true;
 			}
-			A_OverlayOffset(9, ox, oy + pp.rushDrop);
+			A_OverlayOffset(9, ox, oy);
 		}
 		else if (pp.rushOrbShown)
 		{

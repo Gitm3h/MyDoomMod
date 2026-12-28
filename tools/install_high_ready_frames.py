@@ -14,8 +14,10 @@ view, and the runtime weapon offset can carry the rise in from below it.
 The current Aseprite file marks the desired plasma position with a white disc
 in each frame.  Those discs are not artwork: they are detected, removed from
 the gun frames, and reported as the per-frame plasma locations.  The weapon
-ZScript uses those locations for the layer-9 PLOR charge orb.  The green
-backdrop and enclosed green sight window are keyed/filled as before.
+ZScript uses those locations for the layer-9 PLOR charge orb.  The orb layer
+uses PSPF_ADDWEAPON, so the printed offsets are weapon-relative; the engine
+adds its WEAPONTOP baseline and the rush's weapon-layer drop when drawing it.
+The green backdrop and enclosed green sight window are keyed/filled as before.
 
 There are no bob or lunge variants: PISH D is the static high-ready pose used
 for the hold and the lunge.
@@ -274,7 +276,8 @@ def main():
         top_left = (round(sx - ocx + ORB_NUDGE_X),
                     round(sy - ocy + ORB_NUDGE_Y))
         orb_offsets.append(top_left)
-        print("plasma %d: centre screen (%0.2f,%0.2f) orb top-left %s"
+        # Weapon-relative: ZScript leaves PSPF_ADDWEAPON on for this layer.
+        print("plasma %d: centre screen (%0.2f,%0.2f) orb offset %s"
               % (i, sx, sy, top_left))
 
     frames = []

@@ -205,8 +205,9 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   held V plays the four PISH frames while the same 105 px drop ramps to zero
   over 20 tics. The gold charge orb uses `PLOR A–C`, copies of the approved
   gold heavy-bolt frames with zero offsets, as a non-damaging layer-9 overlay;
-  it appears for the slow rise and follows the four marker positions plus the
-  current weapon drop.
+  it appears for the slow rise and follows the four marker positions. The
+  layer uses `PSPF_ADDWEAPON`, so the engine adds the weapon baseline and the
+  current weapon-layer drop itself.
   `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
   made at the original frames can also be dropped into `mod/sprites/` and given
   offsets with `tools/fix_sprite_offsets.py`.
