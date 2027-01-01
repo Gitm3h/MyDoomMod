@@ -138,8 +138,9 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   uses X/PIHF (16 px) and `[` (20 px), then returns through `PIHR A` (16 px),
   `]` (12 px), `PIHR B` (8 px), `PIHR C` (4 px) and C at 0. The heavy C hold is
   split 4/4/1 into `PIHS A`/`PIHS B` (arcs over gun) plus one final C tic. The heavy recovery still
-  runs 32 tics and its release tail B8/A6 is longer, doubling the delay to fire
-  again. The idle loop runs G→H→I→J→K→L→M→N on a 2-tic clock and keeps A as the
+  runs 32 tics. On release the transition is B 4 (halved from 8) followed by
+  A 6, so the heavy shot's released-to-ready delay is 42 tics; the held-fire
+  interval stays 36 tics. The idle loop runs G→H→I→J→K→L→M→N on a 2-tic clock and keeps A as the
   static fallback. The convenience copy `full-recoil.png` moved to the same
   Brainstorming archive in the 2026-12-28 cleanup; the installed heavy peak
   sprite remains the reference. See feature-status.md for state wiring and
@@ -210,28 +211,30 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   charged/uncharged flick frames from `gun-ready-02/03.png`, and applies the
   forearm-wire masks from `graphics/source/forearm-wire/`. The installed frames
   are truecolor RGBA.
-- **High-ready shield-rush art:** the approved render is
+- **High-ready shield-rush art and button flick:** the approved render is
   `graphics/high-ready.jpeg`. The owner's remade whole-arm extension is
   `graphics/high-ready-raise.ase` (16 frames, 1200×1024, no white markers),
   exported as `graphics/high-ready-raise-0..15.png`. The installer selects the
-  first 12 frames and uses frame 12 as the high-ready pose; the full-arm tail
-  (frames 13–16) is not used. It keys the green, fills the sight lens, removes
-  the border strips and scales the selected frames together so frame 12 hits
-  the locked **120px** height (80% of the original 150px target; 20% total
-  smaller). They are `PISH A–L` and are anchored at the
-  pull-down point (`-15` left / `+30` down), keeping the complete left arm
-  while the arm runs out of the bottom of the view. `PISH L` is the static
-  high-ready and lunge pose, with no bob, tilt or stretched lunge variants.
-  The twelve frames play at 2 tics each over a 24-tic rise. The rush opening is
-  a separate runtime weapon-layer move: `PISG O` slides off-screen at 2.5x the
-  stock lower speed (7 increments of 15 px), a tap recovers the idle gun, and a
-  held V plays the selected PISH frames while the same 105 px drop ramps to
-  zero over 24 tics. The gold charge orb uses `PLOR A–C`, copies of the
-  approved gold heavy-bolt frames with zero offsets, as a non-damaging layer-9
-  overlay; it appears for the slow rise and follows the derived marker path
-  (the frames carry no markers, so the installer reuses the previously tuned
-  final top-right relation). The layer uses `PSPF_ADDWEAPON`, so the engine
-  adds the weapon baseline and the current weapon-layer drop itself.
+  first 12 frames; the current rush uses **frame 12** as the base high-ready
+  and lunge pose, `PISH L` (139×120 at `grAb (-3,-78)`), while frames 13–16
+  remain unused. The old `PISH A–K` rise frames remain in the generated set but
+  are no longer referenced by the rush. There is no weapon-layer lower or rise.
+  The opening is a new one-shot **button flick**: the owner's Desktop
+  `this.jpeg` and `then this.jpeg` are stored as `graphics/rush-flick-1.jpeg`
+  and `graphics/rush-flick-2.jpeg`. `tools/install_rush_flick_frames.py` keys
+  the green, fills the sight lens, scales both to the 120px base height, then
+  applies the measured 1.13× gun-match scale and right/top-aligns them to
+  `PISH L`. They are `PISR A` and `PISR B`, 147×136 at `grAb (+5,-78)`, and play
+  once for **4 tics each** before `PISH L`. After the 40-tic window expires while
+  the rush key is held, the two flick frames replay once with the orb hidden,
+  then return to idle; there is no new window or further repeat. The gold charge orb uses
+  `PLOR A–C`, copies of the approved gold heavy-bolt frames with zero offsets,
+  as a non-damaging layer-9 overlay; it is hidden during both flick frames and
+  appears only at `PISH L`, at the fixed final offset **140,81**. The layer uses
+  `PSPF_ADDWEAPON`, so the engine adds the weapon baseline and follows the
+  lunge's runtime bob offsets. There is no weapon-layer lower or rise. The lunge
+  bob and detonation recoil add no sprites: they are runtime view and
+  weapon-layer offsets.
   `tools/install_gun_sprite.py` remains for a single-drawing install. A drawing
   made at the original frames can also be dropped into `mod/sprites/` and given
   offsets with `tools/fix_sprite_offsets.py`.

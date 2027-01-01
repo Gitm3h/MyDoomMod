@@ -1,33 +1,32 @@
-"""Build the PISH high-ready shield-rush rise frames.
+"""Build the PISH high-ready source frames.
 
-The shield-rush opening is the engine-style weapon lower/recover handled in
-ZScript (the charged idle art slides off-screen).  This tool builds only the
-slow high-ready rise that follows.
+The current shield rush uses the new PISR A/B button flick and then this set's
+final pose, PISH L.  The old twelve-frame rise is no longer played; this tool
+still builds the selected source frames A-L for reference/reuse, and PISH L is
+the required final pose.
 
 The owner supplied a 16-frame whole-arm extension in high-ready-raise.ase.
 This installer selects the first 12 frames and stops at frame 12 as the
 high-ready pose; frames 13-16 (the full-arm tail) are deliberately not used.
 
-The rise is anchored at the owner's pull-down point (-15 left / +30 down): the
-selected frames are placed at that lower-left point.  The arm therefore runs
-out of the bottom of the view, and the runtime weapon offset can carry the rise
-in from below it.  The selected frame 12 is scaled to the locked 120px
-high-ready height (this is 80% of the original 150px target: the previous 10%
-reduction plus another 10% of the original size); the earlier frames share its
-scale.
+The selected frames are anchored at the owner's original pull-down point
+(-15 left / +30 down), keeping the complete left arm.  Frame 12 is scaled to the
+locked 120px high-ready height (this is 80% of the original 150px target: the
+previous 10% reduction plus another 10% of the original size); the earlier
+frames share its scale.
 
-The 16-frame Aseprite has no white plasma markers.  The orb path is therefore
-derived from the established final marker position: the old high-ready orb
-top-left sat two pixels left of and three pixels below the gun art's upper-right
-corner.  That same relation is applied to each selected drawing.  The weapon
-ZScript uses the printed weapon-relative offsets for the layer-9 PLOR charge
-orb; PSPF_ADDWEAPON adds the WEAPONTOP baseline and the rush drop.
-The green backdrop and enclosed green sight window are keyed/filled as before.
+The 16-frame Aseprite has no white plasma markers.  The orb relation is derived
+from the established final position: the orb top-left sits two pixels left of
+and three pixels below the gun art's upper-right corner.  The current ZScript
+uses only the final offset (140,81) with PISH L; it no longer uses the other
+printed per-frame rise offsets.  The green backdrop and enclosed green sight
+window are keyed/filled as before.
 
 There are no bob or lunge variants: PISH L is the static high-ready pose used
 for the hold and the lunge.
 
-Run after tools/make_bolt_travel_sprites.py so PLSH A-C exists.
+Run after tools/make_bolt_travel_sprites.py so PLSH A-C exists, then run
+tools/install_rush_flick_frames.py to build PISR A/B aligned to PISH L.
 """
 import os
 import sys
@@ -53,8 +52,8 @@ PISH_LETTERS = "ABCDEFGHIJKL"
 
 TARGET_HEIGHT = 120
 ORB_SOURCE = os.path.join(SPRITES, "PLSH%s0.png")
-# Final high-ready footprint.  The rise stays anchored at the pull-down point;
-# ZScript supplies the downward weapon offset for the entrance from off-screen.
+# Final high-ready footprint.  Keep the original pull-down anchor for reference
+# frames; the current rush uses only PISH L and no longer applies a weapon drop.
 SCREEN_LEFT = 3
 SCREEN_BOTTOM = 198
 SCREEN_SIZE = (320, 220)

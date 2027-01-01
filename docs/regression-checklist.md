@@ -15,6 +15,8 @@ Mark each ✔ / ✘ and file a known issue for anything ✘.
 
 - [ ] Fires a plasma bolt; the bolt is visibly faster than a plasma rifle's.
 - [ ] Every 5th shot is the heavy bolt: orange, splash, rocket crack.
+- [ ] After a heavy shot, releasing fire returns through `PISG B` for 4 tics
+      (not 8) then `PISG A` for 6, ready 42 tics after the shot.
 - [ ] The battery gauge fills with each shot and shows full before the heavy one.
 - [ ] Shooting with the shield **down** works normally (the `Fire` state branches).
 
@@ -57,11 +59,33 @@ Mark each ✔ / ✘ and file a known issue for anything ✘.
 ## Rush
 
 - [ ] Rush key then shield (the working order) lunges and detonates.
+- [ ] With full charge, the rush key plays `PISR A` for 4 tics, `PISR B` for
+      4 tics, then holds `PISH L`; the gun never slides down or up.
+- [ ] The charge orb is hidden during both flick frames, appears at the old
+      final high-ready position when `PISH L` arrives, and stays there; the
+      flick plays once and does not loop.
+- [ ] A tap plays the flick once and returns to idle with no orb.
+- [ ] Right-click is ignored during the flick and commits from `PISH L` onward.
+- [ ] Releasing after high-ready returns to idle immediately; the 40-tic window
+      still expires from the initial key-down and hides the orb.
+- [ ] With full charge, pressing and holding rush: the 40-tic expiry triggers
+      one replay of `PISR A`/`PISR B` with the orb hidden, then idle; it does
+      not replay again while V remains held.
+- [ ] The `PISR B` → `PISH L` gun size and position do not visibly snap; both
+      use the matched gun scale and the orb stays at its existing final spot.
 - [ ] Lunge stops at ~384 units with nothing in the way.
 - [ ] Lunge stops on an enemy, and on a wall.
 - [ ] The gauge is emptied every time.
-- [ ] During a full-length rush the view and weapon bob in three steps and the
-      screen shakes at each footfall; the effects stop when the rush detonates.
+- [ ] During a full-length rush the view and gun bob at double their normal
+      rates (camera 36°/tic, gun 11.25°/tic); the charge orb stays locked to the
+      gun and the bob stops at detonation.
+- [ ] Every lunge ending (full distance, enemy or wall) triggers the violent
+      end recoil: the view snaps up and rolls, the gun drops right/down, and
+      the screen shakes.
+- [ ] The view pitch/roll and gun offset settle with a small rebound over about
+      eight tics, and mouse aim made during the recoil is not lost.
+- [ ] No bob or end recoil plays during the flick, high-ready hold, or 40-tic
+      replay.
 
 ## Engine
 

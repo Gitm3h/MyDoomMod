@@ -101,9 +101,10 @@ Last updated after preserving the blue forearm wire and archiving obsolete art (
   bolt 56 units in front. Short range, no self-damage, shove backwards, splash to
   enemies, costs the 4 charge. The detonation also shatters the shield and starts
   its 3-second rebuild timer. A successful blast uses the 46-tic (~1.31 s at
-  35 tics/second) no-`A_WeaponReady` window for its recoil/rearm animation,
-  matching the heavy shot's released-to-ready delay: the gun snaps instantly to
-  the glowing hold pose `PICB B` with a **+48 px** weapon-layer recoil for
+  35 tics/second) no-`A_WeaponReady` window for its recoil/rearm animation.
+  That is four tics longer than the heavy shot's 42-tic released-to-ready delay
+  (the heavy release transition was halved to 4 tics): the gun snaps instantly
+  to the glowing hold pose `PICB B` with a **+48 px** weapon-layer recoil for
   **4 tics**, then plays the uncharged ready/flick sequence once while the
   weapon-layer drop eases slowly from 48 to 0 over **32 recovery tics**:
   `PISG B` for **8 tics**, `PIRF C` for **4**, `PIRF D` for **4**, then
@@ -136,78 +137,87 @@ Last updated after preserving the blue forearm wire and archiving obsolete art (
 
 ### Shield explosion rush (built)
 
-With the battery full, the player holds the rush key to raise the gun into a
+With the battery full, the player holds the rush key to flick the gun into the
 high-ready pose, then right-clicks within the window to lunge and let the
 explosive charge off. Bound to its own key, which the player assigns (the mod
 declares the action and sets no binds).
 
 - **Trigger**: press the rush key with four charges and a working shield. The
-  rising edge starts a **40-tic window from the key-down**. The first **8
-  displayed tics** are a forced switch-style lower of the charged idle gun
-  (`PISG O`) at **2.5x** the stock weapon-lower speed (15 px/tic, 7 increments
-  to 105 px). That lower always finishes: a tap still completes it, sets a
-  release flag, and then recovers the idle gun instead of starting the rise.
-  The lower/recovery cannot be interrupted by V; new presses during them are
-  ignored. If the key stays held through the lower, the slow high-ready rise
-  starts from off-screen. Releasing V during the rise/held pose starts an abort
-  drop followed by the idle recovery; window expiry does the same. After any
-  tap, abort or expiry the key must be released and pressed again once recovery
-  ends. Right-click (the shield press) is ignored during the lower, abort drop
-  and recovery; once the gun is rising or held, it commits, raising the shield
-  and calling `RushBegin`. Both the rush key and shield key have one-shot press
-  flags. If the shield is already held, release and press it again inside the
-  window.
-- **High-ready art**: the owner's new 16-frame whole-arm extension lives in
-  `graphics/high-ready-raise.ase` (1200×1024 frames, no white markers) and is
-  exported as `graphics/high-ready-raise-0..15.png`. The installer selects the
-  first 12 frames and uses **frame 12** as the final high-ready pose; frames
-  13–16 (the full-arm tail) are not used. Frame 12 is scaled to the locked
-  **120px** high-ready height (80% of the original 150px target: 20% total
-  smaller) and the earlier selected frames share that scale.
-  The complete left arm is kept, with no bob, tilt, stretch or extra lunge
-  frames. They are `PISH A–L`; **L is the static high-ready and lunge pose**.
-  Twelve frames play at **2 tics each** over a **24-tic** rise; the
-  weapon-layer drop still reduces linearly from 105 px to 0, reaching
-  high-ready at **32 tics** from the initial key-down and leaving 8 tics in the
-  40-tic window. `PISH L` is 139×120 at `grAb (-3,-78)`, anchored at the
-  pull-down point. The fast lower and idle recovery show `PISG O`; the 105 px
-  drop is applied to the weapon layer with `A_WeaponOffset` and removed again
-  at the end. The rise frames keep the normal weapon states (and left-click
-  fire) inactive while running.
-- **Aura and orb**: `RushGlow` starts on the rush-key down, is cleared on
-  abort/recovery, and is handed off to the explosion light. The charge orb is a
-  separate non-damaging **screen overlay** on layer 9 (`PLOR A–C`, the approved
-  gold heavy-bolt frames copied with zero offsets). It appears when the slow
-  rise begins (not during the fast lower) and follows the derived marker path
-  across the twelve rise frames. The remade frames have no white markers, so
-  the path reuses the previously tuned final relation: the orb top-left sits
-  two pixels left of and three pixels below the gun art's upper-right corner.
-  The resulting weapon-relative offsets are 65,175 → 76,164 → 77,151 → 77,139
-  → 81,130 → 106,120 → 115,113 → 123,106 → 128,102 → 136,92 → 140,85 → 140,81.
-  The layer uses `PSPF_ADDWEAPON`, so the engine adds its **32 px `WEAPONTOP`
-  baseline** and the current weapon-layer drop automatically. It stays through
-  the lunge and is cleared with the aura on abort/recovery. It is never a
-  `FastPlasmaBall` and cannot be parried.
+  rising edge starts a **40-tic window from the key-down** and immediately
+  begins the one-shot button flick: `PISR A` for **4 tics**, then `PISR B` for
+  **4 tics**. The flick always finishes, even on a tap. Releasing during it
+  marks this cycle to return to idle when the flick ends. If the key is still
+  held after 8 tics, the shield is intact and the window is open, the gun
+  reaches `PISH L` high-ready and the charge orb appears. Releasing the key or
+  losing the shield while held returns the gun to idle immediately. When the
+  40-tic window expires while V is still held and the shield/charge are intact,
+  the two flick frames (`PISR A` then `PISR B`) replay once with the orb hidden,
+  then the gun returns to idle; there is no new window, no right-click commit
+  and no further repeat. Repeated presses during either flick are ignored; a
+  new press is needed after a completed or cancelled cycle. Right-click is
+  ignored during both flicks; from `PISH L` onward it commits, raising the
+  shield and calling `RushBegin`. Both the rush key and shield key have one-shot
+  press flags. If the shield is already held, release and press it again inside
+  the window.
+- **Button-flick and high-ready art**: the owner supplied the two flick frames
+  as Desktop `this.jpeg` and `then this.jpeg`, copied into
+  `graphics/rush-flick-1.jpeg` and `graphics/rush-flick-2.jpeg`.
+  `tools/install_rush_flick_frames.py` keys the green screen, fills the sight
+  lens, scales both to the **120px** base height, then applies a measured 1.13×
+  gun-match scale and right/top-aligns the gun to `PISH L`. They are `PISR A`
+  and `PISR B`, each 147×136 at `grAb (+5,-78)`, and are shown for 4 tics each,
+  once at the start of a cycle. There is no weapon-switch lower or rise in the
+  rush; the only weapon-layer motion is the lunge bob and detonation recoil
+  described below. The final/highest used high-ready frame remains `PISH L`
+  (source frame 12 of the 16-frame arm extension; frames 13–16 are unused),
+  139×120 at `grAb (-3,-78)`, the base pose through the hold and the lunge. The
+  old `PISH A–K` rise frames are no longer referenced by the rush.
+- **Aura and orb**: `RushGlow` starts on the rush-key down and is cleared when
+  the arming cycle ends; the explosion takes over its light. The charge orb is
+  a separate non-damaging **screen overlay** on layer 9 (`PLOR A–C`, the
+  approved gold heavy-bolt frames copied with zero offsets). It is hidden
+  during both PISR flick frames (and the one-time replay) and appears only when
+  `PISH L` is reached, at the fixed existing final offset **140,81**
+  weapon-relative; it does not have a per-frame rise path. The layer uses
+  `PSPF_ADDWEAPON`, so the engine adds its **32 px `WEAPONTOP` baseline** and
+  follows the gun's additive lunge-bob offset. The orb stays locked to the gun
+  through the hold and lunge's bob and is cleared with the pose on release,
+  expiry or explosion. The 40-tic expiry replay is silent (no orb). It is never
+  a `FastPlasmaBall` and cannot be parried.
 - **Movement**: the lunge moves the player in checked **32-unit steps**
   (`CheckMove` then `SetOrigin`), 12 steps to a cap of **384 units**. Velocity
   writes lose to movement input and `A_Warp` will not move a player at all; a
   checked teleport is the only method here that actually goes where it says.
   A `rushDoneTic` guard ensures one 32-unit step per tic even if two
   zero-duration `ShieldTick` calls land in the same game tic.
-- **Running feel:** none. The 12 microsteps still move 32 units each, but the
-  view, weapon and gun are held steady: no engine bob, no view-position shifts,
-  no footfall quake and no stretched lunge frames. The static `PISH L` pose
-  stays muzzle-up through the movement.
+- **Running feel:** the lunge now bobs the view and gun at twice their normal
+  engine rates; these are runtime offsets, not extra sprites. The camera uses
+  the ordinary Doom view-bob shape at **36°/tic** (double the normal 18°/tic, a
+  10-tic period) with the running amplitude of **±8 units**. The gun uses
+  Doom's normal weapon-bob shape at **11.25°/tic** (double the normal
+  5.625°/tic) with the normal **16-unit** range; a four-tic ramp-in avoids a
+  sideways snap. Each doubles its own normal rate. The layer-9 orb has
+  `PSPF_ADDWEAPON`, so it follows the gun's additive weapon-layer offsets and
+  stays locked to it. The engine's automatic view and weapon bobs are cleared
+  during the lunge so they do not stack. The bob starts with the first lunge
+  step and stops on the detonation tic. There is no footfall quake.
 - **Endings**, all three verified in the console log:
   - nothing reached → full **384 units** travelled, then the charge goes off;
   - enemy in reach (72 units, front arc) → stop and detonate on it;
   - something solid → `CheckMove` refuses the step, which counts as reaching a
     wall: stop and detonate.
-- **Impact**: the reached enemy takes a **100 damage direct hit**, everything
-  nearby takes the normal splash (64 within 112), and the player takes nothing —
-  the shield is held up to take the backblast. The detonation also shatters the
-  shield and starts its 3-second rebuild timer. A 3× bloom and the rocket crack
-  play at the point of impact; there is no screen shake.
+- **Impact and end recoil**: the reached enemy takes a **100 damage direct
+  hit**, everything nearby takes the normal splash (64 within 112), and the
+  player takes nothing — the shield is held up to take the backblast. The
+  detonation also shatters the shield and starts its 3-second rebuild timer. A
+  3× bloom and the rocket crack play at the point of impact. Every ending
+  (distance, enemy or wall) triggers the same violent recoil at detonation:
+  the view snaps upward by **9°** and rolls **7°**, the gun jerks **8 px right
+  and 38 px down**, and a **12-intensity, 12-tic** screen quake starts. The
+  pitch, roll and weapon kick settle with a small rebound over eight tics; the
+  recoil is additive and tracks the amount actually applied, so mouse aim
+  during the recovery is preserved and pitch-limit clamping cannot leave
+  drift. The screen quake outlasts the pose kick.
 - **Order of the press**: the rush key **first**, then the right-click. The shield
   now comes up *with* the lunge at the right-click, so the high-ready window is
   an aiming beat rather than a buffered "press both" gesture. The old 40-tic
@@ -464,8 +474,9 @@ final weapon: chunk 2 stays open.
   A plain, uncharged or short hold keeps the normal exit. Each shield frame
   still carries `A_WeaponReady` so the blast fire event keeps working.
   `PISG A` remains the static blue idle fallback used by shield entry/cooldown
-  and the firing-return tails; `PISG O` is the static warm-gold charged idle
-  used by the shield-rush lower/recovery. `FireShoot` shows `PISG B` for 4 tics, resolves the shot on
+  and the firing-return tails. `PISG O` (the static warm-gold idle) and the old
+  `PISH A–K` rise frames are no longer referenced by the rush. `FireShoot` shows
+  `PISG B` for 4 tics, resolves the shot on
   `PISG D` (or `PISG X` for a heavy shot) with the charge change on the same
   zero-duration state. A normal shot then shows `D` 1, `E` 2, `F` 2 and `C` 5.
   A heavy shot shows `X` 1, `PIHF A` 1, `[` 5, `PIHR A` 4, `]` 4, `PIHR B` 4,
@@ -475,7 +486,8 @@ final weapon: chunk 2 stays open.
   with `small1`/`small2` over the gun. The last C tic is clean. At the end of
   it, `A_ReFire` is checked on a zero-duration C state: if the trigger is held
   it enters `Hold`/`HeavyHold`; if released the normal tail plays `PISG B` for
-  4 tics then `PISG A` for 5, while the heavy tail plays B 8 and A 6. `Hold` waits `C 4`, resolves its shot
+  4 tics then `PISG A` for 5, while the heavy tail plays B 4 (halved from 8)
+  and A 6. `Hold` waits `C 4`, resolves its shot
   on `D` (or `X` for `HeavyHold`), and runs the D/E/F/C cycle (or the heavy
   cycle). `A_GunFlash` is not used; the flash is baked into D, with fading
   smoke/sparks in E and a clean F.
@@ -499,8 +511,8 @@ final weapon: chunk 2 stays open.
   with the charge retained. A successful shield blast switches instantly to the
   glowing `PICB B` at +48 px recoil, plays the uncharged ready/flick sequence
   once during the 32-tic slow rise (`PISG B` 8, `PIRF C` 4, `PIRF D` 4, then
-  `PISG B`), and returns to idle with a 10-tic tail, matching the heavy shot's
-  46-tic released-to-ready delay. The shield's own 40-tic tap
+  `PISG B`), and returns to idle with a 10-tic tail, four tics longer than the
+  heavy shot's 42-tic released-to-ready delay. The shield's own 40-tic tap
   window still applies. The heavy shot swaps the one-tic D display for `PISG X`,
   an orange D remap plus the owner's additive `orange.pulse.png` layer, and
   follows it with `PIHF A`; the flashes now carry the first two grid arcs over
@@ -517,9 +529,11 @@ final weapon: chunk 2 stays open.
   `PIHR A` 4, `]` 4, `PIHR B` 4, `PIHR C` 4, `PIHS A` 4, `PIHS B` 4, C 1, then
   `A_ReFire`. The 9-tic C hold is split 4/4/1 without changing its total. The
   second flash takes one tic from the old 6-tic peak hold, so the heavy recovery
-  stays 32 tics. On release the heavy tail runs B 8 and A 6; if held,
-  Hold's C 4 follows. That doubles the delay to fire again: held 18 → 36 tics
-  and released 23 → 46 tics.
+  stays 32 tics. On release the heavy tail runs B 4 (halved from 8) and A 6; if
+  held, Hold's C 4 follows. The held interval to fire again remains 36 tics;
+  the released delay falls from 46 to 42 tics. A 2026-12-29 harness verified the
+  B 4 and 42-tic release on both the tap-fire and held-heavy paths; owner
+  playtest is pending.
 - **Bolt origin (centred 2026-12-26):** `FirePlayerBolt` no longer applies a
   base lateral offset; `spawnofs_xy` is bob-only, so the shot leaves on the
   crosshair line and the firing pose's bore is there too. The earlier base
@@ -711,7 +725,7 @@ own events.
 | `mod/keyconf.txt`, `mod/cvarinfo.txt` | Shield and parry bindings, CVars. |
 | `mod/mapinfo.txt` | Player class. |
 | `mod/sprites/BATT[A-E]0.png` | Battery gauge frames. |
-| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses; `5.png` is the current thumb-pressed ready pose), `ready.2.png`/`ready.3.png` (the new ready-flick frames, from Desktop `6.png`/`7.png`), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2; bottom row is `PLSE`), `plasma-death.2.jpeg` (6×2; frames 6–12 are the `PLSD` alternate), `plasma-bolts.png` (3×3 travel sheet: rows blue/orange/red, columns A–C), `high-ready.jpeg` (accepted Gemini high-ready render), `high-ready-raise.ase` (owner's remade 16-frame whole-arm extension; the first 12 frames are used), and `high-ready-raise-0..15.png` (its exported frames; no white markers). |
+| `graphics/` | Raw owner exports at the top level: `1..6.png` (gun poses; `5.png` is the current thumb-pressed ready pose), `ready.2.png`/`ready.3.png` (the new ready-flick frames, from Desktop `6.png`/`7.png`), `idle.1..8.png` (idle frames), `shield-blast.jpeg` (5×2 blast sheet), `shield-rush.jpeg` (5×2 rush sheet), `plasma-death.1.jpeg` (6×2; bottom row is `PLSE`), `plasma-death.2.jpeg` (6×2; frames 6–12 are the `PLSD` alternate), `plasma-bolts.png` (3×3 travel sheet: rows blue/orange/red, columns A–C), `high-ready.jpeg` (accepted Gemini high-ready render), `high-ready-raise.ase` (owner's remade 16-frame whole-arm extension; the rush uses frame 12 as `PISH L`), `high-ready-raise-0..15.png` (its exported frames; no white markers), and `rush-flick-1.jpeg`/`rush-flick-2.jpeg` (button-flick inputs from Desktop `this.jpeg`/`then this.jpeg`). |
 | `graphics/generated/` | Processed gun sources `gun-01..06.png`, `gun-ready-02/03.png` and `gun-idle-01..08.png` installed by the tools. |
 | `graphics/source/` | Editable/reference art: battery and bolt `.aseprite` files, `idle.ase`, `battery-layers.png`, the old palette `preview.png`, the active glow/arc layers, and the forearm-wire masks in `forearm-wire/`. |
 | `tools/make_bolt_sprites.py` | Builds only `PLSO A–E` (blocked-melee bloom) now; travel bolts are cut from `plasma-bolts.png` and the ordinary/heavy impact sets from the plasma-death sheets by the other tools. |
@@ -722,7 +736,8 @@ own events.
 | `tools/install_gun_sprite.py` | Installs a single weapon PNG as the `PISG` frames. |
 | `tools/make_forearm_wire_masks.py` | Builds the per-source forearm-wire masks from the raw gun exports so the blue forearm wire stays blue in charged and heavy-shot art. |
 | `tools/install_gun_frames.py` | Installs the `graphics/generated` sources as truecolor `PISG` A–N, derives the warm-gold charged idle set `PISG O/P–W`, the charged hold-pose variant `PICB A`, its pose-native glowing variant `PICB B`, and the two flick variants `PICB C/D` and `PIRF C/D` from ready frames B and `gun-ready-02/03`, preserves the blue forearm wire through the forearm-wire masks, and transition frames `PISG X/Y/Z` from `graphics/source` glow layers, adds the heavy-only `PISG [`/`]` frames, `PIHR A–C` return steps and `PIHS A`/`PIHS B` C-pose surges at the appropriate layers, composites the second flash and heavy under/over arcs, and applies the normal 4 px firing-frame drop. |
-| `tools/install_high_ready_frames.py` | Builds the twelve-frame `PISH` high-ready rise from the exported `graphics/high-ready-raise-0..15.png` remade frames: keys the green, fills the sight lens, removes border strips, selects source frames 1–12 and scales them together so frame 12 is the locked 120px high-ready height, anchors them lower-left, and writes A–L. The frames have no white markers; the tool derives the orb path from the tuned top-right relation and prints the weapon-relative orb offsets used by ZScript. Frames 13–16 are not used. The fast lower and idle recovery use `PISG O` plus the runtime weapon-layer offset, not extra tool frames. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
+| `tools/install_high_ready_frames.py` | Builds the `PISH` high-ready frames from the exported `graphics/high-ready-raise-0..15.png` remade frames: keys the green, fills the sight lens, removes border strips, selects source frames 1–12 and scales them together so frame 12 is the locked 120px high-ready height, and writes A–L. The current shield rush uses only `PISH L` (source frame 12, 139×120, grAb (-3,-78)); `PISH A–K` are retained from the old rise and are no longer referenced. Frames 13–16 are not used. Also copies the gold heavy-bolt frames to offset-zero `PLOR A–C` for the charge-orb overlay. |
+| `tools/install_rush_flick_frames.py` | Builds the two rush button-flick sprites from `graphics/rush-flick-1.jpeg`/`rush-flick-2.jpeg`: keys the green, fills the sight lens, scales to the 120px base height, applies the 1.13× gun-match scale and right/top-aligns the gun to PISH L. Writes `PISR A`/`PISR B` (147×136, grAb (+5,-78)). Run after `install_high_ready_frames.py`. |
 | `docs/feature-status.md` | This file. |
 | `docs/roadmap.md` | Long-term plan and phase gates. |
 | `docs/asset-plan.md` | Every borrowed asset, split into workable chunks. |

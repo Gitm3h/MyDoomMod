@@ -28,7 +28,7 @@ docs/               roadmap, asset plan, process, feature status, engine notes
 |---|---|---|
 | Pistol projectile | hitscan bullet | `FastPlasmaBall` (plasma bolt) |
 | Bolt speed | plasma rifle 25 | **50** (double) |
-| Fire rate | pistol cycle | unchanged (same state timings) |
+| Fire rate | pistol cycle | normal cycle unchanged; the fifth heavy shot has a longer 32-tic recoil |
 | Ammo | Clip | **Cell** (the pistol draws on the plasma rifle's ammo) |
 | Every 5th bolt | — | `HeavyPlasmaBall`: 20 direct + `A_Explode(64, 112)`, rocket explosion sound, fire-coloured |
 | Impact marks | none | `PlasmaScorch` for bolts, rocket-style `Scorch` for the heavy one |
@@ -202,8 +202,10 @@ Not verified: how it *feels*. Balance numbers are one-line edits away.
   without this the blast would follow the player into a map they have not seen
   yet — the reset lives in the pistol's `Ready` state, comparing the player's
   `seenMap` against `level.MapName`.
-- The heavy shot adds 8 tics of recovery (`PISG C 8`), so it fires a touch
-  slower than the four before it. Set it to `PISG C 4` for a constant rate.
+- The heavy shot's recoil is longer than the normal four-shot cycle. When fire
+  is released, the return runs `PISG B` for **4 tics** (the transition, halved
+  from 8) and then `PISG A` for 6, giving a 42-tic released-to-ready delay.
+  While the trigger is held, heavy shots are 36 tics apart.
 
 ## Legal
 
@@ -311,39 +313,37 @@ Held on the **right mouse button**, parried with **V**. Both are bindable under
 - **Shield blast** — with the battery full, primary fire while the shield is up
   detonates a bolt just in front of you. Short range, no self-damage, costs the
   four charge, and shatters the shield. A successful blast has a 46-tic rearm
-  delay matching the heavy shot's released-to-ready time, so the trigger pull
-  cannot become an immediate normal shot. During that delay the gun snaps to the
-  glowing hold pose at strong recoil for 4 tics, then plays the uncharged
+  delay, four tics longer than the heavy shot's 42-tic released-to-ready time,
+  so the trigger pull cannot become an immediate normal shot. During that delay
+  the gun snaps to the glowing hold pose at strong recoil for 4 tics, then plays the uncharged
   ready/flick sequence once while rising over 32 tics (`PISG B` 8 tics,
   `PIRF C` 4, `PIRF D` 4, then `PISG B` for the rest), then returns to idle.
-- **Explosion rush** — hold its own key with the gauge full. The rush starts
-  with the usual weapon-switch lowering: the charged idle gun slides straight
-  down off-screen at **2.5x** the normal lower speed, and this lower always
-  finishes even if the key is only tapped. A tap then raises the idle gun back;
-  presses during that recovery are ignored, and rearming needs a fresh press
-  after recovery (release first if the key is still down). If the key is still
-  held after the lower, the gun rises slowly from off-screen through the first
-  12 frames of the 16-frame arm-extension animation (two tics per frame),
-  stopping at frame 12 rather than the full-arm tail. The complete left arm is
-  kept, and the plasma orb is anchored to the weapon layer in front of the
-  muzzle. The rise uses the lower-left anchor so the arm exits the bottom of
-  the view instead of ending in a gap. A **40-tic** window runs from the initial
-  key down. Right-click is ignored during the lower; once the gun is rising or
-  held, a right-click commits: the shield comes up and the player lunges up to
-  **384 units**, the charge going off on the first enemy reached, on a wall, or
-  at the end of the lunge. Right-click during the rise commits immediately.
-  The enemy hit takes a heavy direct hit, everything nearby takes the splash,
-  and the shield takes the backblast so the player takes none. The blast
-  shatters the shield and starts its 3-second rebuild. The lunge is steady:
-  the gun stays static on the high-ready pose and the charge orb, with no view
-  bob, weapon bob or screen shake. Releasing the rush key during the rise, or
-  letting the window expire, drops the high-ready art off-screen and recovers
-  the idle gun; after a tap, abort or expiry the key must be released and
-  pressed again to rearm. The warm-gold halo starts with the key
-  down; the charge orb appears when the rise begins. Left-click is intentionally
-  suppressed while the gun is in the rush states. The rush key goes first; the
-  right-click is the shield key. If the shield is already held, release and
-  click it again inside the window.
+- **Explosion rush** — hold its own key with the gauge full. The press plays a
+  one-shot button flick: **`PISR A` for 4 tics**, then **`PISR B` for 4 tics**,
+  then holds the highest high-ready pose **`PISH L`**. There is no weapon-switch
+  lower or rise. The flick plays once at the start of a cycle and does not loop;
+  it always finishes even if the key is only tapped, and a tap then returns to
+  idle without showing the orb. A **40-tic** window runs from the initial key
+  down. The plasma orb appears only after the whole flick, at the fixed final
+  high-ready position, and stays there while the pose is held. Right-click is
+  ignored during the flick; once `PISH L` is held, a right-click commits: the
+  shield comes up and the player lunges up to **384 units**, the charge going
+  off on the first enemy reached, on a wall, or at the end of the lunge. The
+  enemy hit takes a heavy direct hit, everything nearby takes the splash, and
+  the shield takes the backblast so the player takes none. The blast shatters
+  the shield and starts its 3-second rebuild. During the lunge the view and gun
+  bob at twice their normal rates, with the charge orb staying locked to the
+  gun; the bob stops at detonation. The end of every lunge is a violent recoil:
+  the view snaps up and rolls, the gun kicks down and to the right, and a strong
+  screen quake runs while the kick settles. If the 40-tic window expires while
+  the rush key is still held, the two flick frames replay once (orb hidden) and
+  the gun then returns
+  to idle; there is no new right-click window and no further repeat. Releasing
+  the rush key after the flick returns the gun to idle immediately. Rearming
+  needs a fresh press. The warm-gold halo starts with the key down. Left-click
+  is intentionally suppressed while the gun is in the rush states. The rush key
+  goes first; the right-click is the shield key. If the shield is already held,
+  release and click it again inside the window.
 
 ### One-time setup
 

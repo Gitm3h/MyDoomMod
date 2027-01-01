@@ -18,9 +18,10 @@ user noarchive int plp_rushpress = 0;
 // click shorter than a tic is still seen as the rush-commit input.  noarchive
 // for the same reason as the rush press flag.
 user noarchive int plp_shieldpress = 0;
-// Internal: high-ready animation phase and PISH frame selector. Phases: 1
-// forced switch-style lower, 2 slow high-ready rise, 3 high-ready/lunge, 4
-// cancel drop, 5 idle recovery. plp_rushframe is PISH A-L (0-11).
+// Internal: shield-rush animation phase and frame selector. 1 = PISR A (first
+// flick frame), 2 = PISR B (second flick frame), 3 = PISH L high-ready/lunge;
+// 4/5 = the one-time replay of PISR A/B after the 40-tic window. plp_rushframe
+// is 0/1/2 (PISR A, PISR B, PISH L).
 user int plp_rushphase = 0;
 user int plp_rushframe = 0;
 // Diagnostics. Off in play; `set plp_debug 1` turns the debug lines on.

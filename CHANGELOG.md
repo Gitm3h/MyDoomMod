@@ -4,6 +4,58 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Heavy-shot release transition halved (working, 2026-12-29)
+
+**Changed**
+
+- The heavy shot's release transition `PISG B` is now **4 tics** (was 8) in
+  both the tap-fire and held-heavy release paths. The 32-tic heavy recoil, the
+  final `C` tic, the `PISG A` 6-tic idle tail, and the normal-shot `B` 4 /
+  `A` 5 tail are unchanged.
+- The heavy shot's released-to-ready delay drops from **46 to 42 tics**. The
+  held-fire interval remains 36 tics. The shield-blast rearm delay remains
+  46 tics, now four tics longer than a released heavy shot.
+
+## Shield-rush lunge bob and violent end recoil (working, 2026-12-29)
+
+**Added**
+
+- The shield-rush lunge now bobs the view at twice the engine's normal
+  view-bob rate (36°/tic, 10-tic period, ±8 units) and the gun at twice its
+  normal weapon-bob rate (11.25°/tic, 16-unit range, four-tic ramp-in). The
+  charge orb follows the gun's additive weapon-layer bob through
+  `PSPF_ADDWEAPON`, so the two stay locked together. The bob runs only during
+  the lunge and stops at detonation.
+- Every rush ending (full distance, enemy or wall) now starts a violent
+  detonation recoil: the view snaps up 9° and rolls 7°, the gun kicks 8 px right
+  and 38 px down, and a 12-intensity, 12-tic screen quake runs. The pitch, roll
+  and weapon kick settle with a small rebound over eight tics, then normal aim
+  and bobbing resume. The recoil tracks what it actually applied, so aim made
+  during recovery is preserved and pitch clamping leaves no drift.
+
+## Shield-rush button flick (working, 2026-12-29)
+
+**Changed**
+
+- The shield rush no longer lowers the gun off-screen or raises it through the
+  old high-ready set. The rush key now plays a one-shot button flick: `PISR A`
+  for 4 tics, then `PISR B` for 4 tics, then holds the highest high-ready pose
+  `PISH L`. The flick does not loop, and the 40-tic window still runs from the
+  initial key-down.
+- The charge orb is hidden until the flick finishes. It then appears at the
+  existing final high-ready offset (140,81) and stays there through the hold
+  and lunge; it is not tied to a per-frame rise path.
+- Added the owner's `this.jpeg`/`then this.jpeg` as `graphics/rush-flick-1.jpeg`
+  and `graphics/rush-flick-2.jpeg`, plus `tools/install_rush_flick_frames.py`.
+  The old `PISH A–K` rise frames remain in the asset set but are no longer
+  referenced.
+- The two flick frames are scaled 1.13× to match the gun size in `PISH L`, so
+  the final pose no longer snaps larger. `PISR A/B` are 147×136 at grAb
+  (+5,-78); `PISH L` and the orb position are unchanged.
+- If V is still held when the 40-tic window expires, `PISR A/B` replay once
+  with the orb hidden, then the gun returns to idle. This is not a new
+  right-click window and does not loop further.
+
 ## Preserve the blue forearm wire (working, 2026-12-28)
 
 **Changed**
