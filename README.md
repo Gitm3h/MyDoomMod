@@ -206,6 +206,9 @@ Not verified: how it *feels*. Balance numbers are one-line edits away.
   is released, the return runs `PISG B` for **4 tics** (the transition, halved
   from 8) and then `PISG A` for 6, giving a 42-tic released-to-ready delay.
   While the trigger is held, heavy shots are 36 tics apart.
+- The player's normal and heavy bolts spawn **10 map units higher and 1 map
+  unit to the left** of the crosshair line; the gun-bob terms are still added
+  on top. Enemy plasma-zombie bolts are unchanged.
 
 ## Legal
 

@@ -15,6 +15,9 @@ Mark each ✔ / ✘ and file a known issue for anything ✘.
 
 - [ ] Fires a plasma bolt; the bolt is visibly faster than a plasma rifle's.
 - [ ] Every 5th shot is the heavy bolt: orange, splash, rocket crack.
+- [ ] Both normal and heavy player bolts spawn 10 map units higher and 1 map
+      unit left of before, while retaining both gun-bob terms; enemy bolts stay
+      unchanged.
 - [ ] After a heavy shot, releasing fire returns through `PISG B` for 4 tics
       (not 8) then `PISG A` for 6, ready 42 tics after the shot.
 - [ ] The battery gauge fills with each shot and shows full before the heavy one.

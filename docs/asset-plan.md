@@ -164,9 +164,12 @@ Our own weapon in place of `PISG`. Not final: chunk stays open.
   `graphics/gun-03-hires.png` was removed from the working tree (it remains in
   git history). The firing paths play C → D → E → F → C, and the shot action now
   resolves on D (flash). The firing pose C–F is anchored under the crosshair,
-  and the bolt's lateral spawn base is now zero (bob-only), replacing the old
-  -10.5 offset that compensated for the off-centre pose. The bolt height term
-  remains bob-only. The old eight-frame animation sets
+  and the player's bolt lateral spawn base is now **-1 map unit** plus the bob
+  term, replacing the old -10.5 offset that compensated for the off-centre
+  pose. Since 2027-01-02 the normal and heavy bolt `spawnheight` also adds a
+  fixed +10 map-unit base on top of bob; enemy bolts keep their own offsets.
+  The old
+  eight-frame animation sets
   (`graphics/gun-0001..3.ase`, `PISC`/`PISE`,
   `tools/install_gun_animations.py`) were removed from the repo on 2026-12-25;
   the `.ase` sources are still in the owner's Brainstorming folder and in git

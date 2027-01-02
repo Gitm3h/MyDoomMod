@@ -534,28 +534,34 @@ final weapon: chunk 2 stays open.
   the released delay falls from 46 to 42 tics. A 2026-12-29 harness verified the
   B 4 and 42-tic release on both the tap-fire and held-heavy paths; owner
   playtest is pending.
-- **Bolt origin (centred 2026-12-26):** `FirePlayerBolt` no longer applies a
-  base lateral offset; `spawnofs_xy` is bob-only, so the shot leaves on the
-  crosshair line and the firing pose's bore is there too. The earlier base
-  history was -13.6, then -12.5, then -12.0 after the owner asked for 5 screen
-  pixels right, then -10.5 when C's art moved its sight/bore further right;
-  those offsets compensated for the off-centre firing pose. With the firing
-  pose C–F now anchored at visible-left x=52, that compensation is gone. The
-  height term is still bob-only and unchanged. The old +7.5 value, meant for an
-  earlier gun position, remains gone. In-flight offsets are unchanged; enemy
-  bolts and parried bolts are untouched. If the window or FOV changes a lot,
-  the alignment may need retuning.
+- **Bolt origin (centred 2026-12-26; offsets adjusted 2027-01-02):**
+  `FirePlayerBolt` uses a fixed **-1 map-unit lateral base** plus the current
+  bob, so horizontally the shot starts 1 map unit left of the firing pose's
+  bore. That base was zero from the 2026-12-26 centring and was set to -1 on
+  2027-01-02. The earlier base history was -13.6, then -12.5, then -12.0 after
+  the owner asked for 5 screen pixels right, then -10.5 when C's art moved its
+  sight/bore further right; those offsets compensated for the off-centre firing
+  pose and are gone. The old +7.5 height value, meant for an earlier gun
+  position, also remains gone. In-flight offsets are unchanged; enemy bolts and
+  parried bolts are untouched. If the window or FOV changes a lot, the alignment
+  may need retuning.
 - **Bolt follows the gun bob:** the weapon layer's bob is a render-time offset;
   it does not move the world spawn. When a burst starts `A_WeaponReady` stops
   being called, so the layer's bob decays to centre over several tics while the
   bolt still leaves the fixed spawn. The first shots of a burst can therefore
   sit at a different spot relative to the pistol than later shots. The new
-  `FirePlayerBolt` helper reads `PlayerPawn.BobWeapon(0)` at each shot and
-  offsets `spawnofs_xy` and `spawnheight` by the current bob. At the bolt's
-  first visible frame (about 50 units out, FOV 90), one weapon-layer x unit is
-  0.3125 world units and one y unit is 0.375; the ratios are independent of
-  resolution and aspect. Enemy and parried bolts are untouched. Autoaim is
-  unchanged.
+  `FirePlayerBolt` helper reads `PlayerPawn.BobWeapon(0)` at each shot and adds
+  the current bob to both `spawnofs_xy` and `spawnheight`, on top of their fixed
+  bases. At the bolt's first visible frame (about 50 units out, FOV 90), one
+  weapon-layer x unit is 0.3125 world units and one y unit is 0.375; the ratios
+  are independent of resolution and aspect. Enemy and parried bolts are
+  untouched. Autoaim is unchanged.
+- **Player bolt spawn offsets (2027-01-02):** both the normal and heavy player
+  bolts add **+10 map units** to `spawnheight` and start **1 map unit left**
+  through the lateral base, on top of the existing bob terms. Projectile speed,
+  autoaim, splash, enemy plasma-zombie bolts and already-flying/parried bolts
+  are unchanged. A harness logged `lateral=-1.000` and `height=10.000` with
+  `bobx`/`boby` zero for both normal and heavy shots; owner playtest is pending.
 - **Verified:** the 28-frame `PISG` set, the three `PIHR` heavy-return frames,
   the `PIHF A` second heavy flash, the `PIHS A`/`PIHS B` C-pose surge frames, the
   under/over heavy electricity frames, the new 8-panel electricity grid and the

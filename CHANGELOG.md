@@ -4,6 +4,17 @@ Releases before this changelog existed were tagged `v0.1`, `v0.2` and `v0.3` by
 commit; the sections below describe the mod's features, and the working rush
 checkpoint carries its own tag.
 
+## Player bolt spawns raised 10 map units and shifted 1 left (working, 2027-01-02)
+
+**Changed**
+
+- Both the normal and heavy bolts fired by the player now add a fixed **+10
+  map units** to `spawnheight` and start **1 map unit left** through the
+  lateral base, on top of the existing gun-bob terms. Projectile speed,
+  autoaim, and splash behavior are unchanged.
+- Enemy plasma-zombie bolts and already-flying/parried bolts keep their
+  current spawn positions.
+
 ## Heavy-shot release transition halved (working, 2026-12-29)
 
 **Changed**
